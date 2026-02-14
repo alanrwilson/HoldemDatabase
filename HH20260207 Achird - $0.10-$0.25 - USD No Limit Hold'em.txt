@@ -1,0 +1,4498 @@
+﻿PokerStars Hand #259635788208:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:41:59 UTC [2026/02/07 17:41:59 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 2: Nio Silvera ($37.82 in chips) 
+Seat 3: UnknownPlayer08 ($20.77 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Born2Hustler ($25.35 in chips) 
+Seat 6: Yuralema ($33.16 in chips) 
+Seat 7: das1969 ($21.55 in chips) 
+Seat 8: ianuaXII ($30.45 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+579610: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [Td Ac]
+Born2Hustler: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.15
+SavileRow: raises $0.50 to $0.75
+UnknownPlayer08: calls $0.50
+*** FLOP *** [Ad 8d Ts]
+UnknownPlayer08: checks 
+SavileRow: bets $0.72
+UnknownPlayer08: calls $0.72
+*** TURN *** [Ad 8d Ts] [Qc]
+UnknownPlayer08: checks 
+SavileRow: bets $1.41
+UnknownPlayer08: raises $2.16 to $3.57
+SavileRow: calls $2.16
+*** RIVER *** [Ad 8d Ts Qc] [4s]
+UnknownPlayer08: bets $15.73 and is all-in
+SavileRow: folds 
+Uncalled bet ($15.73) returned to UnknownPlayer08
+UnknownPlayer08 collected $9.63 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $10.08 | Rake $0.45 
+Board [Ad 8d Ts Qc 4s]
+Seat 1: 579610
+Seat 9: kevinjohnston
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) collected ($9.63)
+Seat 4: SavileRow (big blind) folded on the River
+Seat 5: Born2Hustler folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635798335:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:42:38 UTC [2026/02/07 17:42:38 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($25 in chips) is sitting out
+Seat 5: Born2Hustler ($25.35 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 2: Nio Silvera ($37.82 in chips) 
+Seat 3: UnknownPlayer08 ($25.36 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.16 in chips) 
+Seat 7: das1969 ($21.55 in chips) 
+Seat 8: ianuaXII ($30.45 in chips) 
+SavileRow: posts small blind $0.10
+Born2Hustler: is sitting out 
+Yuralema: posts big blind $0.25
+579610: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [4s 3d]
+Born2Hustler leaves the table
+das1969: folds 
+ianuaXII: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Yuralema: checks 
+*** FLOP *** [7h Tc Qh]
+Yuralema: checks 
+UnknownPlayer08: checks 
+*** TURN *** [7h Tc Qh] [Jc]
+Yuralema: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [7h Tc Qh Jc] [Js]
+Yuralema: checks 
+UnknownPlayer08: checks 
+*** SHOW DOWN ***
+Yuralema: shows [Th 8d] (two pair, Jacks and Tens)
+UnknownPlayer08: mucks hand 
+Yuralema collected $0.57 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [7h Tc Qh Jc Js]
+Seat 1: 579610
+Seat 5: Born2Hustler
+Seat 9: kevinjohnston
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) mucked [Kc 7d]
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 6: Yuralema (big blind) showed [Th 8d] and won ($0.57) with two pair, Jacks and Tens
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635809725:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:43:24 UTC [2026/02/07 17:43:24 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 2: Nio Silvera ($37.82 in chips) 
+Seat 3: UnknownPlayer08 ($25.11 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.48 in chips) 
+Seat 7: das1969 ($21.55 in chips) 
+Seat 8: ianuaXII ($30.45 in chips) 
+Yuralema: posts small blind $0.10
+das1969: posts big blind $0.25
+579610: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [3h 4c]
+ianuaXII: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+Lehi423 joins the table at seat #5 
+SavileRow: folds 
+Yuralema: folds 
+Uncalled bet ($0.15) returned to das1969
+das1969 collected $0.20 from pot
+das1969: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 1: 579610
+Seat 9: kevinjohnston
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 6: Yuralema (small blind) folded before Flop
+Seat 7: das1969 (big blind) collected ($0.20)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635814934:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:43:44 UTC [2026/02/07 17:43:44 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($25 in chips) is sitting out
+Seat 5: Lehi423 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 2: Nio Silvera ($37.82 in chips) 
+Seat 3: UnknownPlayer08 ($25.11 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.65 in chips) 
+Seat 8: ianuaXII ($30.45 in chips) 
+das1969: posts small blind $0.10
+ianuaXII: posts big blind $0.25
+579610: sits out 
+Lehi423: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [5h 6c]
+Nio Silvera: raises $0.37 to $0.62
+UnknownPlayer08: folds 
+SavileRow: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+Uncalled bet ($0.37) returned to Nio Silvera
+Nio Silvera collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 1: 579610
+Seat 5: Lehi423
+Seat 9: kevinjohnston
+Seat 2: Nio Silvera collected ($0.60)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: Yuralema (button) folded before Flop (didn't bet)
+Seat 7: das1969 (small blind) folded before Flop
+Seat 8: ianuaXII (big blind) folded before Flop
+
+
+
+PokerStars Hand #259635819517:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:44:01 UTC [2026/02/07 17:44:01 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 5: Lehi423 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($38.17 in chips) 
+Seat 3: UnknownPlayer08 ($25.11 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.55 in chips) 
+Seat 8: ianuaXII ($30.20 in chips) 
+ianuaXII: posts small blind $0.10
+579610: posts big blind $0.25
+Lehi423: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [Kc Td]
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Yuralema: folds 
+das1969: calls $0.25
+ianuaXII: folds 
+579610: checks 
+*** FLOP *** [9s Qc Js]
+579610: checks 
+UnknownPlayer08: checks 
+das1969: checks 
+*** TURN *** [9s Qc Js] [5s]
+579610: checks 
+UnknownPlayer08: checks 
+das1969: checks 
+*** RIVER *** [9s Qc Js 5s] [Jd]
+579610: checks 
+UnknownPlayer08: checks 
+das1969: checks 
+*** SHOW DOWN ***
+579610: shows [2s Th] (a pair of Jacks)
+UnknownPlayer08: shows [8d 9c] (two pair, Jacks and Nines)
+das1969: mucks hand 
+UnknownPlayer08 collected $0.81 from pot
+*** SUMMARY ***
+Total pot $0.85 | Rake $0.04 
+Board [9s Qc Js 5s Jd]
+Seat 5: Lehi423
+Seat 9: kevinjohnston
+Seat 1: 579610 (big blind) showed [2s Th] and lost with a pair of Jacks
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 showed [8d 9c] and won ($0.81) with two pair, Jacks and Nines
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 (button) mucked [2c 2d]
+Seat 8: ianuaXII (small blind) folded before Flop
+
+
+
+PokerStars Hand #259635830094:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:44:43 UTC [2026/02/07 17:44:43 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 5: Lehi423 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($38.17 in chips) 
+Seat 3: UnknownPlayer08 ($25.67 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($30.10 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+Lehi423: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [8c 4c]
+UnknownPlayer08: raises $0.25 to $0.50
+SavileRow: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+579610: folds 
+Nio Silvera: raises $2 to $2.50
+UnknownPlayer08: calls $2
+*** FLOP *** [2h 4s Jd]
+Nio Silvera: bets $1.50
+UnknownPlayer08: folds 
+Uncalled bet ($1.50) returned to Nio Silvera
+Nio Silvera collected $4.87 from pot
+*** SUMMARY ***
+Total pot $5.10 | Rake $0.23 
+Board [2h 4s Jd]
+Seat 5: Lehi423
+Seat 9: kevinjohnston
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) collected ($4.87)
+Seat 3: UnknownPlayer08 folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635840620:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:45:24 UTC [2026/02/07 17:45:24 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 5: Lehi423 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($40.54 in chips) 
+Seat 3: UnknownPlayer08 ($23.17 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($30.10 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+Lehi423: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [9h 2d]
+SavileRow: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+579610: folds 
+Nio Silvera: raises $0.75 to $1
+UnknownPlayer08: calls $0.75
+*** FLOP *** [3h 3d 7h]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** TURN *** [3h 3d 7h] [7s]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [3h 3d 7h 7s] [Ks]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** SHOW DOWN ***
+Nio Silvera: shows [Jc Ad] (two pair, Sevens and Threes)
+UnknownPlayer08: mucks hand 
+Nio Silvera collected $1.91 from pot
+*** SUMMARY ***
+Total pot $2 | Rake $0.09 
+Board [3h 3d 7h 7s Ks]
+Seat 5: Lehi423
+Seat 9: kevinjohnston
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) showed [Jc Ad] and won ($1.91) with two pair, Sevens and Threes
+Seat 3: UnknownPlayer08 (big blind) mucked [Qd Tc]
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635854521:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:46:20 UTC [2026/02/07 17:46:20 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 5: Lehi423 ($25 in chips) is sitting out
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($22.17 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($30.10 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+Lehi423: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [9s 9c]
+Yuralema: folds 
+das1969: folds 
+ianuaXII: raises $0.25 to $0.50
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.40
+SavileRow: calls $0.25
+*** FLOP *** [2d 4c Ks]
+UnknownPlayer08: bets $0.50
+SavileRow: calls $0.50
+ianuaXII: raises $0.75 to $1.25
+UnknownPlayer08: folds 
+SavileRow: calls $0.75
+*** TURN *** [2d 4c Ks] [6s]
+SavileRow: checks 
+ianuaXII: checks 
+*** RIVER *** [2d 4c Ks 6s] [Js]
+SavileRow: checks 
+ianuaXII: checks 
+*** SHOW DOWN ***
+SavileRow: shows [9s 9c] (a pair of Nines)
+ianuaXII: shows [Kd Ah] (a pair of Kings)
+ianuaXII collected $4.30 from pot
+*** SUMMARY ***
+Total pot $4.50 | Rake $0.20 
+Board [2d 4c Ks 6s Js]
+Seat 5: Lehi423
+Seat 9: kevinjohnston
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) folded on the Flop
+Seat 4: SavileRow (big blind) showed [9s 9c] and lost with a pair of Nines
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII showed [Kd Ah] and won ($4.30) with a pair of Kings
+
+
+
+PokerStars Hand #259635865896:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:47:05 UTC [2026/02/07 17:47:05 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($21.17 in chips) 
+Seat 4: SavileRow ($23.25 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($32.65 in chips) 
+SavileRow: posts small blind $0.10
+Lehi423: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8d 7c]
+Yuralema: folds 
+das1969: folds 
+ianuaXII: raises $0.25 to $0.50
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.50
+SavileRow: folds 
+Lehi423: folds 
+*** FLOP *** [3d 7s 6s]
+ianuaXII: checks 
+UnknownPlayer08: checks 
+*** TURN *** [3d 7s 6s] [3s]
+ianuaXII: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [3d 7s 6s 3s] [8h]
+ianuaXII: checks 
+UnknownPlayer08: checks 
+*** SHOW DOWN ***
+ianuaXII: shows [Qs Kd] (a pair of Threes)
+UnknownPlayer08: mucks hand 
+ianuaXII collected $1.29 from pot
+*** SUMMARY ***
+Total pot $1.35 | Rake $0.06 
+Board [3d 7s 6s 3s 8h]
+Seat 9: kevinjohnston
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) mucked [Qd 4h]
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Lehi423 (big blind) folded before Flop
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII showed [Qs Kd] and won ($1.29) with a pair of Threes
+
+
+
+PokerStars Hand #259635873075:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:47:33 UTC [2026/02/07 17:47:33 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 9: kevinjohnston ($0 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($20.67 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($33.38 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($33.44 in chips) 
+Lehi423: posts small blind $0.10
+Yuralema: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [5c 9d]
+das1969: folds 
+ianuaXII: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: checks 
+*** FLOP *** [4d 7h Qh]
+Yuralema: checks 
+UnknownPlayer08: checks 
+*** TURN *** [4d 7h Qh] [As]
+Yuralema: checks 
+UnknownPlayer08: bets $0.25
+Yuralema: folds 
+Uncalled bet ($0.25) returned to UnknownPlayer08
+UnknownPlayer08 collected $0.57 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [4d 7h Qh As]
+Seat 9: kevinjohnston
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 collected ($0.57)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Lehi423 (small blind) folded before Flop
+Seat 6: Yuralema (big blind) folded on the Turn
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635883251:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:48:14 UTC [2026/02/07 17:48:14 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($20.99 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($33.13 in chips) 
+Seat 7: das1969 ($21.30 in chips) 
+Seat 8: ianuaXII ($33.44 in chips) 
+Seat 9: kevinjohnston ($10.56 in chips) 
+Yuralema: posts small blind $0.10
+das1969: posts big blind $0.25
+kevinjohnston: posts small & big blinds $0.35
+*** HOLE CARDS ***
+Dealt to SavileRow [8s 2c]
+ianuaXII: folds 
+kevinjohnston: checks 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: calls $0.15
+das1969: checks 
+*** FLOP *** [2s 7c 4d]
+Yuralema: checks 
+das1969: checks 
+kevinjohnston: checks 
+UnknownPlayer08: checks 
+*** TURN *** [2s 7c 4d] [Qs]
+Yuralema: checks 
+das1969: checks 
+kevinjohnston: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [2s 7c 4d Qs] [Tc]
+Yuralema: checks 
+das1969: checks 
+kevinjohnston: checks 
+UnknownPlayer08: bets $0.25
+Yuralema: folds 
+das1969: folds 
+kevinjohnston: folds 
+Uncalled bet ($0.25) returned to UnknownPlayer08
+UnknownPlayer08 collected $1.05 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.10 | Rake $0.05 
+Board [2s 7c 4d Qs Tc]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 collected ($1.05)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 (button) folded before Flop (didn't bet)
+Seat 6: Yuralema (small blind) folded on the River
+Seat 7: das1969 (big blind) folded on the River
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded on the River (didn't bet)
+
+
+
+PokerStars Hand #259635899470:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:49:19 UTC [2026/02/07 17:49:19 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($21.79 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($21.05 in chips) 
+Seat 8: ianuaXII ($33.44 in chips) 
+Seat 9: kevinjohnston ($10.21 in chips) 
+das1969: posts small blind $0.10
+ianuaXII: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3h 3s]
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: checks 
+*** FLOP *** [5s 7s 6c]
+ianuaXII: checks 
+UnknownPlayer08: checks 
+*** TURN *** [5s 7s 6c] [8h]
+ianuaXII: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [5s 7s 6c 8h] [5c]
+ianuaXII: bets $0.90
+UnknownPlayer08: folds 
+Uncalled bet ($0.90) returned to ianuaXII
+ianuaXII collected $0.57 from pot
+ianuaXII: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [5s 7s 6c 8h 5c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded on the River
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema (button) folded before Flop (didn't bet)
+Seat 7: das1969 (small blind) folded before Flop
+Seat 8: ianuaXII (big blind) collected ($0.57)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635908285:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:49:55 UTC [2026/02/07 17:49:55 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($41.45 in chips) 
+Seat 3: UnknownPlayer08 ($21.54 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.76 in chips) 
+Seat 9: kevinjohnston ($10.21 in chips) 
+ianuaXII: posts small blind $0.10
+kevinjohnston: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6s 2h]
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+UnknownPlayer08: calls $0.62
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: calls $0.52
+kevinjohnston: calls $0.37
+*** FLOP *** [4c Kh 8c]
+ianuaXII: checks 
+kevinjohnston: checks 
+Nio Silvera: bets $1.19
+UnknownPlayer08: folds 
+ianuaXII: folds 
+kevinjohnston: calls $1.19
+*** TURN *** [4c Kh 8c] [5s]
+kevinjohnston: checks 
+Nio Silvera: bets $3.48
+kevinjohnston: folds 
+Uncalled bet ($3.48) returned to Nio Silvera
+Nio Silvera collected $4.64 from pot
+*** SUMMARY ***
+Total pot $4.86 | Rake $0.22 
+Board [4c Kh 8c 5s]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera collected ($4.64)
+Seat 3: UnknownPlayer08 folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 (button) folded before Flop (didn't bet)
+Seat 8: ianuaXII (small blind) folded on the Flop
+Seat 9: kevinjohnston (big blind) folded on the Turn
+
+
+
+PokerStars Hand #259635922473:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:50:52 UTC [2026/02/07 17:50:52 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.28 in chips) 
+Seat 3: UnknownPlayer08 ($20.92 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($8.40 in chips) 
+kevinjohnston: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jc 9h]
+Nio Silvera: raises $0.37 to $0.62
+UnknownPlayer08: calls $0.62
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: calls $0.52
+579610: folds 
+*** FLOP *** [8c Qd 7s]
+kevinjohnston: bets $1.01
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+Uncalled bet ($1.01) returned to kevinjohnston
+kevinjohnston collected $2.02 from pot
+*** SUMMARY ***
+Total pot $2.11 | Rake $0.09 
+Board [8c Qd 7s]
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded on the Flop
+Seat 3: UnknownPlayer08 folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII (button) folded before Flop (didn't bet)
+Seat 9: kevinjohnston (small blind) collected ($2.02)
+
+
+
+PokerStars Hand #259635932607:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:51:32 UTC [2026/02/07 17:51:32 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($43.66 in chips) 
+Seat 3: UnknownPlayer08 ($20.30 in chips) 
+Seat 4: SavileRow ($23.15 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.80 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jh Kh]
+UnknownPlayer08: raises $0.50 to $0.75
+SavileRow: calls $0.75
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: folds 
+*** FLOP *** [6d 7h 2c]
+UnknownPlayer08: bets $1.77
+SavileRow: folds 
+Uncalled bet ($1.77) returned to UnknownPlayer08
+UnknownPlayer08 collected $1.77 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.85 | Rake $0.08 
+Board [6d 7h 2c]
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 3: UnknownPlayer08 collected ($1.77)
+Seat 4: SavileRow folded on the Flop
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635940856:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:52:06 UTC [2026/02/07 17:52:06 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($43.41 in chips) 
+Seat 3: UnknownPlayer08 ($21.32 in chips) 
+Seat 4: SavileRow ($22.40 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.80 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2s 8c]
+SavileRow: folds 
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: calls $0.25
+579610: folds 
+Nio Silvera: calls $0.15
+UnknownPlayer08: checks 
+*** FLOP *** [Ad Td As]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+kevinjohnston: checks 
+*** TURN *** [Ad Td As] [9c]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+kevinjohnston: checks 
+*** RIVER *** [Ad Td As 9c] [4c]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+kevinjohnston: checks 
+*** SHOW DOWN ***
+Nio Silvera: shows [8h 9h] (two pair, Aces and Nines)
+UnknownPlayer08: mucks hand 
+kevinjohnston: mucks hand 
+Nio Silvera collected $0.72 from pot
+*** SUMMARY ***
+Total pot $0.75 | Rake $0.03 
+Board [Ad Td As 9c 4c]
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) showed [8h 9h] and won ($0.72) with two pair, Aces and Nines
+Seat 3: UnknownPlayer08 (big blind) mucked [2h 7c]
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston mucked [Kc 4d]
+
+
+
+PokerStars Hand #259635960394:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:53:26 UTC [2026/02/07 17:53:26 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($43.88 in chips) 
+Seat 3: UnknownPlayer08 ($21.07 in chips) 
+Seat 4: SavileRow ($22.40 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.55 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ts 4h]
+Lehi423: folds 
+Yuralema: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.15
+SavileRow: checks 
+*** FLOP *** [5h Qc Qd]
+UnknownPlayer08: checks 
+SavileRow: bets $0.48
+UnknownPlayer08: calls $0.48
+*** TURN *** [5h Qc Qd] [Ad]
+UnknownPlayer08: bets $0.50
+SavileRow: folds 
+Uncalled bet ($0.50) returned to UnknownPlayer08
+UnknownPlayer08 collected $1.39 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.46 | Rake $0.07 
+Board [5h Qc Qd Ad]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) collected ($1.39)
+Seat 4: SavileRow (big blind) folded on the Turn
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635967745:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:53:56 UTC [2026/02/07 17:53:56 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($43.88 in chips) 
+Seat 3: UnknownPlayer08 ($21.73 in chips) 
+Seat 4: SavileRow ($21.67 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: Yuralema ($32.88 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.55 in chips) 
+SavileRow: posts small blind $0.10
+Lehi423: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3h 5h]
+Yuralema: folds 
+das1969: folds 
+Yuralema leaves the table
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Lehi423: checks 
+*** FLOP *** [Qh 4s 3c]
+Lehi423: checks 
+UnknownPlayer08: checks 
+*** TURN *** [Qh 4s 3c] [Jh]
+Lehi423: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [Qh 4s 3c Jh] [3d]
+Lehi423: checks 
+UnknownPlayer08: checks 
+*** SHOW DOWN ***
+Lehi423: shows [6c Ks] (a pair of Threes)
+UnknownPlayer08: shows [9s Kc] (a pair of Threes)
+Lehi423 collected $0.29 from pot
+UnknownPlayer08 collected $0.28 from pot
+VladimirIRON joins the table at seat #6 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [Qh 4s 3c Jh 3d]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) showed [9s Kc] and won ($0.28) with a pair of Threes
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Lehi423 (big blind) showed [6c Ks] and won ($0.29) with a pair of Threes
+Seat 6: Yuralema folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635973875:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:54:22 UTC [2026/02/07 17:54:22 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($43.88 in chips) 
+Seat 3: UnknownPlayer08 ($21.76 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25.04 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.55 in chips) 
+Lehi423: posts small blind $0.10
+VladimirIRON is connected 
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [As Jc]
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+Uncalled bet ($0.37) returned to Nio Silvera
+Nio Silvera collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera collected ($0.60)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Lehi423 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259635978503:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:54:41 UTC [2026/02/07 17:54:41 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($21.76 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.95 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($9.55 in chips) 
+VladimirIRON: posts small blind $0.10
+das1969: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3h 7h]
+ianuaXII: folds 
+kevinjohnston: calls $0.25
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: calls $0.15
+das1969: checks 
+*** FLOP *** [9d 7d 7s]
+VladimirIRON: checks 
+das1969: checks 
+kevinjohnston: checks 
+*** TURN *** [9d 7d 7s] [Qc]
+VladimirIRON: checks 
+das1969: checks 
+kevinjohnston: checks 
+*** RIVER *** [9d 7d 7s Qc] [8c]
+VladimirIRON: checks 
+das1969: checks 
+kevinjohnston: bets $0.25
+VladimirIRON: calls $0.25
+das1969: folds 
+*** SHOW DOWN ***
+kevinjohnston: shows [8h Ac] (two pair, Eights and Sevens)
+VladimirIRON: mucks hand 
+kevinjohnston collected $1.19 from pot
+*** SUMMARY ***
+Total pot $1.25 | Rake $0.06 
+Board [9d 7d 7s Qc 8c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) mucked [Ks 8s]
+Seat 7: das1969 (big blind) folded on the River
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston showed [8h Ac] and won ($1.19) with two pair, Eights and Sevens
+
+
+
+PokerStars Hand #259635989033:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:55:32 UTC [2026/02/07 17:55:32 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($21.76 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.70 in chips) 
+Seat 8: ianuaXII ($33.14 in chips) 
+Seat 9: kevinjohnston ($10.24 in chips) 
+das1969: posts small blind $0.10
+ianuaXII: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Kc 7c]
+kevinjohnston: calls $0.25
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: calls $0.15
+ianuaXII: checks 
+*** FLOP *** [7h 9d 2h]
+das1969: checks 
+ianuaXII: checks 
+kevinjohnston: bets $0.50
+UnknownPlayer08: folds 
+das1969: folds 
+ianuaXII: folds 
+Uncalled bet ($0.50) returned to kevinjohnston
+kevinjohnston collected $0.96 from pot
+*** SUMMARY ***
+Total pot $1 | Rake $0.04 
+Board [7h 9d 2h]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: das1969 (small blind) folded on the Flop
+Seat 8: ianuaXII (big blind) folded on the Flop
+Seat 9: kevinjohnston collected ($0.96)
+
+
+
+PokerStars Hand #259635996116:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:56:15 UTC [2026/02/07 17:56:15 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($21.51 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($32.89 in chips) 
+Seat 9: kevinjohnston ($10.95 in chips) 
+ianuaXII: posts small blind $0.10
+kevinjohnston: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3s Qs]
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: raises $0.25 to $0.50
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: calls $0.25
+*** FLOP *** [Kd 5c Ac]
+kevinjohnston: bets $0.75
+UnknownPlayer08: raises $0.75 to $1.50
+kevinjohnston: calls $0.75
+*** TURN *** [Kd 5c Ac] [6h]
+kevinjohnston: checks 
+UnknownPlayer08: bets $1.50
+kevinjohnston: calls $1.50
+*** RIVER *** [Kd 5c Ac 6h] [Tc]
+kevinjohnston: checks 
+UnknownPlayer08: bets $1.25
+kevinjohnston: folds 
+Uncalled bet ($1.25) returned to UnknownPlayer08
+UnknownPlayer08 collected $6.78 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $7.10 | Rake $0.32 
+Board [Kd 5c Ac 6h Tc]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 collected ($6.78)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 (button) folded before Flop (didn't bet)
+Seat 8: ianuaXII (small blind) folded before Flop
+Seat 9: kevinjohnston (big blind) folded on the River
+
+
+
+PokerStars Hand #259636005974:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:57:15 UTC [2026/02/07 17:57:15 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($24.79 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($32.79 in chips) 
+Seat 9: kevinjohnston ($7.45 in chips) 
+kevinjohnston: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2d Qh]
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: raises $0.37 to $0.62
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Uncalled bet ($0.37) returned to Lehi423
+Lehi423 collected $0.60 from pot
+Lehi423: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 collected ($0.60)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII (button) folded before Flop (didn't bet)
+Seat 9: kevinjohnston (small blind) folded before Flop
+
+
+
+PokerStars Hand #259636009542:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:57:36 UTC [2026/02/07 17:57:36 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($24.79 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25.35 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($32.79 in chips) 
+Seat 9: kevinjohnston ($7.35 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2c Qh]
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Uncalled bet ($0.15) returned to Nio Silvera
+Nio Silvera collected $0.20 from pot
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) collected ($0.20)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636011797:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:57:49 UTC [2026/02/07 17:57:49 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.33 in chips) 
+Seat 3: UnknownPlayer08 ($24.79 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25.35 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($32.79 in chips) 
+Seat 9: kevinjohnston ($7.35 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ac 9d]
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: raises $0.25 to $0.50
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+*** FLOP *** [7d Jh Jd]
+UnknownPlayer08: checks 
+ianuaXII: bets $0.50
+UnknownPlayer08: folds 
+Uncalled bet ($0.50) returned to ianuaXII
+ianuaXII collected $1.05 from pot
+ianuaXII: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.10 | Rake $0.05 
+Board [7d Jh Jd]
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: UnknownPlayer08 (big blind) folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII collected ($1.05)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636016376:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:58:16 UTC [2026/02/07 17:58:16 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($24.29 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Lehi423 ($25.35 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($33.34 in chips) 
+Seat 9: kevinjohnston ($7.35 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [9s Kd]
+Lehi423: raises $0.37 to $0.62
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: calls $0.62
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+*** FLOP *** [3h 9h 3c]
+Lehi423: checks 
+kevinjohnston: bets $0.75
+Lehi423: folds 
+Uncalled bet ($0.75) returned to kevinjohnston
+kevinjohnston collected $1.52 from pot
+*** SUMMARY ***
+Total pot $1.59 | Rake $0.07 
+Board [3h 9h 3c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Lehi423 folded on the Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston collected ($1.52)
+
+
+
+PokerStars Hand #259636021789:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:58:48 UTC [2026/02/07 17:58:48 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.23 in chips) 
+Seat 3: UnknownPlayer08 ($24.19 in chips) 
+Seat 4: SavileRow ($24.75 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($33.34 in chips) 
+Seat 9: kevinjohnston ($8.25 in chips) 
+SavileRow: posts small blind $0.10
+Lehi423: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3c 3d]
+VladimirIRON: folds 
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+UnknownPlayer08: calls $0.62
+SavileRow: folds 
+Lehi423: folds 
+*** FLOP *** [6d 7c Kh]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** TURN *** [6d 7c Kh] [Ks]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** RIVER *** [6d 7c Kh Ks] [2s]
+Nio Silvera: bets $0.75
+UnknownPlayer08: folds 
+Uncalled bet ($0.75) returned to Nio Silvera
+Nio Silvera collected $1.52 from pot
+*** SUMMARY ***
+Total pot $1.59 | Rake $0.07 
+Board [6d 7c Kh Ks 2s]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera collected ($1.52)
+Seat 3: UnknownPlayer08 (button) folded on the River
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Lehi423 (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636031506:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 22:59:46 UTC [2026/02/07 17:59:46 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($45.13 in chips) 
+Seat 3: UnknownPlayer08 ($23.57 in chips) 
+Seat 4: SavileRow ($24.65 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($33.34 in chips) 
+Seat 9: kevinjohnston ($8.25 in chips) 
+Lehi423: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ad Kd]
+das1969: folds 
+ianuaXII: folds 
+kevinjohnston: calls $0.25
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: raises $1.10 to $1.35
+Lehi423: folds 
+VladimirIRON: folds 
+kevinjohnston: calls $1.10
+UnknownPlayer08: folds 
+*** FLOP *** [Jc 4h 6h]
+kevinjohnston: bets $1.58
+SavileRow: calls $1.58
+*** TURN *** [Jc 4h 6h] [Td]
+kevinjohnston: checks 
+SavileRow: checks 
+*** RIVER *** [Jc 4h 6h Td] [Th]
+kevinjohnston: bets $3.09
+SavileRow: folds 
+Uncalled bet ($3.09) returned to kevinjohnston
+kevinjohnston collected $6.17 from pot
+*** SUMMARY ***
+Total pot $6.46 | Rake $0.29 
+Board [Jc 4h 6h Td Th]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop
+Seat 4: SavileRow (button) folded on the River
+Seat 5: Lehi423 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: ianuaXII folded before Flop (didn't bet)
+Seat 9: kevinjohnston collected ($6.17)
+
+
+
+PokerStars Hand #259636042331:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:00:48 UTC [2026/02/07 18:00:48 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($45.13 in chips) 
+Seat 3: UnknownPlayer08 ($23.32 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.45 in chips) 
+Seat 8: ianuaXII ($33.34 in chips) 
+Seat 9: kevinjohnston ($11.49 in chips) 
+VladimirIRON: posts small blind $0.10
+das1969: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [9c Qc]
+ianuaXII: calls $0.25
+kevinjohnston: calls $0.25
+579610: raises $1.25 to $1.50
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: calls $1.25
+ianuaXII: folds 
+kevinjohnston: calls $1.25
+*** FLOP *** [8c 9s 5s]
+das1969: checks 
+kevinjohnston: bets $2.32
+579610: calls $2.32
+das1969: folds 
+*** TURN *** [8c 9s 5s] [5h]
+kevinjohnston: bets $4.53
+579610: raises $4.53 to $9.06
+kevinjohnston: calls $3.14 and is all-in
+Uncalled bet ($1.39) returned to 579610
+*** RIVER *** [8c 9s 5s 5h] [6h]
+*** SHOW DOWN ***
+kevinjohnston: shows [5c Ah] (three of a kind, Fives)
+579610: shows [Jd Jc] (two pair, Jacks and Fives)
+kevinjohnston cashed out the hand for $22.19 | Cash Out Fee $0.45
+*** SUMMARY ***
+Total pot $24.83 | Rake $1.12 
+Board [8c 9s 5s 5h 6h]
+Seat 1: 579610 showed [Jd Jc] and lost with two pair, Jacks and Fives
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: das1969 (big blind) folded on the Flop
+Seat 8: ianuaXII folded before Flop
+Seat 9: kevinjohnston showed [5c Ah] and won ($23.71) with three of a kind, Fives (pot not awarded as player cashed out)
+
+
+
+PokerStars Hand #259636064231:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:02:27 UTC [2026/02/07 18:02:27 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 8: ianuaXII ($33.09 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($45.13 in chips) 
+Seat 3: UnknownPlayer08 ($23.32 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.50 in chips) 
+Seat 9: kevinjohnston ($22.19 in chips) 
+das1969: posts small blind $0.10
+ianuaXII: is sitting out 
+kevinjohnston: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jd Td]
+ianuaXII leaves the table
+579610: raises $0.50 to $0.75
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+kevinjohnston: calls $0.50
+*** FLOP *** [8h 7d 3d]
+kevinjohnston: checks 
+579610: bets $0.51
+kevinjohnston: folds 
+Uncalled bet ($0.51) returned to 579610
+579610 collected $1.53 from pot
+*** SUMMARY ***
+Total pot $1.60 | Rake $0.07 
+Board [8h 7d 3d]
+Seat 8: ianuaXII
+Seat 1: 579610 collected ($1.53)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: das1969 (small blind) folded before Flop
+Seat 9: kevinjohnston (big blind) folded on the Flop
+
+
+
+PokerStars Hand #259636074800:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:03:12 UTC [2026/02/07 18:03:12 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 1: 579610 ($25.78 in chips) 
+Seat 2: Nio Silvera ($45.13 in chips) 
+Seat 3: UnknownPlayer08 ($23.32 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.40 in chips) 
+Seat 9: kevinjohnston ($21.44 in chips) 
+kevinjohnston: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Th 6s]
+Nio Silvera: folds 
+x les 123 x joins the table at seat #8 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+kevinjohnston: calls $0.15
+579610: checks 
+*** FLOP *** [4h 6h 3s]
+kevinjohnston: checks 
+579610: bets $0.25
+kevinjohnston: calls $0.25
+*** TURN *** [4h 6h 3s] [Jh]
+kevinjohnston: checks 
+579610: bets $0.72
+kevinjohnston: folds 
+Uncalled bet ($0.72) returned to 579610
+579610 collected $0.96 from pot
+*** SUMMARY ***
+Total pot $1 | Rake $0.04 
+Board [4h 6h 3s Jh]
+Seat 1: 579610 (big blind) collected ($0.96)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 (button) folded before Flop (didn't bet)
+Seat 9: kevinjohnston (small blind) folded on the Turn
+
+
+
+PokerStars Hand #259636087655:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:04:07 UTC [2026/02/07 18:04:07 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 1: 579610 ($26.24 in chips) 
+Seat 2: Nio Silvera ($45.13 in chips) 
+Seat 3: UnknownPlayer08 ($23.32 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.40 in chips) 
+Seat 8: x les 123 x ($25 in chips) 
+Seat 9: kevinjohnston ($20.94 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [5c 9c]
+UnknownPlayer08: folds 
+SavileRow: folds 
+Lehi423: folds 
+VladimirIRON: folds 
+das1969: folds 
+x les 123 x: checks 
+kevinjohnston: calls $0.25
+579610: folds 
+Nio Silvera: checks 
+*** FLOP *** [Kc 2d 8h]
+Nio Silvera: checks 
+x les 123 x: bets $0.25
+kevinjohnston: raises $0.50 to $0.75
+Nio Silvera: folds 
+x les 123 x: folds 
+Uncalled bet ($0.50) returned to kevinjohnston
+kevinjohnston collected $1.29 from pot
+UnknownPlayer08 is disconnected 
+*** SUMMARY ***
+Total pot $1.35 | Rake $0.06 
+Board [Kc 2d 8h]
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded on the Flop
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Lehi423 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded on the Flop
+Seat 9: kevinjohnston (button) collected ($1.29)
+
+
+
+PokerStars Hand #259636100591:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:05:01 UTC [2026/02/07 18:05:01 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($26.14 in chips) 
+Seat 2: Nio Silvera ($44.88 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 5: Lehi423 ($25 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.40 in chips) 
+Seat 8: x les 123 x ($24.50 in chips) 
+Seat 9: kevinjohnston ($21.73 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08 has timed out while disconnected
+UnknownPlayer08: is sitting out 
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qd As]
+Lehi423: raises $0.37 to $0.62
+VladimirIRON: folds 
+das1969: folds 
+x les 123 x: folds 
+kevinjohnston: calls $0.62
+579610: folds 
+Nio Silvera: folds 
+SavileRow: folds 
+*** FLOP *** [Kh 5s Ts]
+Lehi423: checks 
+kevinjohnston: checks 
+*** TURN *** [Kh 5s Ts] [Js]
+Lehi423: checks 
+kevinjohnston: checks 
+*** RIVER *** [Kh 5s Ts Js] [Ad]
+Lehi423: checks 
+kevinjohnston: checks 
+*** SHOW DOWN ***
+Lehi423: shows [9d 9c] (a pair of Nines)
+kevinjohnston: mucks hand 
+Lehi423 collected $1.52 from pot
+*** SUMMARY ***
+Total pot $1.59 | Rake $0.07 
+Board [Kh 5s Ts Js Ad]
+Seat 3: UnknownPlayer08
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Lehi423 showed [9d 9c] and won ($1.52) with a pair of Nines
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: kevinjohnston mucked [2s 2c]
+
+
+
+PokerStars Hand #259636116942:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:06:11 UTC [2026/02/07 18:06:11 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 5: Lehi423 ($25.90 in chips) is sitting out
+Seat 1: 579610 ($26.14 in chips) 
+Seat 2: Nio Silvera ($44.78 in chips) 
+Seat 4: SavileRow ($21.47 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.40 in chips) 
+Seat 8: x les 123 x ($24.50 in chips) 
+Seat 9: kevinjohnston ($21.11 in chips) 
+SavileRow: posts small blind $0.10
+Lehi423: is sitting out 
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4c 7s]
+das1969: folds 
+x les 123 x: folds 
+kevinjohnston: folds 
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+SavileRow: folds 
+kevinjohnston leaves the table
+VladimirIRON: calls $0.37
+*** FLOP *** [Js 9d 9h]
+VladimirIRON: checks 
+Nio Silvera: bets $0.42
+Lehi423 leaves the table
+VladimirIRON: folds 
+Uncalled bet ($0.42) returned to Nio Silvera
+Nio Silvera collected $1.28 from pot
+*** SUMMARY ***
+Total pot $1.34 | Rake $0.06 
+Board [Js 9d 9h]
+Seat 3: UnknownPlayer08
+Seat 5: Lehi423
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) collected ($1.28)
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded on the Flop
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: kevinjohnston folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636124191:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:06:41 UTC [2026/02/07 18:06:41 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($26.14 in chips) 
+Seat 2: Nio Silvera ($45.44 in chips) 
+Seat 4: SavileRow ($21.37 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.40 in chips) 
+Seat 8: x les 123 x ($24.50 in chips) 
+VladimirIRON: posts small blind $0.10
+das1969: posts big blind $0.25
+UnknownPlayer08 has timed out
+UnknownPlayer08: is sitting out 
+*** HOLE CARDS ***
+Dealt to SavileRow [Qh Tc]
+UnknownPlayer08 is disconnected 
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+SavileRow: raises $0.60 to $0.85
+VladimirIRON: folds 
+das1969: folds 
+Uncalled bet ($0.60) returned to SavileRow
+SavileRow collected $0.60 from pot
+SavileRow: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 3: UnknownPlayer08
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 4: SavileRow (button) collected ($0.60)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: das1969 (big blind) folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636131387:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:07:11 UTC [2026/02/07 18:07:11 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($26.14 in chips) 
+Seat 2: Nio Silvera ($45.44 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($22.15 in chips) 
+Seat 8: x les 123 x ($24.50 in chips) 
+das1969: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3d 3h]
+579610: folds 
+Nio Silvera: folds 
+SavileRow: folds 
+VladimirIRON: folds 
+das1969: raises $0.45 to $0.70
+x les 123 x: calls $0.45
+*** FLOP *** [4s 8d 9s]
+das1969: bets $0.70
+x les 123 x: calls $0.70
+*** TURN *** [4s 8d 9s] [As]
+das1969: checks 
+x les 123 x: bets $1
+das1969: folds 
+Uncalled bet ($1) returned to x les 123 x
+x les 123 x collected $2.67 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $2.80 | Rake $0.13 
+Board [4s 8d 9s As]
+Seat 3: UnknownPlayer08
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: das1969 (small blind) folded on the Turn
+Seat 8: x les 123 x (big blind) collected ($2.67)
+
+
+
+PokerStars Hand #259636142931:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:08:00 UTC [2026/02/07 18:08:00 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($26.14 in chips) 
+Seat 2: Nio Silvera ($45.44 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.75 in chips) 
+Seat 8: x les 123 x ($25.77 in chips) 
+x les 123 x: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6c Qh]
+Nio Silvera: folds 
+SavileRow: folds 
+VladimirIRON: folds 
+das1969: folds 
+x les 123 x: raises $0.37 to $0.62
+579610: calls $0.37
+*** FLOP *** [Jh 4c Ah]
+x les 123 x: bets $0.59
+579610: calls $0.59
+*** TURN *** [Jh 4c Ah] [9h]
+x les 123 x: checks 
+579610: checks 
+*** RIVER *** [Jh 4c Ah 9h] [Th]
+x les 123 x: checks 
+579610: bets $0.76
+x les 123 x: folds 
+Uncalled bet ($0.76) returned to 579610
+579610 collected $2.31 from pot
+*** SUMMARY ***
+Total pot $2.42 | Rake $0.11 
+Board [Jh 4c Ah 9h Th]
+Seat 3: UnknownPlayer08
+Seat 1: 579610 (big blind) collected ($2.31)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) folded on the River
+
+
+
+PokerStars Hand #259636155571:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:08:53 UTC [2026/02/07 18:08:53 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($27.24 in chips) 
+Seat 2: Nio Silvera ($45.44 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.75 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Th 4c]
+SavileRow: folds 
+VladimirIRON: folds 
+das1969: folds 
+x les 123 x: folds 
+579610: raises $0.50 to $0.75
+Nio Silvera: folds 
+Uncalled bet ($0.50) returned to 579610
+579610 collected $0.50 from pot
+*** SUMMARY ***
+Total pot $0.50 | Rake $0 
+Seat 3: UnknownPlayer08
+Seat 1: 579610 (small blind) collected ($0.50)
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636161529:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:09:18 UTC [2026/02/07 18:09:18 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($27.49 in chips) 
+Seat 2: Nio Silvera ($45.19 in chips) 
+Seat 4: SavileRow ($21.72 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($20.75 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Nio Silvera: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Kd 6s]
+VladimirIRON: folds 
+das1969: raises $0.45 to $0.70
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+SavileRow: folds 
+Uncalled bet ($0.45) returned to das1969
+das1969 collected $0.60 from pot
+das1969: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 3: UnknownPlayer08
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: das1969 collected ($0.60)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636165179:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:09:33 UTC [2026/02/07 18:09:33 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 1: 579610 ($27.49 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 4: SavileRow ($21.47 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: das1969 ($21.10 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+SavileRow: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ah 4h]
+das1969: folds 
+x les 123 x: folds 
+579610: raises $0.38 to $0.63
+Nio Silvera: folds 
+SavileRow: calls $0.53
+VladimirIRON: folds 
+*** FLOP *** [5s 2c As]
+SavileRow: checks 
+579610: bets $0.48
+SavileRow: calls $0.48
+*** TURN *** [5s 2c As] [Ad]
+SavileRow: checks 
+579610: checks 
+*** RIVER *** [5s 2c As Ad] [Js]
+hendog103 joins the table at seat #9 
+SavileRow: checks 
+579610: bets $0.78
+SavileRow: calls $0.78
+*** SHOW DOWN ***
+579610: shows [Qs Jc] (two pair, Aces and Jacks)
+SavileRow: shows [Ah 4h] (three of a kind, Aces)
+SavileRow collected $3.85 from pot
+*** SUMMARY ***
+Total pot $4.03 | Rake $0.18 
+Board [5s 2c As Ad Js]
+Seat 3: UnknownPlayer08
+Seat 1: 579610 showed [Qs Jc] and lost with two pair, Aces and Jacks
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) showed [Ah 4h] and won ($3.85) with three of a kind, Aces
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: das1969 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636181455:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:10:41 UTC [2026/02/07 18:10:41 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 7: das1969 ($21.10 in chips) is sitting out
+Seat 1: 579610 ($25.60 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($23.02 in chips) 
+VladimirIRON: posts small blind $0.10
+das1969: is sitting out 
+x les 123 x: posts big blind $0.25
+hendog103: posts big blind $0.25
+UnknownPlayer08: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [Jc Ts]
+hendog103: raises $1 to $1.25
+579610: folds 
+Nio Silvera: folds 
+SavileRow: folds 
+Shammy 73 joins the table at seat #5 
+VladimirIRON: calls $1.15
+x les 123 x: calls $1
+*** FLOP *** [4h 5d 9h]
+VladimirIRON: checks 
+x les 123 x: checks 
+das1969 leaves the table
+UnknownPlayer08 is disconnected 
+hendog103: bets $1.79
+VladimirIRON: calls $1.79
+x les 123 x: folds 
+*** TURN *** [4h 5d 9h] [Kh]
+VladimirIRON: checks 
+hendog103: checks 
+*** RIVER *** [4h 5d 9h Kh] [2s]
+VladimirIRON: checks 
+hendog103: checks 
+*** SHOW DOWN ***
+VladimirIRON: shows [Td Tc] (a pair of Tens)
+hendog103: mucks hand 
+VladimirIRON collected $7 from pot
+*** SUMMARY ***
+Total pot $7.33 | Rake $0.33 
+Board [4h 5d 9h Kh 2s]
+Seat 3: UnknownPlayer08
+Seat 7: das1969
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) showed [Td Tc] and won ($7) with a pair of Tens
+Seat 8: x les 123 x (big blind) folded on the Flop
+Seat 9: hendog103 mucked [8c 3s]
+
+
+
+PokerStars Hand #259636196597:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:11:45 UTC [2026/02/07 18:11:45 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 5: Shammy 73 ($10 in chips) is sitting out
+Seat 1: 579610 ($25.60 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($28.96 in chips) 
+Seat 8: x les 123 x ($23.31 in chips) 
+Seat 9: hendog103 ($19.98 in chips) 
+x les 123 x: posts small blind $0.10
+hendog103: posts big blind $0.25
+UnknownPlayer08: sits out 
+Shammy 73: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [5h As]
+579610: folds 
+Nio Silvera: folds 
+SavileRow: folds 
+VladimirIRON: raises $0.31 to $0.56
+x les 123 x: folds 
+hendog103: calls $0.31
+*** FLOP *** [3h Qc 2d]
+hendog103: checks 
+VladimirIRON: bets $0.41
+hendog103: raises $2.09 to $2.50
+Kaiser1952 joins the table at seat #7 
+VladimirIRON: calls $2.09
+*** TURN *** [3h Qc 2d] [Tc]
+hendog103: bets $16.92 and is all-in
+VladimirIRON: folds 
+Uncalled bet ($16.92) returned to hendog103
+hendog103 collected $5.94 from pot
+*** SUMMARY ***
+Total pot $6.22 | Rake $0.28 
+Board [3h Qc 2d Tc]
+Seat 3: UnknownPlayer08
+Seat 5: Shammy 73
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded on the Turn
+Seat 8: x les 123 x (small blind) folded before Flop
+Seat 9: hendog103 (big blind) collected ($5.94)
+
+
+
+PokerStars Hand #259636210241:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:12:43 UTC [2026/02/07 18:12:43 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 5: Shammy 73 ($10 in chips) is sitting out
+Seat 7: Kaiser1952 ($25 in chips) is sitting out
+Seat 1: 579610 ($25.60 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($25.90 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($22.86 in chips) 
+hendog103: posts small blind $0.10
+579610: posts big blind $0.25
+UnknownPlayer08: sits out 
+Shammy 73: sits out 
+Kaiser1952: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [9h Jh]
+Nio Silvera: raises $0.37 to $0.62
+SavileRow: folds 
+VladimirIRON: folds 
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Uncalled bet ($0.37) returned to Nio Silvera
+Nio Silvera collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 3: UnknownPlayer08
+Seat 5: Shammy 73
+Seat 7: Kaiser1952
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera collected ($0.60)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+Seat 9: hendog103 (small blind) folded before Flop
+
+
+
+PokerStars Hand #259636215399:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:13:05 UTC [2026/02/07 18:13:05 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 3: UnknownPlayer08 ($23.32 in chips) is sitting out
+Seat 5: Shammy 73 ($10 in chips) is sitting out
+Seat 1: 579610 ($25.35 in chips) 
+Seat 2: Nio Silvera ($45.44 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($25.90 in chips) 
+Seat 7: Kaiser1952 ($25 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($22.76 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+UnknownPlayer08: sits out 
+Shammy 73: sits out 
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jh 4d]
+SavileRow: folds 
+VladimirIRON: folds 
+Kaiser1952: raises $0.50 to $0.75
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+Uncalled bet ($0.50) returned to Kaiser1952
+Kaiser1952 collected $0.60 from pot
+Kaiser1952: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 3: UnknownPlayer08
+Seat 5: Shammy 73
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 collected ($0.60)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636219365:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:13:23 UTC [2026/02/07 18:13:23 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 5: Shammy 73 ($10 in chips) is sitting out
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.19 in chips) 
+Seat 3: UnknownPlayer08 ($23.32 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($25.90 in chips) 
+Seat 7: Kaiser1952 ($25.35 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($22.76 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+Shammy 73: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [6c Qc]
+SavileRow: folds 
+VladimirIRON: raises $0.31 to $0.56
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: calls $0.56
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.31
+*** FLOP *** [4d 9d Js]
+UnknownPlayer08: bets $0.25
+VladimirIRON: raises $1.50 to $1.75
+hendog103: calls $1.75
+UnknownPlayer08: calls $1.50
+*** TURN *** [4d 9d Js] [7d]
+UnknownPlayer08: bets $3.36
+VladimirIRON: calls $3.36
+hendog103: folds 
+*** RIVER *** [4d 9d Js 7d] [Th]
+UnknownPlayer08: bets $6.57
+VladimirIRON: folds 
+Uncalled bet ($6.57) returned to UnknownPlayer08
+UnknownPlayer08 collected $13.13 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $13.75 | Rake $0.62 
+Board [4d 9d Js 7d Th]
+Seat 5: Shammy 73
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: UnknownPlayer08 (big blind) collected ($13.13)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded on the River
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded on the Turn
+
+
+
+PokerStars Hand #259636236811:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:14:38 UTC [2026/02/07 18:14:38 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 5: Shammy 73 ($10 in chips) is sitting out
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($30.78 in chips) 
+Seat 4: SavileRow ($23.43 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: Kaiser1952 ($25.35 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($20.45 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+Shammy 73: sits out 
+*** HOLE CARDS ***
+Dealt to SavileRow [2c 3h]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: raises $0.50 to $0.75
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Uncalled bet ($0.50) returned to hendog103
+hendog103 collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 5: Shammy 73
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($0.60)
+
+
+
+PokerStars Hand #259636240706:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:14:55 UTC [2026/02/07 18:14:55 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($30.68 in chips) 
+Seat 4: SavileRow ($23.18 in chips) 
+Seat 5: Shammy 73 ($10 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: Kaiser1952 ($25.35 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($20.80 in chips) 
+SavileRow: posts small blind $0.10
+Shammy 73: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8c Jc]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: raises $0.25 to $0.50
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.50
+SavileRow: folds 
+Shammy 73: folds 
+*** FLOP *** [Qh Ks Kh]
+hendog103: checks 
+UnknownPlayer08: checks 
+*** TURN *** [Qh Ks Kh] [4c]
+hendog103: bets $1.29
+UnknownPlayer08: folds 
+Uncalled bet ($1.29) returned to hendog103
+hendog103 collected $1.29 from pot
+*** SUMMARY ***
+Total pot $1.35 | Rake $0.06 
+Board [Qh Ks Kh 4c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) folded on the Turn
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Shammy 73 (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($1.29)
+
+
+
+PokerStars Hand #259636248056:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:15:26 UTC [2026/02/07 18:15:26 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($30.18 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($9.75 in chips) 
+Seat 6: VladimirIRON ($25 in chips) 
+Seat 7: Kaiser1952 ($25.35 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($21.59 in chips) 
+Shammy 73: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [9d Jh]
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: raises $0.75 to $1
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: calls $0.75
+*** FLOP *** [9s Kc 7d]
+VladimirIRON: checks 
+hendog103 is connected 
+hendog103: bets $0.25
+VladimirIRON: raises $1.75 to $2
+hendog103: calls $1.75
+*** TURN *** [9s Kc 7d] [6s]
+VladimirIRON: bets $4.49
+hendog103: folds 
+Uncalled bet ($4.49) returned to VladimirIRON
+VladimirIRON collected $5.83 from pot
+*** SUMMARY ***
+Total pot $6.10 | Rake $0.27 
+Board [9s Kc 7d 6s]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Shammy 73 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) collected ($5.83)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded on the Turn
+
+
+
+PokerStars Hand #259636270476:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:17:02 UTC [2026/02/07 18:17:02 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($30.18 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($9.65 in chips) 
+Seat 6: VladimirIRON ($27.83 in chips) 
+Seat 7: Kaiser1952 ($25.35 in chips) 
+Seat 8: x les 123 x ($23.21 in chips) 
+Seat 9: hendog103 ($18.59 in chips) 
+VladimirIRON: posts small blind $0.10
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Kd 3s]
+x les 123 x: raises $0.37 to $0.62
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.37
+*** FLOP *** [9d 8h 2c]
+Kaiser1952: checks 
+x les 123 x: bets $0.64
+Kaiser1952: folds 
+Uncalled bet ($0.64) returned to x les 123 x
+x les 123 x collected $1.28 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.34 | Rake $0.06 
+Board [9d 8h 2c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) folded on the Flop
+Seat 8: x les 123 x collected ($1.28)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636281063:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:17:48 UTC [2026/02/07 18:17:48 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($30.18 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($9.65 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($24.73 in chips) 
+Seat 8: x les 123 x ($23.87 in chips) 
+Seat 9: hendog103 ($18.59 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6s 4h]
+hendog103 has timed out
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+hendog103 is disconnected 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.15
+x les 123 x: checks 
+*** FLOP *** [Js 7s Tc]
+Kaiser1952: checks 
+x les 123 x: bets $0.25
+UnknownPlayer08: calls $0.25
+Kaiser1952: calls $0.25
+*** TURN *** [Js 7s Tc] [Th]
+Kaiser1952: checks 
+x les 123 x: checks 
+UnknownPlayer08: bets $0.75
+Kaiser1952: folds 
+x les 123 x: calls $0.75
+*** RIVER *** [Js 7s Tc Th] [7d]
+x les 123 x: checks 
+UnknownPlayer08: bets $1.43
+x les 123 x: folds 
+Uncalled bet ($1.43) returned to UnknownPlayer08
+UnknownPlayer08 collected $2.86 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $3 | Rake $0.14 
+Board [Js 7s Tc Th 7d]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 collected ($2.86)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded on the Turn
+Seat 8: x les 123 x (big blind) folded on the River
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636304640:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:19:30 UTC [2026/02/07 18:19:30 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 9: hendog103 ($18.59 in chips) is sitting out
+Seat 1: 579610 ($25.25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($31.79 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($9.65 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($24.23 in chips) 
+Seat 8: x les 123 x ($22.62 in chips) 
+x les 123 x: posts small blind $0.10
+hendog103 has timed out while disconnected
+hendog103: is sitting out 
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8d 4h]
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Shammy 73: raises $0.55 to $0.80
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: calls $0.70
+579610: folds 
+UnknownPlayer08: calls $0.55
+*** FLOP *** [Ac 9d 6h]
+x les 123 x: checks 
+UnknownPlayer08: checks 
+Shammy 73: bets $1.30
+x les 123 x: folds 
+UnknownPlayer08: calls $1.30
+*** TURN *** [Ac 9d 6h] [6c]
+UnknownPlayer08: bets $0.75
+Shammy 73: raises $6.80 to $7.55 and is all-in
+UnknownPlayer08: folds 
+Uncalled bet ($6.80) returned to Shammy 73
+Shammy 73 collected $6.45 from pot
+Shammy 73: doesn't show hand 
+*** SUMMARY ***
+Total pot $6.75 | Rake $0.30 
+Board [Ac 9d 6h 6c]
+Seat 9: hendog103
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded on the Turn
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 collected ($6.45)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) folded on the Flop
+
+
+
+PokerStars Hand #259636320052:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:20:37 UTC [2026/02/07 18:20:37 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 9: hendog103 ($18.59 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($45.09 in chips) 
+Seat 3: UnknownPlayer08 ($28.94 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($13.25 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($24.23 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4c Jh]
+UnknownPlayer08: raises $0.50 to $0.75
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: calls $0.50
+*** FLOP *** [Ah Qs 6h]
+Nio Silvera: checks 
+UnknownPlayer08: checks 
+*** TURN *** [Ah Qs 6h] [Ts]
+Nio Silvera: checks 
+UnknownPlayer08: bets $0.77
+Nio Silvera: folds 
+Uncalled bet ($0.77) returned to UnknownPlayer08
+UnknownPlayer08 collected $1.53 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.60 | Rake $0.07 
+Board [Ah Qs 6h Ts]
+Seat 9: hendog103
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded on the Turn
+Seat 3: UnknownPlayer08 collected ($1.53)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636330307:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:21:22 UTC [2026/02/07 18:21:22 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 9: hendog103 ($18.59 in chips) is sitting out
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.34 in chips) 
+Seat 3: UnknownPlayer08 ($29.72 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($13.25 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($24.23 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jc Ks]
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.25
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: checks 
+*** FLOP *** [9h Jh 9s]
+UnknownPlayer08: checks 
+Kaiser1952: checks 
+*** TURN *** [9h Jh 9s] [2d]
+UnknownPlayer08: checks 
+Kaiser1952: checks 
+*** RIVER *** [9h Jh 9s 2d] [Tc]
+UnknownPlayer08: checks 
+Kaiser1952: checks 
+*** SHOW DOWN ***
+UnknownPlayer08: shows [Qh 5c] (a pair of Nines)
+Kaiser1952: shows [Ad 3s] (a pair of Nines - Ace kicker)
+Kaiser1952 collected $0.57 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [9h Jh 9s 2d Tc]
+Seat 9: hendog103
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: UnknownPlayer08 (big blind) showed [Qh 5c] and lost with a pair of Nines
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 showed [Ad 3s] and won ($0.57) with a pair of Nines
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636346026:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:22:31 UTC [2026/02/07 18:22:31 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($44.24 in chips) 
+Seat 3: UnknownPlayer08 ($29.47 in chips) 
+Seat 4: SavileRow ($23.08 in chips) 
+Seat 5: Shammy 73 ($13.25 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($24.55 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Seat 9: hendog103 ($18.59 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+hendog103: posts small & big blinds $0.35
+*** HOLE CARDS ***
+Dealt to SavileRow [5s 7d]
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: raises $0.50 to $0.75
+x les 123 x: folds 
+hendog103: raises $0.75 to $1.50
+579610: folds 
+Nio Silvera: raises $3 to $4.50
+UnknownPlayer08: folds 
+SavileRow: folds 
+Kaiser1952: folds 
+hendog103: calls $3
+*** FLOP *** [Qd 9c Kd]
+hendog103: bets $13.99 and is all-in
+Nio Silvera: calls $13.99
+*** TURN *** [Qd 9c Kd] [2d]
+*** RIVER *** [Qd 9c Kd 2d] [2c]
+*** SHOW DOWN ***
+hendog103: shows [Ad Jd] (a flush, Ace high)
+Nio Silvera: shows [As Ac] (two pair, Aces and Deuces)
+hendog103 collected $36.46 from pot
+*** SUMMARY ***
+Total pot $38.18 | Rake $1.72 
+Board [Qd 9c Kd 2d 2c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) showed [As Ac] and lost with two pair, Aces and Deuces
+Seat 3: UnknownPlayer08 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 showed [Ad Jd] and won ($36.46) with a flush, Ace high
+
+
+
+PokerStars Hand #259636359381:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:23:29 UTC [2026/02/07 18:23:29 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($25.75 in chips) 
+Seat 3: UnknownPlayer08 ($29.37 in chips) 
+Seat 4: SavileRow ($22.83 in chips) 
+Seat 5: Shammy 73 ($13.25 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($23.80 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Seat 9: hendog103 ($36.46 in chips) 
+SavileRow: posts small blind $0.10
+Shammy 73: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8h Ts]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: calls $0.15
+Shammy 73: raises $0.77 to $1.02
+UnknownPlayer08: folds 
+SavileRow: folds 
+Uncalled bet ($0.77) returned to Shammy 73
+Shammy 73 collected $0.75 from pot
+Shammy 73: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.75 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) folded before Flop
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Shammy 73 (big blind) collected ($0.75)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636368019:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:24:07 UTC [2026/02/07 18:24:07 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($25.75 in chips) 
+Seat 3: UnknownPlayer08 ($29.12 in chips) 
+Seat 4: SavileRow ($22.58 in chips) 
+Seat 5: Shammy 73 ($13.75 in chips) 
+Seat 6: VladimirIRON ($27.73 in chips) 
+Seat 7: Kaiser1952 ($23.80 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Seat 9: hendog103 ($36.46 in chips) 
+Shammy 73: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6c Ts]
+Kaiser1952: raises $0.25 to $0.50
+x les 123 x: folds 
+hendog103: raises $0.25 to $0.75
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.25
+*** FLOP *** [Tc 9c Ks]
+Kaiser1952: checks 
+hendog103: bets $1.77
+Kaiser1952: folds 
+Uncalled bet ($1.77) returned to hendog103
+hendog103 collected $1.77 from pot
+*** SUMMARY ***
+Total pot $1.85 | Rake $0.08 
+Board [Tc 9c Ks]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Shammy 73 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: Kaiser1952 folded on the Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($1.77)
+
+
+
+PokerStars Hand #259636374960:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:24:37 UTC [2026/02/07 18:24:37 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($25.75 in chips) 
+Seat 3: UnknownPlayer08 ($29.12 in chips) 
+Seat 4: SavileRow ($22.58 in chips) 
+Seat 5: Shammy 73 ($13.65 in chips) 
+Seat 6: VladimirIRON ($27.48 in chips) 
+Seat 7: Kaiser1952 ($23.05 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Seat 9: hendog103 ($37.48 in chips) 
+VladimirIRON: posts small blind $0.10
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Tc Ts]
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+Uncalled bet ($0.60) returned to SavileRow
+SavileRow collected $0.60 from pot
+SavileRow: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow collected ($0.60)
+Seat 5: Shammy 73 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636379316:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:24:56 UTC [2026/02/07 18:24:56 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($25.75 in chips) 
+Seat 3: UnknownPlayer08 ($29.12 in chips) 
+Seat 4: SavileRow ($22.93 in chips) 
+Seat 5: Shammy 73 ($13.65 in chips) 
+Seat 6: VladimirIRON ($27.38 in chips) 
+Seat 7: Kaiser1952 ($22.80 in chips) 
+Seat 8: x les 123 x ($21.82 in chips) 
+Seat 9: hendog103 ($37.48 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8h Qh]
+hendog103: raises $0.25 to $0.50
+579610: folds 
+Nio Silvera: raises $1.50 to $2
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: calls $1.50
+*** FLOP *** [Kc 2h 4c]
+hendog103: checks 
+Nio Silvera: bets $2.08
+hendog103: calls $2.08
+*** TURN *** [Kc 2h 4c] [Th]
+hendog103: checks 
+Nio Silvera: bets $4.50
+hendog103: folds 
+Uncalled bet ($4.50) returned to Nio Silvera
+Nio Silvera collected $8.13 from pot
+*** SUMMARY ***
+Total pot $8.51 | Rake $0.38 
+Board [Kc 2h 4c Th]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera collected ($8.13)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded before Flop
+Seat 8: x les 123 x (big blind) folded before Flop
+Seat 9: hendog103 folded on the Turn
+
+
+
+PokerStars Hand #259636389679:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:25:41 UTC [2026/02/07 18:25:41 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($29.80 in chips) 
+Seat 3: UnknownPlayer08 ($29.12 in chips) 
+Seat 4: SavileRow ($22.93 in chips) 
+Seat 5: Shammy 73 ($13.65 in chips) 
+Seat 6: VladimirIRON ($27.38 in chips) 
+Seat 7: Kaiser1952 ($22.70 in chips) 
+Seat 8: x les 123 x ($21.57 in chips) 
+Seat 9: hendog103 ($33.40 in chips) 
+x les 123 x: posts small blind $0.10
+hendog103: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Jh 8d]
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: raises $0.50 to $0.75
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: calls $0.50
+*** FLOP *** [3s 7d Tc]
+hendog103: checks 
+UnknownPlayer08: bets $0.77
+hendog103: calls $0.77
+*** TURN *** [3s 7d Tc] [Kd]
+hendog103: checks 
+UnknownPlayer08: bets $1.50
+hendog103: raises $1.50 to $3
+UnknownPlayer08: folds 
+Uncalled bet ($1.50) returned to hendog103
+hendog103 collected $5.86 from pot
+*** SUMMARY ***
+Total pot $6.14 | Rake $0.28 
+Board [3s 7d Tc Kd]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded on the Turn
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) folded before Flop
+Seat 9: hendog103 (big blind) collected ($5.86)
+
+
+
+PokerStars Hand #259636398869:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:26:20 UTC [2026/02/07 18:26:20 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($29.80 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($22.93 in chips) 
+Seat 5: Shammy 73 ($13.65 in chips) 
+Seat 6: VladimirIRON ($27.38 in chips) 
+Seat 7: Kaiser1952 ($22.70 in chips) 
+Seat 8: x les 123 x ($21.47 in chips) 
+Seat 9: hendog103 ($36.24 in chips) 
+hendog103: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8s 7s]
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: raises $1.27 to $2.12
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103 is disconnected 
+hendog103 is connected 
+hendog103: folds 
+579610: folds 
+SavileRow: calls $1.27
+*** FLOP *** [Qh 3c Ts]
+SavileRow: checks 
+Shammy 73: bets $2.19
+SavileRow: folds 
+Uncalled bet ($2.19) returned to Shammy 73
+Shammy 73 collected $4.38 from pot
+Shammy 73: doesn't show hand 
+*** SUMMARY ***
+Total pot $4.59 | Rake $0.21 
+Board [Qh 3c Ts]
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded on the Flop
+Seat 5: Shammy 73 collected ($4.38)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+Seat 9: hendog103 (small blind) folded before Flop
+
+
+
+PokerStars Hand #259636417694:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:27:42 UTC [2026/02/07 18:27:42 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 1: 579610 ($25 in chips) 
+Seat 2: Nio Silvera ($29.80 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($20.81 in chips) 
+Seat 5: Shammy 73 ($15.91 in chips) 
+Seat 6: VladimirIRON ($27.38 in chips) 
+Seat 7: Kaiser1952 ($22.70 in chips) 
+Seat 8: x les 123 x ($21.47 in chips) 
+Seat 9: hendog103 ($36.14 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4d Qc]
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: raises $0.50 to $0.75
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: calls $0.75
+hendog103: folds 
+579610: raises $2.75 to $3.50
+Nio Silvera: folds 
+Shammy 73: folds 
+x les 123 x: folds 
+Uncalled bet ($2.75) returned to 579610
+579610 collected $2.50 from pot
+*** SUMMARY ***
+Total pot $2.50 | Rake $0 
+Seat 1: 579610 (small blind) collected ($2.50)
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop
+Seat 9: hendog103 (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636422788:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:28:05 UTC [2026/02/07 18:28:05 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.55 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($20.81 in chips) 
+Seat 5: Shammy 73 ($15.16 in chips) 
+Seat 6: VladimirIRON ($27.38 in chips) 
+Seat 7: Kaiser1952 ($22.70 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($36.14 in chips) 
+Nio Silvera: posts small blind $0.10
+UnknownPlayer08: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Js 2d]
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: raises $0.38 to $0.63
+Kaiser1952: calls $0.63
+x les 123 x: folds 
+hendog103: raises $0.38 to $1.01
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+VladimirIRON: calls $0.38
+Kaiser1952: calls $0.38
+*** FLOP *** [Qc Jd 9h]
+VladimirIRON: checks 
+Kaiser1952: checks 
+hendog103: bets $2
+VladimirIRON: folds 
+Kaiser1952: folds 
+Uncalled bet ($2) returned to hendog103
+hendog103 collected $3.23 from pot
+hendog103: shows [4c 3d] (high card Queen)
+*** SUMMARY ***
+Total pot $3.38 | Rake $0.15 
+Board [Qc Jd 9h]
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: UnknownPlayer08 (big blind) folded before Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded on the Flop
+Seat 7: Kaiser1952 folded on the Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($3.23)
+
+
+
+PokerStars Hand #259636435107:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:28:59 UTC [2026/02/07 18:28:59 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($25.85 in chips) 
+Seat 4: SavileRow ($20.81 in chips) 
+Seat 5: Shammy 73 ($15.16 in chips) 
+Seat 6: VladimirIRON ($26.37 in chips) 
+Seat 7: Kaiser1952 ($21.69 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($38.36 in chips) 
+UnknownPlayer08: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4h 7s]
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: raises $0.25 to $0.50
+SavileRow: folds 
+Uncalled bet ($0.25) returned to UnknownPlayer08
+UnknownPlayer08 collected $0.50 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.50 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (small blind) collected ($0.50)
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636439819:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:29:20 UTC [2026/02/07 18:29:20 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($20.56 in chips) 
+Seat 5: Shammy 73 ($15.16 in chips) 
+Seat 6: VladimirIRON ($26.37 in chips) 
+Seat 7: Kaiser1952 ($21.69 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($38.36 in chips) 
+SavileRow: posts small blind $0.10
+Shammy 73: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8s As]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: raises $1.25 to $1.50
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+Uncalled bet ($1.25) returned to hendog103
+hendog103 collected $0.60 from pot
+hendog103: shows [7d 8h] (high card Eight)
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Shammy 73 (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($0.60)
+
+
+
+PokerStars Hand #259636445732:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:29:45 UTC [2026/02/07 18:29:45 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($24.90 in chips) 
+Seat 5: Shammy 73 ($14.91 in chips) 
+Seat 6: VladimirIRON ($26.37 in chips) 
+Seat 7: Kaiser1952 ($21.69 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($38.71 in chips) 
+Shammy 73: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8s Qd]
+Kaiser1952: calls $0.25
+x les 123 x: folds 
+hendog103: raises $1.75 to $2
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+Uncalled bet ($1.75) returned to hendog103
+hendog103 collected $0.85 from pot
+hendog103: shows [5c 3s] (high card Five)
+*** SUMMARY ***
+Total pot $0.85 | Rake $0 
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Shammy 73 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: Kaiser1952 folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 collected ($0.85)
+
+
+
+PokerStars Hand #259636450285:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:30:05 UTC [2026/02/07 18:30:05 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($24.90 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.12 in chips) 
+Seat 7: Kaiser1952 ($21.44 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($39.31 in chips) 
+VladimirIRON: posts small blind $0.10
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [8d Kc]
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.60
+*** FLOP *** [Ad Js Ac]
+Kaiser1952: checks 
+SavileRow: bets $1.72
+Kaiser1952: folds 
+Uncalled bet ($1.72) returned to SavileRow
+hendog103 is disconnected 
+SavileRow collected $1.72 from pot
+SavileRow: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.80 | Rake $0.08 
+Board [Ad Js Ac]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow collected ($1.72)
+Seat 5: Shammy 73 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) folded on the Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636458259:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:30:40 UTC [2026/02/07 18:30:40 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.10 in chips) 
+Seat 4: SavileRow ($25.77 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($20.59 in chips) 
+Seat 8: x les 123 x ($20.72 in chips) 
+Seat 9: hendog103 ($39.31 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qd 3h]
+hendog103 has timed out while disconnected
+hendog103: folds 
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: calls $0.25
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.15
+x les 123 x: checks 
+*** FLOP *** [Kc 8s Ts]
+Kaiser1952: checks 
+x les 123 x: checks 
+UnknownPlayer08: bets $0.36
+Kaiser1952: folds 
+x les 123 x: folds 
+Uncalled bet ($0.36) returned to UnknownPlayer08
+UnknownPlayer08 collected $0.72 from pot
+UnknownPlayer08: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.75 | Rake $0.03 
+Board [Kc 8s Ts]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 collected ($0.72)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded on the Flop
+Seat 8: x les 123 x (big blind) folded on the Flop
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636469046:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:31:28 UTC [2026/02/07 18:31:28 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.57 in chips) 
+Seat 4: SavileRow ($25.77 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($20.34 in chips) 
+Seat 8: x les 123 x ($20.47 in chips) 
+Seat 9: hendog103 ($39.31 in chips) 
+x les 123 x: posts small blind $0.10
+hendog103: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [5h 5d]
+579610: folds 
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.85
+x les 123 x: calls $0.75
+hendog103: raises $0.60 to $1.45
+SavileRow: calls $0.60
+Kaiser1952: calls $0.60
+x les 123 x: calls $0.60
+*** FLOP *** [Th 2c Kh]
+x les 123 x: checks 
+hendog103: checks 
+SavileRow: checks 
+Kaiser1952: checks 
+*** TURN *** [Th 2c Kh] [8h]
+x les 123 x: checks 
+hendog103: checks 
+SavileRow: checks 
+Kaiser1952: checks 
+*** RIVER *** [Th 2c Kh 8h] [3c]
+x les 123 x: bets $4.16
+hendog103: folds 
+SavileRow: folds 
+Kaiser1952: folds 
+Uncalled bet ($4.16) returned to x les 123 x
+x les 123 x collected $5.54 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $5.80 | Rake $0.26 
+Board [Th 2c Kh 8h 3c]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded on the River
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (button) folded on the River
+Seat 8: x les 123 x (small blind) collected ($5.54)
+Seat 9: hendog103 (big blind) folded on the River
+
+
+
+PokerStars Hand #259636486592:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:32:46 UTC [2026/02/07 18:32:46 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 1: 579610 ($26.75 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: UnknownPlayer08 ($26.57 in chips) 
+Seat 4: SavileRow ($24.32 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($18.89 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($37.86 in chips) 
+hendog103: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qs Kd]
+Nio Silvera: folds 
+UnknownPlayer08: folds 
+UnknownPlayer08 leaves the table
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.85
+x les 123 x: folds 
+hendog103: calls $0.75
+579610: folds 
+*** FLOP *** [Jh 4d 4c]
+hendog103: bets $2.67
+SavileRow: calls $2.67
+Kaiser1952: calls $2.67
+*** TURN *** [Jh 4d 4c] [Th]
+hendog103: checks 
+SavileRow: checks 
+Kaiser1952: bets $2.75
+hendog103: calls $2.75
+SavileRow: calls $2.75
+*** RIVER *** [Jh 4d 4c Th] [7s]
+hendog103: bets $2.50
+SavileRow: calls $2.50
+Kaiser1952: raises $10.12 to $12.62 and is all-in
+hendog103: folds 
+SavileRow: folds 
+Uncalled bet ($10.12) returned to Kaiser1952
+Kaiser1952 collected $25.36 from pot
+Kaiser1952: doesn't show hand 
+*** SUMMARY ***
+Total pot $26.56 | Rake $1.20 
+Board [Jh 4d 4c Th 7s]
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: UnknownPlayer08 folded before Flop (didn't bet)
+Seat 4: SavileRow folded on the River
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 collected ($25.36)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+Seat 9: hendog103 (small blind) folded on the River
+
+
+
+PokerStars Hand #259636506905:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:34:16 UTC [2026/02/07 18:34:16 ET]
+Table 'Achird' 9-max Seat #9 is the button
+Seat 1: 579610 ($26.50 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 4: SavileRow ($15.55 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($35.48 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($29.09 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3s 3h]
+SavileRow has timed out
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.25
+hendrik 41 joins the table at seat #3 
+x les 123 x: folds 
+hendog103: calls $0.25
+579610: folds 
+Nio Silvera: checks 
+*** FLOP *** [Ks Ts 6h]
+Nio Silvera: checks 
+Kaiser1952: checks 
+hendog103: checks 
+*** TURN *** [Ks Ts 6h] [Jc]
+Nio Silvera: checks 
+Kaiser1952: bets $0.75
+hendog103: raises $2.31 to $3.06
+Nio Silvera: folds 
+Kaiser1952: folds 
+Uncalled bet ($2.31) returned to hendog103
+hendog103 collected $2.24 from pot
+*** SUMMARY ***
+Total pot $2.35 | Rake $0.11 
+Board [Ks Ts 6h Jc]
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded on the Turn
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded on the Turn
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 (button) collected ($2.24)
+
+
+
+PokerStars Hand #259636521563:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:35:21 UTC [2026/02/07 18:35:21 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 1: 579610 ($26.40 in chips) 
+Seat 2: Nio Silvera ($29.20 in chips) 
+Seat 3: hendrik 41 ($17.50 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($34.48 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($30.33 in chips) 
+Nio Silvera: posts small blind $0.10
+hendrik 41: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2s Jd]
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: folds 
+579610: folds 
+Nio Silvera: raises $0.50 to $0.75
+hendrik 41: folds 
+Uncalled bet ($0.50) returned to Nio Silvera
+Nio Silvera collected $0.50 from pot
+*** SUMMARY ***
+Total pot $0.50 | Rake $0 
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) collected ($0.50)
+Seat 3: hendrik 41 (big blind) folded before Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636525752:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:35:40 UTC [2026/02/07 18:35:40 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 1: 579610 ($26.40 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.25 in chips) 
+Seat 4: SavileRow ($25 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($34.48 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($30.33 in chips) 
+hendrik 41: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4s 3h]
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: raises $0.50 to $0.75
+x les 123 x: folds 
+hendog103: raises $1.75 to $2.50
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: raises $1.75 to $4.25
+Kaiser1952: folds 
+hendog103: calls $1.75
+*** FLOP *** [Ks 7h 6d]
+SavileRow: checks 
+hendog103: checks 
+*** TURN *** [Ks 7h 6d] [5c]
+SavileRow: bets $8.93
+hendog103: calls $8.93
+*** RIVER *** [Ks 7h 6d 5c] [As]
+SavileRow: bets $11.82 and is all-in
+hendog103: calls $11.82
+*** SHOW DOWN ***
+SavileRow: shows [4s 3h] (a straight, Three to Seven)
+hendog103: shows [Th Ts] (a pair of Tens)
+SavileRow collected $48.85 from pot
+*** SUMMARY ***
+Total pot $50.85 | Rake $2 
+Board [Ks 7h 6d 5c As]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: hendrik 41 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) showed [4s 3h] and won ($48.85) with a straight, Three to Seven
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 showed [Th Ts] and lost with a pair of Tens
+
+
+
+PokerStars Hand #259636535322:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:36:22 UTC [2026/02/07 18:36:22 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 1: 579610 ($26.40 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($48.85 in chips) 
+Seat 5: Shammy 73 ($14.81 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($33.73 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($5.33 in chips) 
+SavileRow: posts small blind $0.10
+Shammy 73: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Js Ts]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: folds 
+579610: raises $0.50 to $0.75
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: calls $0.65
+Shammy 73: folds 
+*** FLOP *** [8c Qs 2c]
+SavileRow: checks 
+579610: bets $0.56
+SavileRow: calls $0.56
+*** TURN *** [8c Qs 2c] [6s]
+SavileRow: checks 
+579610: bets $2.07
+SavileRow: calls $2.07
+*** RIVER *** [8c Qs 2c 6s] [5d]
+SavileRow: checks 
+579610: bets $4.80
+SavileRow: folds 
+Uncalled bet ($4.80) returned to 579610
+579610 collected $6.69 from pot
+*** SUMMARY ***
+Total pot $7.01 | Rake $0.32 
+Board [8c Qs 2c 6s 5d]
+Seat 1: 579610 collected ($6.69)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) folded on the River
+Seat 5: Shammy 73 (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636549928:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:37:28 UTC [2026/02/07 18:37:28 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($45.47 in chips) 
+Seat 5: Shammy 73 ($14.56 in chips) 
+Seat 6: VladimirIRON ($26.02 in chips) 
+Seat 7: Kaiser1952 ($33.73 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Seat 9: hendog103 ($5.33 in chips) 
+Shammy 73: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qc Ad]
+Kaiser1952: folds 
+x les 123 x: folds 
+hendog103: calls $0.25
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: raises $0.85 to $1.10
+Shammy 73: folds 
+VladimirIRON: folds 
+hendog103: calls $0.85
+*** FLOP *** [9d 9c 9s]
+hendog103: checks 
+SavileRow: bets $1.22
+hendog103: raises $3.01 to $4.23 and is all-in
+SavileRow: calls $3.01
+*** TURN *** [9d 9c 9s] [Qd]
+*** RIVER *** [9d 9c 9s Qd] [9h]
+*** SHOW DOWN ***
+hendog103: shows [Jd Jh] (four of a kind, Nines)
+SavileRow: shows [Qc Ad] (four of a kind, Nines - Ace kicker)
+SavileRow collected $10.51 from pot
+*** SUMMARY ***
+Total pot $11.01 | Rake $0.50 
+Board [9d 9c 9s Qd 9h]
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) showed [Qc Ad] and won ($10.51) with four of a kind, Nines
+Seat 5: Shammy 73 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+Seat 9: hendog103 showed [Jd Jh] and lost with four of a kind, Nines
+
+
+
+PokerStars Hand #259636560409:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:38:15 UTC [2026/02/07 18:38:15 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.77 in chips) 
+Seat 7: Kaiser1952 ($33.73 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+VladimirIRON: posts small blind $0.10
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [7h 9h]
+x les 123 x: folds 
+579610: folds 
+hendog103 is disconnected 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+Uncalled bet ($0.60) returned to SavileRow
+SavileRow collected $0.60 from pot
+SavileRow: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow collected ($0.60)
+Seat 5: Shammy 73 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636565484:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:38:37 UTC [2026/02/07 18:38:37 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.48 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [3d 6s]
+579610: raises $0.50 to $0.75
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+Uncalled bet ($0.50) returned to 579610
+579610 collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 collected ($0.60)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded before Flop
+Seat 8: x les 123 x (big blind) folded before Flop
+
+
+
+PokerStars Hand #259636569273:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:38:54 UTC [2026/02/07 18:38:54 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($30.06 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.38 in chips) 
+Seat 8: x les 123 x ($24.31 in chips) 
+x les 123 x: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Th 4h]
+Nio Silvera: folds 
+hendrik 41: raises $0.35 to $0.60
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+579610: folds 
+Uncalled bet ($0.35) returned to hendrik 41
+hendrik 41 collected $0.60 from pot
+hendrik 41: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 collected ($0.60)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) folded before Flop
+
+
+
+PokerStars Hand #259636573623:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:39:14 UTC [2026/02/07 18:39:14 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.81 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.50 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.38 in chips) 
+Seat 8: x les 123 x ($24.21 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ac 4h]
+hendrik 41: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: raises $0.37 to $0.62
+579610: folds 
+Nio Silvera: folds 
+Uncalled bet ($0.37) returned to x les 123 x
+x les 123 x collected $0.60 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) collected ($0.60)
+
+
+
+PokerStars Hand #259636577320:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:39:31 UTC [2026/02/07 18:39:31 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.20 in chips) 
+Seat 3: hendrik 41 ($17.50 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.38 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+Nio Silvera: posts small blind $0.10
+hendrik 41: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6c 2c]
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.25
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: checks 
+*** FLOP *** [Jh Js 2d]
+hendrik 41: checks 
+Kaiser1952: checks 
+*** TURN *** [Jh Js 2d] [7d]
+hendrik 41: checks 
+Kaiser1952: bets $1
+hendrik 41: folds 
+Uncalled bet ($1) returned to Kaiser1952
+Kaiser1952 collected $0.57 from pot
+Kaiser1952: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [Jh Js 2d 7d]
+Seat 9: hendog103
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: hendrik 41 (big blind) folded on the Turn
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 collected ($0.57)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636586220:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:40:11 UTC [2026/02/07 18:40:11 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.10 in chips) 
+Seat 3: hendrik 41 ($17.25 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($14.46 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.70 in chips) 
+Seat 8: x les 123 x ($24.56 in chips) 
+hendrik 41: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2c 9h]
+Shammy 73: raises $0.30 to $0.55
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: calls $0.55
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+*** FLOP *** [9s 8c Qs]
+Shammy 73: bets $1.04
+x les 123 x: calls $1.04
+*** TURN *** [9s 8c Qs] [9d]
+Shammy 73: checks 
+x les 123 x: checks 
+*** RIVER *** [9s 8c Qs 9d] [4s]
+Shammy 73: checks 
+x les 123 x: bets $2.53
+Shammy 73: folds 
+Uncalled bet ($2.53) returned to x les 123 x
+x les 123 x collected $3.37 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $3.53 | Rake $0.16 
+Board [9s 8c Qs 9d 4s]
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: hendrik 41 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Shammy 73 folded on the River
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x collected ($3.37)
+
+
+
+PokerStars Hand #259636595684:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:40:53 UTC [2026/02/07 18:40:53 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.10 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($50.75 in chips) 
+Seat 5: Shammy 73 ($12.87 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.70 in chips) 
+Seat 8: x les 123 x ($26.34 in chips) 
+SavileRow: posts small blind $0.10
+Shammy 73: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Kd 8c]
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+hendrik 41: folds 
+SavileRow: folds 
+Shammy 73: folds 
+Uncalled bet ($0.37) returned to Nio Silvera
+Nio Silvera collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera collected ($0.60)
+Seat 3: hendrik 41 (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 5: Shammy 73 (big blind) folded before Flop
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636598872:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:41:08 UTC [2026/02/07 18:41:08 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 5: Shammy 73 ($12.62 in chips) 
+Seat 6: VladimirIRON ($25.67 in chips) 
+Seat 7: Kaiser1952 ($33.70 in chips) 
+Seat 8: x les 123 x ($26.34 in chips) 
+Shammy 73: posts small blind $0.10
+VladimirIRON: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [6h Kd]
+Kaiser1952: folds 
+x les 123 x: raises $0.37 to $0.62
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Uncalled bet ($0.37) returned to x les 123 x
+x les 123 x collected $0.60 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 5: Shammy 73 (small blind) folded before Flop
+Seat 6: VladimirIRON (big blind) folded before Flop
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x collected ($0.60)
+
+
+
+PokerStars Hand #259636602787:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:41:26 UTC [2026/02/07 18:41:26 ET]
+Table 'Achird' 9-max Seat #5 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($17.15 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.42 in chips) 
+Seat 7: Kaiser1952 ($33.70 in chips) 
+Seat 8: x les 123 x ($26.69 in chips) 
+VladimirIRON: posts small blind $0.10
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2c Kd]
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: raises $0.35 to $0.60
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.35
+*** FLOP *** [5d Kh Ks]
+Kaiser1952: checks 
+hendrik 41: bets $0.62
+Kaiser1952: calls $0.62
+*** TURN *** [5d Kh Ks] [7c]
+Kaiser1952: checks 
+hendrik 41: checks 
+*** RIVER *** [5d Kh Ks 7c] [2h]
+Kaiser1952: checks 
+hendrik 41: bets $0.72
+Kaiser1952: folds 
+Uncalled bet ($0.72) returned to hendrik 41
+hendrik 41 collected $2.43 from pot
+hendrik 41: doesn't show hand 
+*** SUMMARY ***
+Total pot $2.54 | Rake $0.11 
+Board [5d Kh Ks 7c 2h]
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 collected ($2.43)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 (button) folded before Flop (didn't bet)
+Seat 6: VladimirIRON (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) folded on the River
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636615287:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:42:23 UTC [2026/02/07 18:42:23 ET]
+Table 'Achird' 9-max Seat #6 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($18.36 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.32 in chips) 
+Seat 7: Kaiser1952 ($32.48 in chips) 
+Seat 8: x les 123 x ($26.69 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Th Js]
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: raises $0.60 to $0.85
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+Uncalled bet ($0.60) returned to SavileRow
+SavileRow collected $0.60 from pot
+SavileRow: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow collected ($0.60)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded before Flop
+Seat 8: x les 123 x (big blind) folded before Flop
+
+
+
+PokerStars Hand #259636618636:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:42:38 UTC [2026/02/07 18:42:38 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.71 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($18.36 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.32 in chips) 
+Seat 7: Kaiser1952 ($32.38 in chips) 
+Seat 8: x les 123 x ($26.44 in chips) 
+x les 123 x: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [9h Ad]
+Nio Silvera: folds 
+hendrik 41: raises $0.25 to $0.50
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: calls $0.40
+579610: calls $0.25
+*** FLOP *** [Td 5c 7c]
+x les 123 x: checks 
+579610: checks 
+hendrik 41: bets $0.97
+x les 123 x: calls $0.97
+579610: folds 
+*** TURN *** [Td 5c 7c] [4h]
+x les 123 x: checks 
+hendrik 41: bets $1.40
+x les 123 x: calls $1.40
+*** RIVER *** [Td 5c 7c 4h] [5h]
+x les 123 x: checks 
+hendrik 41: checks 
+*** SHOW DOWN ***
+x les 123 x: shows [Th 8h] (two pair, Tens and Fives)
+hendrik 41: shows [Ac Ts] (two pair, Tens and Fives - Ace kicker)
+hendrik 41 collected $5.96 from pot
+*** SUMMARY ***
+Total pot $6.24 | Rake $0.28 
+Board [Td 5c 7c 4h 5h]
+Seat 9: hendog103
+Seat 1: 579610 (big blind) folded on the Flop
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 showed [Ac Ts] and won ($5.96) with two pair, Tens and Fives
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) showed [Th 8h] and lost with two pair, Tens and Fives
+
+
+
+PokerStars Hand #259636634571:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:43:50 UTC [2026/02/07 18:43:50 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.21 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.45 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.32 in chips) 
+Seat 7: Kaiser1952 ($32.38 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [5s 2c]
+hendrik 41: folds 
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+579610: folds 
+Uncalled bet ($0.15) returned to Nio Silvera
+Nio Silvera collected $0.20 from pot
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) collected ($0.20)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636637706:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:44:05 UTC [2026/02/07 18:44:05 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.11 in chips) 
+Seat 2: Nio Silvera ($29.55 in chips) 
+Seat 3: hendrik 41 ($21.45 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.32 in chips) 
+Seat 7: Kaiser1952 ($32.38 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+Nio Silvera: posts small blind $0.10
+hendrik 41: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Td 7d]
+SavileRow: folds 
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: calls $0.25
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: checks 
+*** FLOP *** [Ac 3h Kc]
+hendrik 41: checks 
+Kaiser1952: bets $0.25
+hendrik 41: folds 
+Uncalled bet ($0.25) returned to Kaiser1952
+Kaiser1952 collected $0.57 from pot
+Kaiser1952: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0.03 
+Board [Ac 3h Kc]
+Seat 9: hendog103
+Seat 1: 579610 (button) folded before Flop (didn't bet)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: hendrik 41 (big blind) folded on the Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 collected ($0.57)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636642482:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:44:26 UTC [2026/02/07 18:44:26 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.11 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.20 in chips) 
+Seat 4: SavileRow ($51 in chips) 
+Seat 5: Shammy 73 ($12.52 in chips) 
+Seat 6: VladimirIRON ($25.32 in chips) 
+Seat 7: Kaiser1952 ($32.70 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+hendrik 41: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4d Jd]
+Shammy 73: folds 
+VladimirIRON: folds 
+Kaiser1952: folds 
+x les 123 x: folds 
+Shammy 73 leaves the table
+579610: raises $0.38 to $0.63
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+Uncalled bet ($0.38) returned to 579610
+579610 collected $0.60 from pot
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 9: hendog103
+Seat 1: 579610 collected ($0.60)
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: hendrik 41 (small blind) folded before Flop
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 5: Shammy 73 folded before Flop (didn't bet)
+Seat 6: VladimirIRON folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636645775:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:44:41 UTC [2026/02/07 18:44:41 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.46 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.10 in chips) 
+Seat 4: SavileRow ($50.75 in chips) 
+Seat 7: Kaiser1952 ($32.70 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+SavileRow: posts small blind $0.10
+VladimirIRON: is sitting out 
+Kaiser1952: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qd 2d]
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+Uncalled bet ($0.15) returned to Kaiser1952
+Kaiser1952 collected $0.20 from pot
+Kaiser1952: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 7: Kaiser1952 (big blind) collected ($0.20)
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636648219:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:44:53 UTC [2026/02/07 18:44:53 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.46 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.10 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 7: Kaiser1952 ($32.80 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+Kaiser1952: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [2c 9c]
+579610: folds 
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: folds 
+Kaiser1952: folds 
+Uncalled bet ($0.15) returned to x les 123 x
+x les 123 x collected $0.20 from pot
+x les 123 x: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 7: Kaiser1952 (small blind) folded before Flop
+Seat 8: x les 123 x (big blind) collected ($0.20)
+
+
+
+PokerStars Hand #259636651670:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:45:09 UTC [2026/02/07 18:45:09 ET]
+Table 'Achird' 9-max Seat #7 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($29.46 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.10 in chips) 
+Seat 4: SavileRow ($50.65 in chips) 
+Seat 7: Kaiser1952 ($32.70 in chips) 
+Seat 8: x les 123 x ($23.67 in chips) 
+x les 123 x: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Kh Qd]
+Nio Silvera: folds 
+hendrik 41: folds 
+SavileRow: raises $0.60 to $0.85
+Kaiser1952: folds 
+x les 123 x: folds 
+579610: calls $0.60
+*** FLOP *** [6c 6h Ts]
+579610: checks 
+SavileRow: checks 
+*** TURN *** [6c 6h Ts] [3h]
+579610: bets $0.57
+SavileRow: calls $0.57
+*** RIVER *** [6c 6h Ts 3h] [4d]
+579610: bets $2.13
+SavileRow: folds 
+Uncalled bet ($2.13) returned to 579610
+579610 collected $2.81 from pot
+*** SUMMARY ***
+Total pot $2.94 | Rake $0.13 
+Board [6c 6h Ts 3h 4d]
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 (big blind) collected ($2.81)
+Seat 2: Nio Silvera folded before Flop (didn't bet)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow folded on the River
+Seat 7: Kaiser1952 (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) folded before Flop
+
+
+
+PokerStars Hand #259636662399:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:45:58 UTC [2026/02/07 18:45:58 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($30.85 in chips) 
+Seat 2: Nio Silvera ($29.45 in chips) 
+Seat 3: hendrik 41 ($21.10 in chips) 
+Seat 4: SavileRow ($49.23 in chips) 
+Seat 7: Kaiser1952 ($32.70 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [4h 7d]
+hendrik 41: raises $0.35 to $0.60
+SavileRow: folds 
+Kaiser1952: folds 
+Kaiser1952 leaves the table
+x les 123 x: folds 
+579610: folds 
+Nio Silvera: folds 
+Uncalled bet ($0.35) returned to hendrik 41
+hendrik 41 collected $0.60 from pot
+hendrik 41: doesn't show hand 
+*** SUMMARY ***
+Total pot $0.60 | Rake $0 
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) folded before Flop
+Seat 3: hendrik 41 collected ($0.60)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 7: Kaiser1952 folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636666742:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:46:18 UTC [2026/02/07 18:46:18 ET]
+Table 'Achird' 9-max Seat #1 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($30.75 in chips) 
+Seat 2: Nio Silvera ($29.20 in chips) 
+Seat 3: hendrik 41 ($21.45 in chips) 
+Seat 4: SavileRow ($49.23 in chips) 
+Seat 8: x les 123 x ($23.57 in chips) 
+Nio Silvera: posts small blind $0.10
+hendrik 41: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ad 5s]
+SavileRow: folds 
+x les 123 x: raises $0.37 to $0.62
+579610: raises $1.26 to $1.88
+Nio Silvera: folds 
+hendrik 41: folds 
+x les 123 x: folds 
+Uncalled bet ($1.26) returned to 579610
+579610 collected $1.59 from pot
+*** SUMMARY ***
+Total pot $1.59 | Rake $0 
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 (button) collected ($1.59)
+Seat 2: Nio Silvera (small blind) folded before Flop
+Seat 3: hendrik 41 (big blind) folded before Flop
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 8: x les 123 x folded before Flop
+
+
+
+PokerStars Hand #259636671328:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:46:39 UTC [2026/02/07 18:46:39 ET]
+Table 'Achird' 9-max Seat #2 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($31.72 in chips) 
+Seat 2: Nio Silvera ($29.10 in chips) 
+Seat 3: hendrik 41 ($21.20 in chips) 
+Seat 4: SavileRow ($49.23 in chips) 
+Seat 8: x les 123 x ($22.95 in chips) 
+hendrik 41: posts small blind $0.10
+SavileRow: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Qh Kc]
+x les 123 x: folds 
+579610: raises $0.38 to $0.63
+Nio Silvera: folds 
+hendrik 41: raises $1.51 to $2.14
+SavileRow: folds 
+579610: folds 
+Uncalled bet ($1.51) returned to hendrik 41
+hendrik 41 collected $1.51 from pot
+hendrik 41: doesn't show hand 
+*** SUMMARY ***
+Total pot $1.51 | Rake $0 
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop
+Seat 2: Nio Silvera (button) folded before Flop (didn't bet)
+Seat 3: hendrik 41 (small blind) collected ($1.51)
+Seat 4: SavileRow (big blind) folded before Flop
+Seat 8: x les 123 x folded before Flop (didn't bet)
+
+
+
+PokerStars Hand #259636677806:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:47:09 UTC [2026/02/07 18:47:09 ET]
+Table 'Achird' 9-max Seat #3 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($31.09 in chips) 
+Seat 2: Nio Silvera ($29.10 in chips) 
+Seat 3: hendrik 41 ($22.08 in chips) 
+Seat 4: SavileRow ($48.98 in chips) 
+Seat 8: x les 123 x ($22.95 in chips) 
+SavileRow: posts small blind $0.10
+x les 123 x: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [Ks 3c]
+579610: folds 
+Nio Silvera: raises $0.37 to $0.62
+hendrik 41: folds 
+SavileRow: folds 
+x les 123 x: calls $0.37
+*** FLOP *** [Tc 6c 7d]
+x les 123 x: bets $0.50
+Nio Silvera: calls $0.50
+*** TURN *** [Tc 6c 7d] [9s]
+x les 123 x: bets $1
+Nio Silvera: calls $1
+*** RIVER *** [Tc 6c 7d 9s] [As]
+x les 123 x: checks 
+Nio Silvera: checks 
+*** SHOW DOWN ***
+x les 123 x: shows [7h 6s] (two pair, Sevens and Sixes)
+Nio Silvera: mucks hand 
+x les 123 x collected $4.14 from pot
+*** SUMMARY ***
+Total pot $4.34 | Rake $0.20 
+Board [Tc 6c 7d 9s As]
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 folded before Flop (didn't bet)
+Seat 2: Nio Silvera mucked [Jd Jc]
+Seat 3: hendrik 41 (button) folded before Flop (didn't bet)
+Seat 4: SavileRow (small blind) folded before Flop
+Seat 8: x les 123 x (big blind) showed [7h 6s] and won ($4.14) with two pair, Sevens and Sixes
+
+
+
+PokerStars Hand #259636689446:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:48:02 UTC [2026/02/07 18:48:02 ET]
+Table 'Achird' 9-max Seat #4 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 9: hendog103 ($0 in chips) is sitting out
+Seat 1: 579610 ($31.09 in chips) 
+Seat 2: Nio Silvera ($26.98 in chips) 
+Seat 3: hendrik 41 ($22.08 in chips) 
+Seat 4: SavileRow ($48.88 in chips) 
+Seat 8: x les 123 x ($24.97 in chips) 
+x les 123 x: posts small blind $0.10
+579610: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [5d Kd]
+Nio Silvera: raises $0.37 to $0.62
+hendrik 41: folds 
+SavileRow: folds 
+x les 123 x: calls $0.52
+579610: folds 
+*** FLOP *** [Qd 3h 4d]
+x les 123 x: checks 
+hendog103 leaves the table
+Nio Silvera: bets $1.07
+x les 123 x: calls $1.07
+*** TURN *** [Qd 3h 4d] [Qs]
+x les 123 x: checks 
+Nio Silvera: bets $4.75
+x les 123 x: calls $4.75
+*** RIVER *** [Qd 3h 4d Qs] [Jd]
+x les 123 x: checks 
+Nio Silvera: checks 
+*** SHOW DOWN ***
+x les 123 x: shows [8d 8c] (two pair, Queens and Eights)
+Nio Silvera: shows [Qh As] (three of a kind, Queens)
+Nio Silvera collected $12.54 from pot
+*** SUMMARY ***
+Total pot $13.13 | Rake $0.59 
+Board [Qd 3h 4d Qs Jd]
+Seat 6: VladimirIRON
+Seat 9: hendog103
+Seat 1: 579610 (big blind) folded before Flop
+Seat 2: Nio Silvera showed [Qh As] and won ($12.54) with three of a kind, Queens
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow (button) folded before Flop (didn't bet)
+Seat 8: x les 123 x (small blind) showed [8d 8c] and lost with two pair, Queens and Eights
+
+
+
+PokerStars Hand #259636702847:  Hold'em No Limit ($0.10/$0.25 USD) - 2026/02/07 23:49:03 UTC [2026/02/07 18:49:03 ET]
+Table 'Achird' 9-max Seat #8 is the button
+Seat 6: VladimirIRON ($25.32 in chips) is sitting out
+Seat 1: 579610 ($30.84 in chips) 
+Seat 2: Nio Silvera ($33.08 in chips) 
+Seat 3: hendrik 41 ($22.08 in chips) 
+Seat 4: SavileRow ($48.88 in chips) 
+Seat 8: x les 123 x ($18.53 in chips) 
+579610: posts small blind $0.10
+Nio Silvera: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to SavileRow [9d Ts]
+hendrik 41: folds 
+SavileRow: folds 
+x les 123 x: folds 
+579610: folds 
+Uncalled bet ($0.15) returned to Nio Silvera
+Nio Silvera collected $0.20 from pot
+*** SUMMARY ***
+Total pot $0.20 | Rake $0 
+Seat 6: VladimirIRON
+Seat 1: 579610 (small blind) folded before Flop
+Seat 2: Nio Silvera (big blind) collected ($0.20)
+Seat 3: hendrik 41 folded before Flop (didn't bet)
+Seat 4: SavileRow folded before Flop (didn't bet)
+Seat 8: x les 123 x (button) folded before Flop (didn't bet)
+
+
+

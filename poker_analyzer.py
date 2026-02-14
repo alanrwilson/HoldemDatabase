@@ -1,0 +1,1016 @@
+
+#!/usr/bin/env python3
+"""
+Poker Hand Analyzer GUI
+Comprehensive poker statistics and analysis tool (PySide6)
+"""
+
+import sys
+import logging
+from typing import Dict, Optional
+from datetime import datetime
+
+from PySide6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+    QFormLayout, QGridLayout, QGroupBox, QLabel, QPushButton,
+    QLineEdit, QRadioButton, QButtonGroup, QTabWidget,
+    QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
+    QAbstractItemView, QStatusBar, QCheckBox
+)
+from PySide6.QtCore import Qt, QThread, Signal, QSettings
+
+from poker_database import (
+    PokerDatabase, PokerStatsQuery, HeroAnalysisQuery,
+    HandBrowserQuery, RiverAnalysisQuery
+)
+from poker_widgets import (
+    HandDetailDialog, FilterFrame, DataTable, ProgressDialog
+)
+
+try:
+    import matplotlib
+    matplotlib.use('QtAgg')
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+    from matplotlib.figure import Figure
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    MATPLOTLIB_AVAILABLE = False
+
+
+# ---------------------------------------------------------------------------
+# Worker threads
+# ---------------------------------------------------------------------------
+
+class DataLoadWorker(QThread):
+    """Loads all tab data in one background pass."""
+
+    dataLoaded = Signal(dict)
+    error = Signal(str)
+
+    def __init__(self, connection_string: str):
+        super().__init__()
+        self.connection_string = connection_string
+
+    def run(self):
+        try:
+            stats_q = PokerStatsQuery(self.connection_string)
+            hero_q = HeroAnalysisQuery(self.connection_string)
+            river_q = RiverAnalysisQuery(self.connection_string)
+
+            data = {
+                'overview_stats': stats_q.get_overall_stats(),
+                'street_stats': stats_q.get_street_statistics(),
+                'hero_summary': hero_q.get_hero_summary(),
+                'starting_hands': hero_q.get_starting_hands_performance(),
+                'profit_over_time': hero_q.get_profit_over_time(),
+                'action_patterns': hero_q.get_action_patterns_by_street(),
+                'river_summary': river_q.get_river_summary(),
+            }
+            self.dataLoaded.emit(data)
+        except Exception as e:
+            self.error.emit(f"Failed to load data: {e}")
+
+
+class QueryWorker(QThread):
+    """Runs a single query in the background and returns its result."""
+
+    resultReady = Signal(object)
+    error = Signal(str)
+
+    def __init__(self, func, *args, **kwargs):
+        super().__init__()
+        self._func = func
+        self._args = args
+        self._kwargs = kwargs
+
+    def run(self):
+        try:
+            result = self._func(*self._args, **self._kwargs)
+            self.resultReady.emit(result)
+        except Exception as e:
+            self.error.emit(str(e))
+
+
+# ---------------------------------------------------------------------------
+# Individual tab widgets
+# ---------------------------------------------------------------------------
+
+class OverviewTab(QWidget):
+    """Overview statistics tab."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._labels: Dict[str, QLabel] = {}
+        self._street_table: Optional[QTableWidget] = None
+        self._build_ui()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+
+        # Overall statistics
+        stats_group = QGroupBox("Overall Statistics")
+        form = QFormLayout()
+        stats_group.setLayout(form)
+
+        for key, label_text in [
+            ("total_hands", "Total Hands:"),
+            ("hero_hands", "Hero Hands:"),
+            ("total_profit", "Total Profit:"),
+            ("avg_profit_per_hand", "Avg Profit/Hand:"),
+            ("avg_pot_size", "Average Pot Size:"),
+            ("tables_played", "Tables Played:"),
+            ("date_range", "Date Range:"),
+        ]:
+            val = QLabel("--")
+            val.setStyleSheet("font-weight: bold; font-size: 11px;")
+            form.addRow(label_text, val)
+            self._labels[key] = val
+
+        layout.addWidget(stats_group)
+
+        # Street statistics
+        street_group = QGroupBox("Performance by Street")
+        street_layout = QVBoxLayout()
+        street_group.setLayout(street_layout)
+
+        columns = ["Street", "Hands", "Wins", "Losses", "Total Result", "Avg Result"]
+        self._street_table = QTableWidget(0, len(columns))
+        self._street_table.setHorizontalHeaderLabels(columns)
+        self._street_table.horizontalHeader().setStretchLastSection(True)
+        self._street_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._street_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        street_layout.addWidget(self._street_table)
+
+        layout.addWidget(street_group)
+
+    def update_data(self, stats: Dict, street_data: list):
+        # Update stat labels
+        for key, label in self._labels.items():
+            if key == 'date_range':
+                first = stats.get('first_hand')
+                last = stats.get('last_hand')
+                if first and last:
+                    f_str = first.strftime('%Y-%m-%d') if hasattr(first, 'strftime') else str(first)
+                    l_str = last.strftime('%Y-%m-%d') if hasattr(last, 'strftime') else str(last)
+                    label.setText(f"{f_str} to {l_str}")
+                else:
+                    label.setText("N/A")
+            elif key in ('total_profit', 'avg_profit_per_hand', 'avg_pot_size'):
+                label.setText(f"${stats.get(key, 0):.2f}")
+            elif key in stats:
+                label.setText(str(stats[key]))
+
+        # Update street table
+        self._street_table.setRowCount(0)
+        for row in street_data:
+            r = self._street_table.rowCount()
+            self._street_table.insertRow(r)
+            vals = [
+                str(row['street']),
+                str(row['hands']),
+                str(row['wins']),
+                str(row['losses']),
+                f"${float(row['total_result']):.2f}",
+                f"${float(row['avg_result']):.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._street_table.setItem(r, c, item)
+
+
+class HeroAnalysisTab(QWidget):
+    """Hero analysis tab with summary, starting hands table, and profit chart."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._labels: Dict[str, QLabel] = {}
+        self._hands_table: Optional[QTableWidget] = None
+        self._chart_layout: Optional[QVBoxLayout] = None
+        self._build_ui()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+
+        # Hero summary
+        summary_group = QGroupBox("Hero Summary")
+        grid = QGridLayout()
+        summary_group.setLayout(grid)
+
+        hero_fields = [
+            ("total_hands", "Total Hands:"),
+            ("winning_hands", "Winning Hands:"),
+            ("losing_hands", "Losing Hands:"),
+            ("win_rate", "Win Rate:"),
+            ("total_profit", "Total Profit:"),
+            ("avg_profit_per_hand", "Avg Profit/Hand:"),
+            ("biggest_win", "Biggest Win:"),
+            ("biggest_loss", "Biggest Loss:"),
+        ]
+        for i, (key, text) in enumerate(hero_fields):
+            row = i // 2
+            col = (i % 2) * 2
+            grid.addWidget(QLabel(text), row, col)
+            val = QLabel("--")
+            val.setStyleSheet("font-weight: bold;")
+            grid.addWidget(val, row, col + 1)
+            self._labels[key] = val
+
+        layout.addWidget(summary_group)
+
+        # Starting hands
+        hands_group = QGroupBox("Top Starting Hands Performance")
+        hands_layout = QVBoxLayout()
+        hands_group.setLayout(hands_layout)
+
+        cols = ["Hole Cards", "Hands", "Wins", "Total Profit", "Avg Profit", "Win Rate"]
+        self._hands_table = QTableWidget(0, len(cols))
+        self._hands_table.setHorizontalHeaderLabels(cols)
+        self._hands_table.horizontalHeader().setStretchLastSection(True)
+        self._hands_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._hands_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        hands_layout.addWidget(self._hands_table)
+
+        layout.addWidget(hands_group)
+
+        # Profit chart
+        if MATPLOTLIB_AVAILABLE:
+            chart_group = QGroupBox("Profit Over Time")
+            self._chart_layout = QVBoxLayout()
+            chart_group.setLayout(self._chart_layout)
+            layout.addWidget(chart_group)
+
+    def update_data(self, summary: Dict, hands_data: list):
+        for key, label in self._labels.items():
+            val = summary.get(key, 0)
+            if key == 'win_rate':
+                label.setText(f"{val:.1f}%")
+            elif key in ('total_profit', 'avg_profit_per_hand', 'biggest_win', 'biggest_loss'):
+                label.setText(f"${val:.2f}")
+            else:
+                label.setText(str(val))
+
+        self._hands_table.setRowCount(0)
+        for row in hands_data:
+            r = self._hands_table.rowCount()
+            self._hands_table.insertRow(r)
+            vals = [
+                str(row['hole_cards']),
+                str(row['hands_played']),
+                str(row['wins']),
+                f"${float(row['total_profit']):.2f}",
+                f"${float(row['avg_profit']):.2f}",
+                f"{float(row['win_rate']):.1f}%",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._hands_table.setItem(r, c, item)
+
+    def update_profit_chart(self, profit_data: list):
+        """Create / replace the profit-over-time chart."""
+        if not MATPLOTLIB_AVAILABLE or self._chart_layout is None or not profit_data:
+            return
+
+        # Clear previous chart
+        while self._chart_layout.count():
+            child = self._chart_layout.takeAt(0)
+            if child.widget():
+                child.widget().deleteLater()
+
+        periods = [r['period'] for r in profit_data]
+        cumulative = [float(r['cumulative_profit']) for r in profit_data]
+
+        fig = Figure(figsize=(10, 4), dpi=100)
+        ax = fig.add_subplot(111)
+        ax.plot(periods, cumulative,
+                marker='o', linewidth=2, markersize=4)
+        ax.set_title('Cumulative Profit Over Time')
+        ax.set_xlabel('Date')
+        ax.set_ylabel('Profit ($)')
+        ax.grid(True, alpha=0.3)
+        fig.autofmt_xdate()
+
+        canvas = FigureCanvas(fig)
+        self._chart_layout.addWidget(canvas)
+        canvas.draw()
+
+
+class HandBrowserTab(QWidget):
+    """Hand browser tab with filters and data table."""
+
+    SORT_KEYS = {
+        0: 'date', 1: 'hole_cards', 2: 'board', 3: 'result',
+        4: 'pot_size', 5: 'players', 6: 'type',
+    }
+
+    def __init__(self, connection_string_getter, parent=None):
+        super().__init__(parent)
+        self._get_conn_str = connection_string_getter
+        self._worker: Optional[QueryWorker] = None
+        self._detail_worker: Optional[QueryWorker] = None
+        self._page = 0
+        self._page_size = 100
+        self._total_hands = 0
+        self._current_filters: dict = {}
+        self._sort_key = 'date'
+        self._sort_order = 'DESC'
+        self._build_ui()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+
+        # Filters
+        self._filter_frame = FilterFrame(title="Hand Filters")
+        self._filter_frame.filtersApplied.connect(self._apply_filters)
+        layout.addWidget(self._filter_frame)
+
+        # Buttons
+        btn_row = QHBoxLayout()
+        refresh_btn = QPushButton("Refresh")
+        refresh_btn.clicked.connect(self._refresh)
+        btn_row.addWidget(refresh_btn)
+
+        export_btn = QPushButton("Export CSV")
+        export_btn.clicked.connect(self._export_csv)
+        btn_row.addWidget(export_btn)
+
+        details_btn = QPushButton("Show Details")
+        details_btn.clicked.connect(self._show_details)
+        btn_row.addWidget(details_btn)
+
+        btn_row.addStretch()
+        layout.addLayout(btn_row)
+
+        # Pagination row
+        page_row = QHBoxLayout()
+        page_row.addStretch()
+
+        self._first_btn = QPushButton("|< First")
+        self._first_btn.clicked.connect(self._first_page)
+        self._first_btn.setEnabled(False)
+        page_row.addWidget(self._first_btn)
+
+        self._prev_btn = QPushButton("<< Prev")
+        self._prev_btn.clicked.connect(self._prev_page)
+        self._prev_btn.setEnabled(False)
+        page_row.addWidget(self._prev_btn)
+
+        self._page_label = QLabel("Page 1")
+        self._page_label.setStyleSheet("font-weight: bold; margin: 0 10px;")
+        page_row.addWidget(self._page_label)
+
+        self._next_btn = QPushButton("Next >>")
+        self._next_btn.clicked.connect(self._next_page)
+        self._next_btn.setEnabled(False)
+        page_row.addWidget(self._next_btn)
+
+        self._last_btn = QPushButton("Last >|")
+        self._last_btn.clicked.connect(self._last_page)
+        self._last_btn.setEnabled(False)
+        page_row.addWidget(self._last_btn)
+
+        page_row.addStretch()
+        layout.addLayout(page_row)
+
+        # Data table
+        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type"]
+        self._table = DataTable(columns=cols)
+        self._table.view.setSortingEnabled(False)
+        self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
+        self._table.view.horizontalHeader().setSectionsClickable(True)
+        self._table.view.horizontalHeader().sectionClicked.connect(self._on_sort_clicked)
+        self._table.view.doubleClicked.connect(self._show_details)
+        layout.addWidget(self._table)
+
+    # -- public API --
+
+    def load_hands(self, hands_data: list):
+        """Populate the table from a list of hand dicts."""
+        if not hands_data:
+            self._table.load_data([])
+            self._update_pagination_buttons(0)
+            return
+
+        hand_ids = []
+        display_rows = []
+        for row in hands_data:
+            hand_ids.append(str(row['hand_id']))
+            ts = row.get('game_timestamp')
+            date_str = ts.strftime('%Y-%m-%d %H:%M') if ts else 'N/A'
+            display_rows.append({
+                'Date': date_str,
+                'Hole Cards': row.get('hole_cards') or '',
+                'Board': row.get('board_cards') or '',
+                'Result': f"${float(row.get('net_result') or 0):.2f}",
+                'Pot Size': f"${float(row.get('pot_size') or 0):.2f}",
+                'Players': str(row.get('total_players', '')),
+                'Type': row.get('result_type', ''),
+            })
+        self._table.load_data(display_rows, hand_ids=hand_ids)
+        self._update_pagination_buttons(len(hands_data))
+
+    # -- private slots --
+
+    def _apply_filters(self, filters: dict):
+        self._page = 0
+        self._sort_key = 'date'
+        self._sort_order = 'DESC'
+        header = self._table.view.horizontalHeader()
+        header.blockSignals(True)
+        header.setSortIndicator(-1, Qt.SortOrder.DescendingOrder)
+        header.blockSignals(False)
+        self._current_filters = filters
+        self._load_page()
+
+    def _on_sort_clicked(self, logical_index: int):
+        key = self.SORT_KEYS.get(logical_index)
+        if key is None:
+            return
+        if key == self._sort_key:
+            self._sort_order = 'ASC' if self._sort_order == 'DESC' else 'DESC'
+        else:
+            self._sort_key = key
+            self._sort_order = 'DESC'
+        self._page = 0
+        qt_order = Qt.SortOrder.AscendingOrder if self._sort_order == 'ASC' else Qt.SortOrder.DescendingOrder
+        header = self._table.view.horizontalHeader()
+        header.blockSignals(True)
+        header.setSortIndicator(logical_index, qt_order)
+        header.blockSignals(False)
+        self._load_page()
+
+    def _refresh(self):
+        self._page = 0
+        self._filter_frame.clear_filters()
+        filters = self._filter_frame.get_filters()
+        if filters is None:
+            return
+        self._current_filters = filters
+        self._load_page()
+
+    def _prev_page(self):
+        if self._page > 0:
+            self._page -= 1
+            self._load_page()
+
+    def _next_page(self):
+        self._page += 1
+        self._load_page()
+
+    def _first_page(self):
+        self._page = 0
+        self._load_page()
+
+    def _last_page(self):
+        total_pages = max(1, (self._total_hands + self._page_size - 1) // self._page_size)
+        self._page = total_pages - 1
+        self._load_page()
+
+    def _load_page(self):
+        conn = self._get_conn_str()
+        if not conn:
+            QMessageBox.warning(self, "Warning", "Please connect to database first.")
+            return
+
+        progress = ProgressDialog(self, "Loading Hands...")
+        progress.show()
+
+        bq = HandBrowserQuery(conn)
+        offset = self._page * self._page_size
+        filters = self._current_filters
+        sort_key = self._sort_key
+        sort_order = self._sort_order
+
+        def fetch():
+            hands = bq.get_hands_list(limit=self._page_size, offset=offset, filters=filters,
+                                      sort_key=sort_key, sort_order=sort_order)
+            total = bq.get_hands_count(filters=filters)
+            return {'hands': hands, 'total': total}
+
+        self._worker = QueryWorker(fetch)
+
+        def on_result(result):
+            progress.close_dialog()
+            self._total_hands = result['total']
+            self.load_hands(result['hands'])
+
+        def on_error(msg):
+            progress.close_dialog()
+            QMessageBox.critical(self, "Error", msg)
+
+        self._worker.resultReady.connect(on_result)
+        self._worker.error.connect(on_error)
+        self._worker.start()
+
+    def _update_pagination_buttons(self, result_count: int):
+        total_pages = max(1, (self._total_hands + self._page_size - 1) // self._page_size)
+        self._page_label.setText(f"Page {self._page + 1} of {total_pages}")
+        self._first_btn.setEnabled(self._page > 0)
+        self._prev_btn.setEnabled(self._page > 0)
+        self._next_btn.setEnabled(result_count >= self._page_size)
+        self._last_btn.setEnabled(result_count >= self._page_size)
+
+    def _export_csv(self):
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Export CSV", "", "CSV files (*.csv);;All files (*.*)")
+        if filename:
+            self._table.export_to_csv(filename)
+
+    def _show_details(self):
+        hand_id = self._table.get_selected_hand_id()
+        if not hand_id:
+            QMessageBox.warning(self, "Warning", "Please select a hand first.")
+            return
+
+        conn = self._get_conn_str()
+        if not conn:
+            return
+
+        progress = ProgressDialog(self, "Loading Hand Details...")
+        progress.show()
+
+        bq = HandBrowserQuery(conn)
+        self._detail_worker = QueryWorker(bq.get_hand_details, hand_id)
+
+        def on_result(details):
+            progress.close_dialog()
+            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}")
+            dlg.exec()
+
+        def on_error(msg):
+            progress.close_dialog()
+            QMessageBox.critical(self, "Error", msg)
+
+        self._detail_worker.resultReady.connect(on_result)
+        self._detail_worker.error.connect(on_error)
+        self._detail_worker.start()
+
+
+class RiverAnalysisTab(QWidget):
+    """River analysis tab."""
+
+    def __init__(self, connection_string_getter, parent=None):
+        super().__init__(parent)
+        self._get_conn_str = connection_string_getter
+        self._labels: Dict[str, QLabel] = {}
+        self._river_data: list = []
+        self._sort_ascending = True
+        self._worker: Optional[QueryWorker] = None
+        self._detail_worker: Optional[QueryWorker] = None
+        self._build_ui()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+
+        # Summary
+        summary_group = QGroupBox("River Performance Summary")
+        grid = QGridLayout()
+        summary_group.setLayout(grid)
+
+        fields = [
+            ("total_river_hands", "Total River Hands:"),
+            ("showdown_hands", "Showdown Hands:"),
+            ("folded_hands", "Folded on River:"),
+            ("showdown_wins", "Showdown Wins:"),
+            ("showdown_losses", "Showdown Losses:"),
+            ("showdown_profit", "Showdown Profit:"),
+            ("fold_losses", "Fold Losses:"),
+        ]
+        for i, (key, text) in enumerate(fields):
+            row = i // 2
+            col = (i % 2) * 2
+            grid.addWidget(QLabel(text), row, col)
+            val = QLabel("--")
+            val.setStyleSheet("font-weight: bold;")
+            grid.addWidget(val, row, col + 1)
+            self._labels[key] = val
+
+        layout.addWidget(summary_group)
+
+        # Filter buttons
+        btn_row = QHBoxLayout()
+        for label, rtype in [("All Hands", "all"), ("Wins Only", "wins"), ("Losses Only", "losses")]:
+            btn = QPushButton(label)
+            btn.clicked.connect(lambda checked, rt=rtype: self._load_river_hands(rt))
+            btn_row.addWidget(btn)
+        btn_row.addStretch()
+        layout.addLayout(btn_row)
+
+        # River hands table
+        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Hand Description", "Type"]
+        self._table = QTableWidget(0, len(cols))
+        self._table.setHorizontalHeaderLabels(cols)
+        self._table.horizontalHeader().setStretchLastSection(True)
+        self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._table.setSortingEnabled(False)  # We handle sorting ourselves for Result col
+        self._table.horizontalHeader().sectionClicked.connect(self._on_header_clicked)
+        self._table.doubleClicked.connect(self._show_details)
+        layout.addWidget(self._table)
+
+    def update_summary(self, summary: Dict):
+        for key, label in self._labels.items():
+            val = summary.get(key, 0)
+            if key in ('showdown_profit', 'fold_losses'):
+                label.setText(f"${val:.2f}")
+            else:
+                label.setText(str(val))
+
+    def _load_river_hands(self, result_type: str):
+        conn = self._get_conn_str()
+        if not conn:
+            return
+        rq = RiverAnalysisQuery(conn)
+        self._worker = QueryWorker(rq.get_river_hands, result_type)
+        self._worker.resultReady.connect(self._populate_table)
+        self._worker.error.connect(lambda msg: QMessageBox.critical(self, "Error", msg))
+        self._worker.start()
+
+    def load_initial(self):
+        """Load all river hands (called after summary is set)."""
+        self._load_river_hands('all')
+
+    def _populate_table(self, data: list):
+        self._river_data = data
+        self._fill_table(data)
+
+    def _fill_table(self, data: list):
+        self._table.setRowCount(0)
+        for row in data:
+            r = self._table.rowCount()
+            self._table.insertRow(r)
+
+            ts = row.get('game_timestamp')
+            date_str = ts.strftime('%Y-%m-%d %H:%M') if ts else 'N/A'
+            final = str(row.get('final_hand') or '')
+            if len(final) > 50:
+                final = final[:50] + '...'
+
+            vals = [
+                date_str,
+                str(row.get('hole_cards') or ''),
+                str(row.get('board_cards') or ''),
+                f"${float(row.get('net_result') or 0):.2f}",
+                f"${float(row.get('pot_size') or 0):.2f}",
+                final,
+                str(row.get('result_type', '')),
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                # Store hand_id in UserRole of first column
+                if c == 0:
+                    item.setData(Qt.ItemDataRole.UserRole, str(row['hand_id']))
+                self._table.setItem(r, c, item)
+
+    def _on_header_clicked(self, logical_index: int):
+        """Sort by Result column (index 3) when clicked."""
+        if logical_index != 3 or not self._river_data:
+            return
+        self._sort_ascending = not self._sort_ascending
+        sorted_data = sorted(self._river_data,
+                             key=lambda r: float(r.get('net_result') or 0),
+                             reverse=not self._sort_ascending)
+        self._fill_table(sorted_data)
+
+    def _show_details(self):
+        rows = self._table.selectionModel().selectedRows()
+        if not rows:
+            return
+
+        row_idx = rows[0].row()
+        first_item = self._table.item(row_idx, 0)
+        if not first_item:
+            return
+        hand_id = first_item.data(Qt.ItemDataRole.UserRole)
+        if not hand_id:
+            return
+
+        conn = self._get_conn_str()
+        if not conn:
+            return
+
+        progress = ProgressDialog(self, "Loading Hand Details...")
+        progress.show()
+
+        bq = HandBrowserQuery(conn)
+        self._detail_worker = QueryWorker(bq.get_hand_details, hand_id)
+
+        def on_result(details):
+            progress.close_dialog()
+            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}")
+            dlg.exec()
+
+        def on_error(msg):
+            progress.close_dialog()
+            QMessageBox.critical(self, "Error", msg)
+
+        self._detail_worker.resultReady.connect(on_result)
+        self._detail_worker.error.connect(on_error)
+        self._detail_worker.start()
+
+
+class ActionPatternsTab(QWidget):
+    """Action patterns analysis tab."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._data: list = []
+        self._build_ui()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+
+        # Info
+        info_group = QGroupBox("About")
+        info_layout = QVBoxLayout()
+        info_group.setLayout(info_layout)
+        info_layout.addWidget(QLabel(
+            "This tab shows Hero's action patterns by street, comparing wins vs losses for each action type."))
+        layout.addWidget(info_group)
+
+        # Street filter
+        filter_row = QHBoxLayout()
+        filter_row.addWidget(QLabel("Filter by street:"))
+        self._street_group = QButtonGroup(self)
+        for idx, street in enumerate(["All", "preflop", "flop", "turn", "river"]):
+            rb = QRadioButton(street.title())
+            if idx == 0:
+                rb.setChecked(True)
+            self._street_group.addButton(rb, idx)
+            filter_row.addWidget(rb)
+        filter_row.addStretch()
+        self._street_group.idClicked.connect(self._on_filter_changed)
+        layout.addLayout(filter_row)
+
+        # Table
+        cols = ["Street", "Action", "Result", "Count", "Avg Result", "Total Result"]
+        self._table = QTableWidget(0, len(cols))
+        self._table.setHorizontalHeaderLabels(cols)
+        self._table.horizontalHeader().setStretchLastSection(True)
+        self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        layout.addWidget(self._table)
+
+    def update_data(self, patterns_data: list):
+        self._data = patterns_data
+        self._display(patterns_data)
+
+    def _on_filter_changed(self, btn_id: int):
+        if not self._data:
+            return
+        streets = ["All", "preflop", "flop", "turn", "river"]
+        street = streets[btn_id]
+        if street == "All":
+            self._display(self._data)
+        else:
+            self._display([r for r in self._data if r['street'] == street])
+
+    def _display(self, data: list):
+        self._table.setRowCount(0)
+        if not data:
+            return
+
+        for row in data:
+            r = self._table.rowCount()
+            self._table.insertRow(r)
+
+            vals = [
+                row['street'].title(),
+                row['action_type'].replace('_', ' ').title(),
+                str(row['result_category']),
+                str(row['action_count']),
+                f"${float(row['avg_result']):.2f}",
+                f"${float(row['total_result']):.2f}",
+            ]
+
+            # Color by result category
+            if row['result_category'] == 'Win':
+                bg = '#d4edda'
+            elif row['result_category'] == 'Loss':
+                bg = '#f8d7da'
+            else:
+                bg = '#fff3cd'
+
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                from PySide6.QtGui import QColor
+                item.setBackground(QColor(bg))
+                self._table.setItem(r, c, item)
+
+
+# ---------------------------------------------------------------------------
+# Main window
+# ---------------------------------------------------------------------------
+
+class PokerAnalyzerGUI(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Poker Hand Analyzer")
+        self.resize(1200, 850)
+
+        self._connection_string = ""
+        self._db: Optional[PokerDatabase] = None
+        self._load_worker: Optional[DataLoadWorker] = None
+        self._progress: Optional[ProgressDialog] = None
+
+        logging.basicConfig(level=logging.INFO,
+                            format='%(asctime)s - %(levelname)s - %(message)s')
+        self.logger = logging.getLogger(__name__)
+
+        self._build_ui()
+        self._load_connection_settings()
+
+    def _get_connection_string(self) -> str:
+        return self._connection_string
+
+    def _build_ui(self):
+        central = QWidget()
+        self.setCentralWidget(central)
+        main_layout = QVBoxLayout(central)
+        main_layout.setContentsMargins(10, 10, 10, 10)
+
+        # --- Connection bar ---
+        conn_group = QGroupBox("Database Connection")
+        conn_outer = QVBoxLayout()
+        conn_group.setLayout(conn_outer)
+
+        row1 = QHBoxLayout()
+        row1.addWidget(QLabel("Host:"))
+        self._host_edit = QLineEdit("localhost")
+        self._host_edit.setMaximumWidth(130)
+        row1.addWidget(self._host_edit)
+
+        row1.addWidget(QLabel("Port:"))
+        self._port_edit = QLineEdit("5432")
+        self._port_edit.setMaximumWidth(60)
+        row1.addWidget(self._port_edit)
+
+        row1.addWidget(QLabel("Database:"))
+        self._dbname_edit = QLineEdit("postgres")
+        self._dbname_edit.setMaximumWidth(130)
+        row1.addWidget(self._dbname_edit)
+
+        row1.addWidget(QLabel("User:"))
+        self._user_edit = QLineEdit("postgres")
+        self._user_edit.setMaximumWidth(130)
+        row1.addWidget(self._user_edit)
+
+        row1.addWidget(QLabel("Password:"))
+        self._password_edit = QLineEdit()
+        self._password_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self._password_edit.setMaximumWidth(130)
+        self._password_edit.returnPressed.connect(self._connect_database)
+        row1.addWidget(self._password_edit)
+
+        self._save_password_cb = QCheckBox("Save Password")
+        row1.addWidget(self._save_password_cb)
+
+        conn_btn = QPushButton("Connect")
+        conn_btn.clicked.connect(self._connect_database)
+        row1.addWidget(conn_btn)
+
+        refresh_btn = QPushButton("Refresh")
+        refresh_btn.clicked.connect(self._refresh_data)
+        row1.addWidget(refresh_btn)
+
+        row1.addStretch()
+        conn_outer.addLayout(row1)
+
+        main_layout.addWidget(conn_group)
+
+        # Status bar
+        self._status_label = QLabel("Not connected")
+        self._status_label.setStyleSheet("color: red; font-weight: bold;")
+        self.statusBar().addPermanentWidget(self._status_label)
+
+        # --- Tabs ---
+        self._tabs = QTabWidget()
+
+        self._browser_tab = HandBrowserTab(self._get_connection_string)
+        self._tabs.addTab(self._browser_tab, "Hand Browser")
+
+        self._overview_tab = OverviewTab()
+        self._tabs.addTab(self._overview_tab, "Overview")
+
+        self._hero_tab = HeroAnalysisTab()
+        self._tabs.addTab(self._hero_tab, "Hero Analysis")
+
+        self._river_tab = RiverAnalysisTab(self._get_connection_string)
+        self._tabs.addTab(self._river_tab, "River Analysis")
+
+        self._patterns_tab = ActionPatternsTab()
+        self._tabs.addTab(self._patterns_tab, "Action Patterns")
+
+        main_layout.addWidget(self._tabs)
+
+    # --- Connection settings persistence ---
+
+    def _save_connection_settings(self):
+        settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+        settings.setValue("host", self._host_edit.text())
+        settings.setValue("port", self._port_edit.text())
+        settings.setValue("dbname", self._dbname_edit.text())
+        settings.setValue("user", self._user_edit.text())
+        settings.setValue("save_password", self._save_password_cb.isChecked())
+        if self._save_password_cb.isChecked():
+            settings.setValue("password", self._password_edit.text())
+        else:
+            settings.remove("password")
+
+    def _load_connection_settings(self):
+        settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+        host = settings.value("host")
+        if host is not None:
+            self._host_edit.setText(host)
+        port = settings.value("port")
+        if port is not None:
+            self._port_edit.setText(port)
+        dbname = settings.value("dbname")
+        if dbname is not None:
+            self._dbname_edit.setText(dbname)
+        user = settings.value("user")
+        if user is not None:
+            self._user_edit.setText(user)
+        save_pw = settings.value("save_password", False, type=bool)
+        self._save_password_cb.setChecked(save_pw)
+        if save_pw:
+            password = settings.value("password", "")
+            self._password_edit.setText(password)
+
+    # --- Connection & data loading ---
+
+    def _build_connection_string(self) -> str:
+        return (f"host={self._host_edit.text()} port={self._port_edit.text()} "
+                f"dbname={self._dbname_edit.text()} user={self._user_edit.text()} "
+                f"password={self._password_edit.text()}")
+
+    def _connect_database(self):
+        try:
+            conn_str = self._build_connection_string()
+            db = PokerDatabase(conn_str)
+            success, message = db.test_connection()
+
+            if success:
+                self._connection_string = conn_str
+                self._db = db
+                self._status_label.setText("Connected")
+                self._status_label.setStyleSheet("color: green; font-weight: bold;")
+                self._save_connection_settings()
+                self._refresh_data()
+            else:
+                self._status_label.setText("Connection failed")
+                self._status_label.setStyleSheet("color: red; font-weight: bold;")
+                QMessageBox.critical(self, "Connection Error", message)
+
+        except Exception as e:
+            self._status_label.setText("Connection failed")
+            self._status_label.setStyleSheet("color: red; font-weight: bold;")
+            QMessageBox.critical(self, "Error", f"Failed to connect: {e}")
+
+    def _refresh_data(self):
+        if not self._db:
+            QMessageBox.warning(self, "Warning", "Please connect to database first.")
+            return
+
+        # Show progress
+        self._progress = ProgressDialog(self, "Loading Data...")
+        self._progress.show()
+
+        self._load_worker = DataLoadWorker(self._connection_string)
+        self._load_worker.dataLoaded.connect(self._on_data_loaded)
+        self._load_worker.error.connect(self._on_load_error)
+        self._load_worker.start()
+
+    def _on_data_loaded(self, data: dict):
+        if self._progress:
+            self._progress.close_dialog()
+            self._progress = None
+
+        self._overview_tab.update_data(data['overview_stats'], data['street_stats'])
+        self._hero_tab.update_data(data['hero_summary'], data['starting_hands'])
+        self._hero_tab.update_profit_chart(data['profit_over_time'])
+        self._browser_tab._filter_frame.apply_filters()
+        self._river_tab.update_summary(data['river_summary'])
+        self._river_tab.load_initial()
+        self._patterns_tab.update_data(data['action_patterns'])
+
+    def _on_load_error(self, message: str):
+        if self._progress:
+            self._progress.close_dialog()
+            self._progress = None
+        QMessageBox.critical(self, "Error", message)
+
+
+def main():
+    """Main function to start the analyzer."""
+    app = QApplication(sys.argv)
+    window = PokerAnalyzerGUI()
+    window.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

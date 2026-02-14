@@ -1,0 +1,2648 @@
+***** Hand History For Game 1753111128640k7qiwxelch *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:18:33 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 4/6
+Seat 2: Player3 ($2.18)
+Seat 3: Player4 ($5.15)
+Seat 4: Player1 ($6.48)
+Seat 6: Hero ($5.96)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6h, Qd ]
+Player3 folds 
+Player4 raises 0.15 to 0.15
+Player1 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player3 balance $2.18, didn't bet (folded)
+Player4 balance $5.22, bet $0.15, collected $0.22, net +$0.07
+Player1 balance $6.46, lost $0.02 (folded)
+Hero balance $5.91, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753111113648e2taisn6dj6 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:18:14 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 4/6
+Seat 2: Player4 ($2.35)
+Seat 3: Player1 ($5.17)
+Seat 4: Player2 ($6.30)
+Seat 6: Hero ($5.96)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5d, 7c ]
+Hero folds 
+Player4 raises 0.17 to 0.17
+Player1 folds 
+Player2 calls (0.12)
+** Dealing Flop ** :  [ 8h, Jd, Kd ]
+Player2 bets (4.31)
+Player4 folds 
+** Summary **
+Main Pot: $0.35 Rake: $0.01
+Board: [ 8h, Jd, Kd ]
+Player4 balance $2.18, lost $0.17 (folded)
+Player1 balance $5.15, lost $0.02 (folded)
+Player2 balance $6.48, bet $4.48, collected $4.66, net +$0.18
+Hero balance $5.96, didn't bet (folded)
+
+
+***** Hand History For Game 17531110949786h7jh6jibru *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:17:48 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 4/6
+Seat 2: Player1 ($2.46)
+Seat 3: Player2 ($5.07)
+Seat 4: Player4 ($6.30)
+Seat 6: Hero ($5.96)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 7h, Ks ]
+Hero folds 
+Player1 calls (0.03)
+Player2 checks 
+** Dealing Flop ** :  [ 5s, Kh, 8s ]
+Player1 checks 
+Player2 checks 
+** Dealing Turn ** :  [ 6c ]
+Player1 checks 
+Player2 checks 
+** Dealing River ** :  [ 3c ]
+Player1 bets (0.06)
+Player2 calls (0.06)
+** Summary **
+Main Pot: $0.21 Rake: $0.01
+Board: [ 5s, Kh, 8s, 6c, 3c ]
+Player1 balance $2.35, lost $0.11[ Jc, 7d ] [ high card king -- Kh,Jc,8s,7d,6c ]
+Player2 balance $5.17, bet $0.11, collected $0.21, net +$0.10[ 2h, 8c ] [ a pair of eights -- Kh,8c,8s,6c,5s ]
+Player4 balance $6.30, sits out
+Hero balance $5.96, didn't bet (folded)
+
+
+***** Hand History For Game 17531110685896mkcbtgminq *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:17:36 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 4/6
+Seat 2: Player2 ($2.51)
+Seat 3: Player3 ($5)
+Seat 4: Player4 ($6.30)
+Seat 6: Hero ($5.98)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 8h, 3c ]
+Player3 raises 0.15 to 0.15
+Hero folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player2 balance $2.46, lost $0.05 (folded)
+Player3 balance $5.07, bet $0.15, collected $0.22, net +$0.07
+Player4 balance $6.30, sits out
+Hero balance $5.96, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753111056615fu5krfolx7t *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:17:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 4/6
+Seat 2: Player3 ($2.32)
+Seat 3: Player1 ($5)
+Seat 4: Player4 ($6.30)
+Seat 6: Hero ($6.03)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4h, 2c ]
+Player3 calls (0.05)
+Player1 calls (0.03)
+Hero checks 
+** Dealing Flop ** :  [ Qc, 9d, Ks ]
+Player1 checks 
+Hero checks 
+Player3 checks 
+** Dealing Turn ** :  [ 7s ]
+Player1 checks 
+Hero checks 
+Player3 bets (0.10)
+Player1 calls (0.10)
+Hero folds 
+** Dealing River ** :  [ 8h ]
+Player1 checks 
+Player3 bets (0.22)
+Player1 folds 
+** Summary **
+Main Pot: $0.34 Rake: $0.01
+Board: [ Qc, 9d, Ks, 7s, 8h ]
+Player3 balance $2.51, bet $0.37, collected $0.56, net +$0.19
+Player1 balance $4.85, lost $0.15 (folded)
+Player4 balance $6.30, sits out
+Hero balance $5.98, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753111022606e5r7vl7xb4n *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:16:50 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 4/6
+Seat 2: Player1 ($2.34)
+Seat 3: Player2 ($5)
+Seat 4: Player4 ($6.30)
+Seat 6: Hero ($5.96)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 9s, Th ]
+Hero raises 0.17 to 0.17
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player1 balance $2.32, lost $0.02 (folded)
+Player2 balance $4.95, lost $0.05 (folded)
+Player4 balance $6.30, sits out
+Hero balance $6.03, bet $0.17, collected $0.24, net +$0.07
+
+
+***** Hand History For Game 1753111010464w3uxdrra9d *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:16:37 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 4/6
+Seat 2: Player2 ($2.39)
+Seat 3: Player3 ($5)
+Seat 4: Player4 ($6.30)
+Seat 6: Hero ($5.91)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5d, 5c ]
+Player3 folds 
+Hero raises 0.13 to 0.15
+Player2 folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Player2 balance $2.34, lost $0.05 (folded)
+Player3 balance $5, didn't bet (folded)
+Player4 balance $6.30, sits out
+Hero balance $5.96, bet $0.15, collected $0.20, net +$0.05
+
+
+***** Hand History For Game 1753110997752a37dvp1fw3e *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:16:11 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 2: Player4 ($2.85)
+Seat 3: Player1 ($5)
+Seat 4: Player5 ($6.30)
+Seat 5: Player2 ($7.25)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Tc, Jh ]
+Hero raises 0.17 to 0.17
+Player4 calls (0.17)
+Player1 folds 
+Player2 folds 
+** Dealing Flop ** :  [ 6s, 9c, Th ]
+Hero bets (0.29)
+Player4 calls (0.29)
+** Dealing Turn ** :  [ Qh ]
+Hero bets (0.47)
+Player4 folds 
+** Summary **
+Main Pot: $0.95 Rake: $0.04
+Board: [ 6s, 9c, Th, Qh ]
+Player4 balance $2.39, lost $0.46 (folded)
+Player1 balance $4.98, lost $0.02 (folded)
+Player5 balance $6.30, sits out
+Player2 balance $7.20, lost $0.05 (folded)
+Hero balance $5.91, bet $0.93, collected $1.42, net +$0.49
+
+
+***** Hand History For Game 175311097158203uhogyb3c8l *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:15:55 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 2: Player1 ($2.80)
+Seat 3: Player2 ($5)
+Seat 4: Player5 ($6.30)
+Seat 5: Player3 ($7.25)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Jc, 3d ]
+Player3 folds 
+Hero folds 
+Player1 raises 0.08 to 0.10
+Player2 folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Player1 balance $2.85, bet $0.10, collected $0.15, net +$0.05
+Player2 balance $4.95, lost $0.05 (folded)
+Player5 balance $6.30, sits out
+Player3 balance $7.25, didn't bet (folded)
+Hero balance $5.42, didn't bet (folded)
+
+
+***** Hand History For Game 1753110955401zr6vwl3fch *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:15:05 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($6.86)
+Seat 2: Player3 ($3.10)
+Seat 3: Player4 ($5)
+Seat 4: Player6 ($6.30)
+Seat 5: Player5 ($7.30)
+Seat 6: Hero ($5)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 9h, Ah ]
+Player3 calls (0.05)
+Player4 calls (0.05)
+Player5 calls (0.05)
+Hero raises 0.28 to 0.30
+Player2 folds 
+Player3 calls (0.25)
+Player4 folds 
+Player5 folds 
+** Dealing Flop ** :  [ 4h, Qh, Qd ]
+Hero bets (0.36)
+Player3 folds 
+** Summary **
+Main Pot: $0.72 Rake: $0.030000003
+Board: [ 4h, Qh, Qd ]
+Player2 balance $6.81, lost $0.05 (folded)
+Player3 balance $2.80, lost $0.30 (folded)
+Player4 balance $4.95, lost $0.05 (folded)
+Player6 balance $6.30, sits out
+Player5 balance $7.25, lost $0.05 (folded)
+Hero balance $5.42, bet $0.66, collected $1.08, net +$0.42
+
+
+***** Hand History For Game 1753110905217lv9m3m2gicd *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:14:05 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($6.86)
+Seat 2: Player4 ($3.29)
+Seat 3: Player5 ($5)
+Seat 4: Player6 ($6.30)
+Seat 5: Player1 ($6.90)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Tc, 9h ]
+Player3 folds 
+Player4 calls (0.05)
+Player5 calls (0.05)
+Player6 folds 
+Player1 calls (0.03)
+Hero checks 
+** Dealing Flop ** :  [ 7c, 5c, 4d ]
+Player1 checks 
+Hero checks 
+Player4 checks 
+Player5 checks 
+** Dealing Turn ** :  [ Jc ]
+Player1 bets (0.14)
+Hero calls (0.14)
+Player4 calls (0.14)
+Player5 folds 
+** Dealing River ** :  [ 2c ]
+Player1 bets (0.29)
+Hero folds 
+Player4 folds 
+** Summary **
+Main Pot: $0.59 Rake: $0.030000003
+Board: [ 7c, 5c, 4d, Jc, 2c ]
+Player3 balance $6.86, didn't bet (folded)
+Player4 balance $3.10, lost $0.19 (folded)
+Player5 balance $4.95, lost $0.05 (folded)
+Player6 balance $6.30, didn't bet (folded)
+Player1 balance $7.30, bet $0.48, collected $0.88, net +$0.40
+Hero balance $4.81, lost $0.19 (folded)
+
+
+***** Hand History For Game 17531108457358tp7qhbut46 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:13:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($6.86)
+Seat 2: Player3 ($4.33)
+Seat 3: Player6 ($5.05)
+Seat 4: Player1 ($6.32)
+Seat 5: Player2 ($5.89)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+Player3 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Ad, 7c ]
+Hero folds 
+Player5 folds 
+Player3 checks 
+Player6 calls (0.05)
+Player1 folds 
+Player2 checks 
+** Dealing Flop ** :  [ 9h, Qh, Ah ]
+Player2 checks 
+Player3 bets (0.11)
+Player6 folds 
+Player2 calls (0.11)
+** Dealing Turn ** :  [ 3h ]
+Player2 checks 
+Player3 bets (0.25)
+Player2 calls (0.25)
+** Dealing River ** :  [ Ac ]
+Player2 bets (0.63)
+Player3 calls (0.63)
+** Summary **
+Main Pot: $2.05 Rake: $0.1
+Board: [ 9h, Qh, Ah, 3h, Ac ]
+Player5 balance $6.86, didn't bet (folded)
+Player3 balance $3.29, lost $1.04[ 7d, 8h ] [ a flush, ace high -- Ah,Qh,9h,8h,3h ]
+Player6 balance $5, lost $0.05 (folded)
+Player1 balance $6.30, lost $0.02 (folded)
+Player2 balance $6.90, bet $1.04, collected $2.05, net +$1.01[ Kh, Jc ] [ a flush, ace high -- Ah,Kh,Qh,9h,3h ]
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 17531107828956f64wshujp8 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:12:24 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($6.86)
+Seat 2: Player6 ($4.33)
+Seat 3: Player1 ($5)
+Seat 4: Player2 ($6.37)
+Seat 5: Player3 ($5.89)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4d, Jc ]
+Player3 folds 
+Hero folds 
+Player5 folds 
+Player1 calls (0.03)
+Player2 checks 
+** Dealing Flop ** :  [ 7s, Qh, 2c ]
+Player1 bets (0.10)
+Player2 folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Board: [ 7s, Qh, 2c ]
+Player5 balance $6.86, didn't bet (folded)
+Player6 balance $4.33, sits out
+Player1 balance $5.05, bet $0.15, collected $0.20, net +$0.05
+Player2 balance $6.32, lost $0.05 (folded)
+Player3 balance $5.89, didn't bet (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 175311074421552ypobugp15 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:11:30 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($6.88)
+Seat 2: Player6 ($4.33)
+Seat 3: Player2 ($5)
+Seat 4: Player3 ($5.68)
+Seat 5: Player4 ($5.89)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6c, 2s ]
+Player3 raises 0.15 to 0.15
+Player4 folds 
+Hero folds 
+Player1 folds 
+Player2 calls (0.10)
+** Dealing Flop ** :  [ Kc, 9d, 8c ]
+Player2 checks 
+Player3 bets (0.15)
+Player2 calls (0.15)
+** Dealing Turn ** :  [ 4d ]
+Player2 checks 
+Player3 bets (0.44)
+Player2 calls (0.44)
+** Dealing River ** :  [ 2h ]
+Player2 checks 
+Player3 checks 
+** Summary **
+Main Pot: $1.43 Rake: $0.07
+Board: [ Kc, 9d, 8c, 4d, 2h ]
+Player1 balance $6.86, lost $0.02 (folded)
+Player6 balance $4.33, sits out
+Player2 balance $4.26, lost $0.74[ 9c, Qc ] [ a pair of nines -- Kc,Qc,9c,9d,8c ]
+Player3 balance $6.37, bet $0.74, collected $1.43, net +$0.69[ Ah, 9h ] [ a pair of nines -- Ah,Kc,9h,9d,8c ]
+Player4 balance $5.89, didn't bet (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753110690377ghc617yw1ld *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:11:11 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($6.86)
+Seat 2: Player3 ($11.78)
+Seat 3: Player6 ($4)
+Seat 4: Player4 ($5.68)
+Seat 5: Player5 ($5.89)
+Seat 6: Hero ($5)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, Jc ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $6.88, bet $0.05, collected $0.07, net +$0.02
+Player3 balance $11.78, didn't bet (folded)
+Player6 balance $4, sits out
+Player4 balance $5.68, didn't bet (folded)
+Player5 balance $5.89, didn't bet (folded)
+Hero balance $4.98, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753110671234j25ewtbrftn *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:10:31 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 5/6
+Seat 1: Player3 ($6.86)
+Seat 2: Player4 ($11.78)
+Seat 4: Player5 ($5.68)
+Seat 5: Player1 ($5)
+Seat 6: Hero ($5.37)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6h, Jh ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Player1 raises 0.10 to 0.12
+Hero raises 0.31 to 0.36
+Player1 raises 0.86 to 0.98
+Hero calls (0.62)
+** Dealing Flop ** :  [ 6s, Qc, As ]
+Player1 bets (0.93)
+Hero folds 
+** Summary **
+Main Pot: $1.87 Rake: $0.09
+Board: [ 6s, Qc, As ]
+Player3 balance $6.86, didn't bet (folded)
+Player4 balance $11.78, didn't bet (folded)
+Player5 balance $5.68, didn't bet (folded)
+Player1 balance $5.89, bet $1.91, collected $2.80, net +$0.89
+Hero balance $4.39, lost $0.98 (folded)
+
+
+***** Hand History For Game 1753110631101by712xoycm4 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:10:12 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player4 ($6.86)
+Seat 2: Player5 ($11.71)
+Seat 4: Player1 ($5.70)
+Seat 5: Player2 ($5)
+Seat 6: Hero ($5.37)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4d, 5h ]
+Hero folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player4 balance $6.86, didn't bet (folded)
+Player5 balance $11.78, bet $0.15, collected $0.22, net +$0.07
+Player1 balance $5.68, lost $0.02 (folded)
+Player2 balance $4.95, lost $0.05 (folded)
+Hero balance $5.37, didn't bet (folded)
+
+
+***** Hand History For Game 1753110612656vdsexr5ely *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:09:35 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 5/6
+Seat 1: Player5 ($6.86)
+Seat 2: Player1 ($11.88)
+Seat 4: Player2 ($5.75)
+Seat 5: Player3 ($5)
+Seat 6: Hero ($5.16)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5c, 5d ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player5 folds 
+Player1 calls (0.15)
+Player2 folds 
+** Dealing Flop ** :  [ 3c, 3d, 3s ]
+Player1 checks 
+Hero checks 
+** Dealing Turn ** :  [ 4s ]
+Player1 checks 
+Hero checks 
+** Dealing River ** :  [ 7h ]
+Player1 checks 
+Hero checks 
+** Summary **
+Main Pot: $0.38 Rake: $0.01
+Board: [ 3c, 3d, 3s, 4s, 7h ]
+Player5 balance $6.86, didn't bet (folded)
+Player1 balance $11.71, lost $0.17[ Jd, 8d ] [ three of a kind, threes -- Jd,8d,3c,3d,3s ]
+Player2 balance $5.70, lost $0.05 (folded)
+Player3 balance $5, didn't bet (folded)
+Hero balance $5.37, bet $0.17, collected $0.38, net +$0.21[ 5c, 5d ] [ a fullhouse, threes full of fives -- 5c,5d,3c,3d,3s ]
+
+
+***** Hand History For Game 1753110576289ucccvwgnytd *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:09:18 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($6.88)
+Seat 2: Player2 ($11.86)
+Seat 3: Player3 ($5.50)
+Seat 4: Player4 ($5.75)
+Seat 5: Player5 ($5)
+Seat 6: Hero ($5.16)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2s, 9c ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Hero folds 
+Player1 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $6.86, lost $0.02 (folded)
+Player2 balance $11.88, bet $0.05, collected $0.07, net +$0.02
+Player3 balance $5.50, didn't bet (folded)
+Player4 balance $5.75, didn't bet (folded)
+Player5 balance $5, didn't bet (folded)
+Hero balance $5.16, didn't bet (folded)
+
+
+***** Hand History For Game 17531105588433arfn1zuzhb *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:08:17 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($7.69)
+Seat 2: Player3 ($11.86)
+Seat 3: Player4 ($5.50)
+Seat 4: Player5 ($5)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.18)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5s, 2d ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Player6 folds 
+Hero folds 
+Player2 calls (0.10)
+** Dealing Flop ** :  [ 8h, 6d, 4c ]
+Player2 checks 
+Player5 bets (0.14)
+Player2 raises 0.66 to 0.66
+Player5 calls (0.52)
+** Dealing Turn ** :  [ 9s ]
+Player2 checks 
+Player5 checks 
+** Dealing River ** :  [ 4s ]
+Player2 checks 
+Player5 bets (1.17)
+Player2 folds 
+** Summary **
+Main Pot: $1.56 Rake: $0.08
+Board: [ 8h, 6d, 4c, 9s, 4s ]
+Player2 balance $6.88, lost $0.81 (folded)
+Player3 balance $11.86, didn't bet (folded)
+Player4 balance $5.50, didn't bet (folded)
+Player5 balance $5.75, bet $1.98, collected $2.73, net +$0.75
+Player6 balance $5, didn't bet (folded)
+Hero balance $5.16, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753110497364cxe93t24zv *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:07:21 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($7.69)
+Seat 2: Player4 ($11.86)
+Seat 3: Player5 ($5.67)
+Seat 4: Player6 ($5)
+Seat 5: Player1 ($5.02)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Td, Qs ]
+Player3 folds 
+Player4 folds 
+Player5 calls (0.05)
+Player6 folds 
+Player1 folds 
+Hero raises 0.12 to 0.17
+Player5 calls (0.12)
+** Dealing Flop ** :  [ 8h, 2s, 4h ]
+Hero bets (0.35)
+Player5 folds 
+** Summary **
+Main Pot: $0.35 Rake: $0.01
+Board: [ 8h, 2s, 4h ]
+Player3 balance $7.69, didn't bet (folded)
+Player4 balance $11.86, didn't bet (folded)
+Player5 balance $5.50, lost $0.17 (folded)
+Player6 balance $5, didn't bet (folded)
+Player1 balance $5, lost $0.02 (folded)
+Hero balance $5.18, bet $0.52, collected $0.70, net +$0.18
+
+
+***** Hand History For Game 17531104420222r57cny2y3d *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:07:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($7.69)
+Seat 2: Player5 ($11.86)
+Seat 3: Player6 ($5.67)
+Seat 4: Player1 ($5)
+Seat 5: Player2 ($5)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6d, 2s ]
+Hero folds 
+Player4 folds 
+Player5 folds 
+Player6 folds 
+Player1 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player4 balance $7.69, didn't bet (folded)
+Player5 balance $11.86, didn't bet (folded)
+Player6 balance $5.67, didn't bet (folded)
+Player1 balance $4.98, lost $0.02 (folded)
+Player2 balance $5.02, bet $0.05, collected $0.07, net +$0.02
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 17531104224208kxzdxi6eqq *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:06:15 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($7.69)
+Seat 2: Player5 ($11.86)
+Seat 3: Player1 ($5.58)
+Seat 4: Player2 ($5)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6c, Td ]
+Hero folds 
+Player4 folds 
+Player5 folds 
+Player1 calls (0.03)
+Player2 checks 
+** Dealing Flop ** :  [ 8c, 6s, 2s ]
+Player1 bets (0.05)
+Player2 calls (0.05)
+** Dealing Turn ** :  [ 9h ]
+Player1 checks 
+Player2 checks 
+** Dealing River ** :  [ 5h ]
+Player1 bets (0.05)
+Player2 folds 
+** Summary **
+Main Pot: $0.19 Rake: $0.01
+Board: [ 8c, 6s, 2s, 9h, 5h ]
+Player4 balance $7.69, didn't bet (folded)
+Player5 balance $11.86, didn't bet (folded)
+Player1 balance $5.67, bet $0.15, collected $0.24, net +$0.09
+Player2 balance $4.90, lost $0.10 (folded)
+Player6 balance $5, sits out
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753110376226i644su2tqsp *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:05:14 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($7.35)
+Seat 2: Player1 ($11.88)
+Seat 3: Player2 ($5.63)
+Seat 4: Player3 ($5)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Jc, Qd ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player5 calls (0.17)
+Player1 folds 
+Player2 folds 
+** Dealing Flop ** :  [ 8s, Ts, As ]
+Hero checks 
+Player5 bets (0.13)
+Hero calls (0.13)
+** Dealing Turn ** :  [ Ac ]
+Hero checks 
+Player5 checks 
+** Dealing River ** :  [ 7c ]
+Hero checks 
+Player5 checks 
+** Summary **
+Main Pot: $0.64 Rake: $0.03
+Board: [ 8s, Ts, As, Ac, 7c ]
+Player5 balance $7.69, bet $0.30, collected $0.64, net +$0.34[ 2c, 2s ] [ two pairs, aces and twos -- As,Ac,Ts,2c,2s ]
+Player1 balance $11.86, lost $0.02 (folded)
+Player2 balance $5.58, lost $0.05 (folded)
+Player3 balance $5, didn't bet (folded)
+Player6 balance $5, sits out
+Hero balance $4.70, lost $0.30[ Jc, Qd ] [ a pair of aces -- As,Ac,Qd,Jc,Ts ]
+
+
+***** Hand History For Game 17531103151860l5g2qnnu2w *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:04:14 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player1 ($7.37)
+Seat 2: Player2 ($12.10)
+Seat 3: Player3 ($3.36)
+Seat 4: Player4 ($5)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Qd, Qh ]
+Player3 calls (0.05)
+Player4 folds 
+Hero raises 0.22 to 0.22
+Player1 folds 
+Player2 calls (0.17)
+Player3 calls (0.17)
+** Dealing Flop ** :  [ 7c, 6s, 3s ]
+Player2 checks 
+Player3 checks 
+Hero bets (0.48)
+Player2 folds 
+Player3 calls (0.48)
+** Dealing Turn ** :  [ Ac ]
+Player3 checks 
+Hero bets (1.56)
+Player3 raises 2.66 to 2.66
+Player3 is all-In.
+Hero folds 
+** Summary **
+Main Pot: $4.53 Rake: $0.23
+Board: [ 7c, 6s, 3s, Ac ]
+Player1 balance $7.35, lost $0.02 (folded)
+Player2 balance $11.88, lost $0.22 (folded)
+Player3 balance $5.63, bet $3.36, collected $5.63, net +$2.27
+Player4 balance $5, didn't bet (folded)
+Hero balance $2.74, lost $2.26 (folded)
+
+
+***** Hand History For Game 1753110254457689iscllvx *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:03:24 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 5/6
+Seat 1: Player2 ($7.12)
+Seat 2: Player3 ($12.10)
+Seat 3: Player4 ($3.36)
+Seat 4: Player5 ($5)
+Seat 6: Hero ($5)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, 8c ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Hero folds 
+Player2 calls (0.10)
+** Dealing Flop ** :  [ 3h, As, 5c ]
+Player2 checks 
+Player5 bets (0.10)
+Player2 calls (0.10)
+** Dealing Turn ** :  [ Kc ]
+Player2 checks 
+Player5 checks 
+** Dealing River ** :  [ 8s ]
+Player2 bets (0.36)
+Player5 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.02
+Board: [ 3h, As, 5c, Kc, 8s ]
+Player2 balance $7.37, bet $0.61, collected $0.86, net +$0.25
+Player3 balance $12.10, didn't bet (folded)
+Player4 balance $3.36, didn't bet (folded)
+Player5 balance $4.75, lost $0.25 (folded)
+Hero balance $4.98, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753110205394fizlb1jypfp *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:02:42 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 5/6
+Seat 1: Player3 ($7.23)
+Seat 2: Player4 ($12.10)
+Seat 3: Player5 ($3.19)
+Seat 4: Player1 ($5)
+Seat 6: Hero ($5.05)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Tc, 7s ]
+Player3 raises 0.11 to 0.11
+Player4 folds 
+Player5 calls (0.11)
+Player1 folds 
+Hero folds 
+** Dealing Flop ** :  [ 5h, Jd, 9h ]
+Player3 checks 
+Player5 checks 
+** Dealing Turn ** :  [ As ]
+Player3 checks 
+Player5 bets (0.14)
+Player3 folds 
+** Summary **
+Main Pot: $0.28 Rake: $0.01
+Board: [ 5h, Jd, 9h, As ]
+Player3 balance $7.12, lost $0.11 (folded)
+Player4 balance $12.10, didn't bet (folded)
+Player5 balance $3.36, bet $0.25, collected $0.42, net +$0.17
+Player1 balance $4.98, lost $0.02 (folded)
+Hero balance $5, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753110162318ryfc0kw6o7k *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:02:00 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player3 ($7.30)
+Seat 2: Player5 ($12.10)
+Seat 3: Player1 ($2.67)
+Seat 4: Player2 ($5)
+Seat 6: Hero ($5.32)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+Player3 posts big blind + dead (0.07)
+** Dealing down cards **
+Dealt to Hero [ Ah, Jd ]
+Hero raises 0.22 to 0.22
+Player3 folds 
+Player5 folds 
+Player1 calls (0.20)
+Player2 calls (0.17)
+** Dealing Flop ** :  [ 8c, 6s, 7s ]
+Player1 bets (0.05)
+Player2 folds 
+Hero calls (0.05)
+** Dealing Turn ** :  [ 9h ]
+Player1 bets (0.05)
+Hero folds 
+** Summary **
+Main Pot: $0.79 Rake: $0.04
+Board: [ 8c, 6s, 7s, 9h ]
+Player3 balance $7.23, lost $0.07 (folded)
+Player5 balance $12.10, didn't bet (folded)
+Player1 balance $3.19, bet $0.32, collected $0.84, net +$0.52
+Player2 balance $4.78, lost $0.22 (folded)
+Hero balance $5.05, lost $0.27 (folded)
+
+
+***** Hand History For Game 1753110120564vlz3yj5h88 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:01:24 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player5 ($7.30)
+Seat 2: Player1 ($12.12)
+Seat 3: Player2 ($2.45)
+Seat 4: Player3 ($5)
+Seat 6: Hero ($5.54)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Tc, 7c ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player1 folds 
+Player2 calls (0.12)
+** Dealing Flop ** :  [ As, Jh, Kc ]
+Player2 bets (0.05)
+Hero calls (0.05)
+** Dealing Turn ** :  [ 8d ]
+Player2 bets (0.08)
+Hero folds 
+** Summary **
+Main Pot: $0.44 Rake: $0.02
+Board: [ As, Jh, Kc, 8d ]
+Player5 balance $7.30, sits out
+Player1 balance $12.10, lost $0.02 (folded)
+Player2 balance $2.67, bet $0.30, collected $0.52, net +$0.22
+Player3 balance $5, didn't bet (folded)
+Hero balance $5.32, lost $0.22 (folded)
+
+
+***** Hand History For Game 17531100845775kfl1ydurum *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 11:00:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player6 ($7.30)
+Seat 2: Player2 ($12.46)
+Seat 3: Player3 ($2.45)
+Seat 4: Player4 ($5)
+Seat 5: Player5 ($5)
+Seat 6: Hero ($5.23)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4d, 5d ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Hero raises 0.13 to 0.15
+Player2 calls (0.10)
+** Dealing Flop ** :  [ 4s, As, 2d ]
+Hero checks 
+Player2 bets (0.19)
+Hero calls (0.19)
+** Dealing Turn ** :  [ 4h ]
+Hero checks 
+Player2 checks 
+** Dealing River ** :  [ 7h ]
+Hero bets (0.65)
+Player2 folds 
+** Summary **
+Main Pot: $0.65 Rake: $0.03
+Board: [ 4s, As, 2d, 4h, 7h ]
+Player6 balance $7.30, sits out
+Player2 balance $12.12, lost $0.34 (folded)
+Player3 balance $2.45, didn't bet (folded)
+Player4 balance $5, didn't bet (folded)
+Player5 balance $5, didn't bet (folded)
+Hero balance $5.54, bet $0.99, collected $1.30, net +$0.31
+
+
+***** Hand History For Game 1753110002023bzloy13xwqa *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:58:39 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($7.30)
+Seat 2: Player4 ($12.46)
+Seat 3: Player5 ($2.10)
+Seat 4: Player6 ($5.17)
+Seat 5: Player1 ($5)
+Seat 6: Hero ($5.28)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 7h, 2s ]
+Player3 could not respond in time.(disconnected)
+Player3 folds 
+Player4 folds 
+Player5 calls (0.05)
+Player6 raises 0.18 to 0.18
+Player1 folds 
+Hero folds 
+Player5 calls (0.13)
+** Dealing Flop ** :  [ 9s, Tc, 3c ]
+Player5 checks 
+Player6 bets (0.13)
+Player5 calls (0.13)
+** Dealing Turn ** :  [ Js ]
+Player5 checks 
+Player6 checks 
+** Dealing River ** :  [ 5s ]
+Player5 bets (0.33)
+Player6 folds 
+** Summary **
+Main Pot: $0.66 Rake: $0.03
+Board: [ 9s, Tc, 3c, Js, 5s ]
+Player3 balance $7.30, didn't bet (folded)
+Player4 balance $12.46, didn't bet (folded)
+Player5 balance $2.45, bet $0.64, collected $0.99, net +$0.35
+Player6 balance $4.86, lost $0.31 (folded)
+Player1 balance $4.98, lost $0.02 (folded)
+Hero balance $5.23, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753109920027rhxjnj62ymq *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:57:32 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($8.25)
+Seat 2: Player5 ($11.53)
+Seat 3: Player6 ($2.10)
+Seat 4: Player1 ($5.19)
+Seat 5: Player2 ($5)
+Seat 6: Hero ($5.28)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 8s, 4c ]
+Hero folds 
+Player4 raises 0.11 to 0.11
+Player5 raises 0.40 to 0.40
+Player6 folds 
+Player1 folds 
+Player2 folds 
+Player4 calls (0.29)
+** Dealing Flop ** :  [ Ac, 5d, Jh ]
+Player4 checks 
+Player5 checks 
+** Dealing Turn ** :  [ Ks ]
+Player4 bets (0.55)
+Player5 calls (0.55)
+** Dealing River ** :  [ Kd ]
+Player4 checks 
+Player5 checks 
+** Summary **
+Main Pot: $1.88 Rake: $0.09000001
+Board: [ Ac, 5d, Jh, Ks, Kd ]
+Player4 balance $7.30, lost $0.95[ 8c, 9c ] [ a pair of kings -- Ac,Ks,Kd,Jh,9c ]
+Player5 balance $12.46, bet $0.95, collected $1.88, net +$0.93[ Ts, Tc ] [ two pairs, kings and tens -- Ac,Ks,Kd,Ts,Tc ]
+Player6 balance $2.10, didn't bet (folded)
+Player1 balance $5.17, lost $0.02 (folded)
+Player2 balance $4.95, lost $0.05 (folded)
+Hero balance $5.28, didn't bet (folded)
+
+
+***** Hand History For Game 1753109852390p4fdo8eknu *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:56:36 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($8.25)
+Seat 2: Player6 ($11.53)
+Seat 3: Player1 ($2.27)
+Seat 4: Player2 ($5.24)
+Seat 5: Player3 ($5)
+Seat 6: Hero ($5.07)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ As, 4s ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player5 folds 
+Player6 folds 
+Player1 calls (0.15)
+Player2 folds 
+** Dealing Flop ** :  [ 5d, 7h, 5c ]
+Player1 checks 
+Hero bets (0.38)
+Player1 folds 
+** Summary **
+Main Pot: $0.38 Rake: $0.01
+Board: [ 5d, 7h, 5c ]
+Player5 balance $8.25, didn't bet (folded)
+Player6 balance $11.53, didn't bet (folded)
+Player1 balance $2.10, lost $0.17 (folded)
+Player2 balance $5.19, lost $0.05 (folded)
+Player3 balance $5, didn't bet (folded)
+Hero balance $5.28, bet $0.55, collected $0.76, net +$0.21
+
+
+***** Hand History For Game 1753109796555ey2hmaibdhn *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:55:49 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player6 ($8.25)
+Seat 2: Player1 ($11.55)
+Seat 3: Player2 ($1.98)
+Seat 4: Player3 ($5.24)
+Seat 5: Player4 ($5.04)
+Seat 6: Hero ($5.07)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, 5d ]
+Player3 folds 
+Player4 raises 0.15 to 0.15
+Hero folds 
+Player6 folds 
+Player1 folds 
+Player2 calls (0.10)
+** Dealing Flop ** :  [ 4d, Ac, Ks ]
+Player2 bets (0.05)
+Player4 calls (0.05)
+** Dealing Turn ** :  [ 6c ]
+Player2 bets (0.05)
+Player4 calls (0.05)
+** Dealing River ** :  [ 2d ]
+Player2 bets (0.05)
+Player4 calls (0.05)
+** Summary **
+Main Pot: $0.59 Rake: $0.03
+Board: [ 4d, Ac, Ks, 6c, 2d ]
+Player6 balance $8.25, didn't bet (folded)
+Player1 balance $11.53, lost $0.02 (folded)
+Player2 balance $2.27, bet $0.30, collected $0.59, net +$0.29[ Kd, Jc ] [ a pair of kings -- Ac,Kd,Ks,Jc,6c ]
+Player3 balance $5.24, didn't bet (folded)
+Player4 balance $4.74, lost $0.30[ Jd, Qc ] [ high card ace -- Ac,Ks,Qc,Jd,6c ]
+Hero balance $5.07, didn't bet (folded)
+
+
+***** Hand History For Game 175310975003425zrd6fb437 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:55:34 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($8.27)
+Seat 2: Player2 ($11.60)
+Seat 3: Player3 ($1.98)
+Seat 4: Player4 ($5.24)
+Seat 5: Player5 ($5.04)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Ac, 9d ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Hero raises 0.17 to 0.17
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player1 balance $8.25, lost $0.02 (folded)
+Player2 balance $11.55, lost $0.05 (folded)
+Player3 balance $1.98, didn't bet (folded)
+Player4 balance $5.24, didn't bet (folded)
+Player5 balance $5.04, didn't bet (folded)
+Hero balance $5.07, bet $0.17, collected $0.24, net +$0.07
+
+
+***** Hand History For Game 1753109735148kxj2776edoa *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:54:51 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($8.32)
+Seat 2: Player3 ($11.60)
+Seat 3: Player4 ($1.98)
+Seat 4: Player5 ($5)
+Seat 5: Player6 ($5.14)
+Seat 6: Hero ($5)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Jh, 9h ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.10 to 0.10
+Player6 calls (0.10)
+Hero calls (0.08)
+Player2 folds 
+** Dealing Flop ** :  [ Ts, 4c, 3d ]
+Hero checks 
+Player5 bets (0.25)
+Player6 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.34 Rake: $0.01
+Board: [ Ts, 4c, 3d ]
+Player2 balance $8.27, lost $0.05 (folded)
+Player3 balance $11.60, didn't bet (folded)
+Player4 balance $1.98, didn't bet (folded)
+Player5 balance $5.24, bet $0.35, collected $0.59, net +$0.24
+Player6 balance $5.04, lost $0.10 (folded)
+Hero balance $4.90, lost $0.10 (folded)
+
+
+***** Hand History For Game 17531096919311wbft2g294w *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:53:47 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($8.32)
+Seat 2: Player4 ($9.49)
+Seat 3: Player5 ($4.24)
+Seat 4: Player6 ($5)
+Seat 5: Player1 ($5.16)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 8c, 2s ]
+Player3 folds 
+Player4 raises 0.15 to 0.15
+Player5 calls (0.15)
+Player6 folds 
+Player1 folds 
+Hero folds 
+** Dealing Flop ** :  [ Js, Ks, 5h ]
+Player4 bets (0.24)
+Player5 calls (0.24)
+** Dealing Turn ** :  [ 7s ]
+Player4 bets (0.59)
+Player5 calls (0.59)
+** Dealing River ** :  [ Ad ]
+Player4 bets (1.28)
+Player5 calls (1.28)
+** Summary **
+Main Pot: $4.37 Rake: $0.22
+Board: [ Js, Ks, 5h, 7s, Ad ]
+Player3 balance $8.32, didn't bet (folded)
+Player4 balance $11.60, bet $2.26, collected $4.37, net +$2.11[ 5s, 5d ] [ three of a kind, fives -- Ad,Ks,5s,5d,5h ]
+Player5 balance $1.98, lost $2.26[ Jc, Kh ] [ two pairs, kings and jacks -- Ad,Kh,Ks,Jc,Js ]
+Player6 balance $5, didn't bet (folded)
+Player1 balance $5.14, lost $0.02 (folded)
+Hero balance $4.95, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753109627547wembgttr13 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:52:51 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($8.52)
+Seat 2: Player5 ($9.49)
+Seat 3: Player6 ($3.99)
+Seat 4: Player1 ($5.02)
+Seat 5: Player2 ($5.21)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 7d, Jc ]
+Hero folds 
+Player4 raises 0.11 to 0.11
+Player5 folds 
+Player6 calls (0.11)
+Player1 folds 
+Player2 folds 
+** Dealing Flop ** :  [ Ah, 2h, Kh ]
+Player4 bets (0.09)
+Player6 calls (0.09)
+** Dealing Turn ** :  [ 4d ]
+Player4 checks 
+Player6 bets (0.22)
+Player4 folds 
+** Summary **
+Main Pot: $0.45 Rake: $0.02
+Board: [ Ah, 2h, Kh, 4d ]
+Player4 balance $8.32, lost $0.20 (folded)
+Player5 balance $9.49, didn't bet (folded)
+Player6 balance $4.24, bet $0.42, collected $0.67, net +$0.25
+Player1 balance $5, lost $0.02 (folded)
+Player2 balance $5.16, lost $0.05 (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753109571430x7erchx8och *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:51:52 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($8.63)
+Seat 2: Player6 ($9.32)
+Seat 3: Player1 ($4.01)
+Seat 4: Player2 ($5.07)
+Seat 5: Player3 ($5.21)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, 7c ]
+Player3 folds 
+Hero folds 
+Player5 raises 0.11 to 0.11
+Player6 calls (0.11)
+Player1 folds 
+Player2 folds 
+** Dealing Flop ** :  [ 7d, Jd, Js ]
+Player5 checks 
+Player6 bets (0.18)
+Player5 folds 
+** Summary **
+Main Pot: $0.28 Rake: $0.01
+Board: [ 7d, Jd, Js ]
+Player5 balance $8.52, lost $0.11 (folded)
+Player6 balance $9.49, bet $0.29, collected $0.46, net +$0.17
+Player1 balance $3.99, lost $0.02 (folded)
+Player2 balance $5.02, lost $0.05 (folded)
+Player3 balance $5.21, didn't bet (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753109512203q9ob9agseue *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:51:29 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player6 ($8.63)
+Seat 2: Player1 ($9.10)
+Seat 3: Player2 ($4.06)
+Seat 4: Player3 ($5.07)
+Seat 5: Player4 ($5.21)
+Seat 6: Hero ($5.13)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3h, 3d ]
+Player3 folds 
+Player4 folds 
+Hero raises 0.17 to 0.17
+Player6 folds 
+Player1 raises 0.54 to 0.56
+Player2 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.39 Rake: $0.0
+Player6 balance $8.63, didn't bet (folded)
+Player1 balance $9.32, bet $0.56, collected $0.78, net +$0.22
+Player2 balance $4.01, lost $0.05 (folded)
+Player3 balance $5.07, didn't bet (folded)
+Player4 balance $5.21, didn't bet (folded)
+Hero balance $4.96, lost $0.17 (folded)
+
+
+***** Hand History For Game 17531094894072wpd06f7c4p *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:50:53 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($8.65)
+Seat 2: Player2 ($9.15)
+Seat 3: Player3 ($4.06)
+Seat 4: Player4 ($5.07)
+Seat 5: Player5 ($5)
+Seat 6: Hero ($5.28)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6d, 6h ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Hero calls (0.15)
+Player1 folds 
+Player2 folds 
+** Dealing Flop ** :  [ Ts, 9h, 2d ]
+Player5 bets (0.27)
+Hero folds 
+** Summary **
+Main Pot: $0.36 Rake: $0.01
+Board: [ Ts, 9h, 2d ]
+Player1 balance $8.63, lost $0.02 (folded)
+Player2 balance $9.10, lost $0.05 (folded)
+Player3 balance $4.06, didn't bet (folded)
+Player4 balance $5.07, didn't bet (folded)
+Player5 balance $5.21, bet $0.42, collected $0.63, net +$0.21
+Hero balance $5.13, lost $0.15 (folded)
+
+
+***** Hand History For Game 1753109453432t093uojksa *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:50:29 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($8.70)
+Seat 2: Player3 ($9.15)
+Seat 3: Player4 ($4.06)
+Seat 4: Player5 ($5)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.30)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3s, 8h ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.12 to 0.12
+Player6 folds 
+Hero folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player2 balance $8.65, lost $0.05 (folded)
+Player3 balance $9.15, didn't bet (folded)
+Player4 balance $4.06, didn't bet (folded)
+Player5 balance $5.07, bet $0.12, collected $0.19, net +$0.07
+Player6 balance $5, didn't bet (folded)
+Hero balance $5.28, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753109429802fub24u4k07 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:49:03 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($8.70)
+Seat 2: Player4 ($9.15)
+Seat 3: Player5 ($4.06)
+Seat 4: Player6 ($5.01)
+Seat 5: Player1 ($5)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 6c, 9d ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Player6 raises 0.12 to 0.12
+Player1 calls (0.10)
+Hero folds 
+** Dealing Flop ** :  [ Js, 9h, 7c ]
+Player1 checks 
+Player6 bets (0.21)
+Player1 calls (0.21)
+** Dealing Turn ** :  [ 8d ]
+Player1 checks 
+Player6 bets (0.51)
+Player1 calls (0.51)
+** Dealing River ** :  [ 2s ]
+Player1 bets (1.23)
+Player6 raises 4.17 to 4.17
+Player6 is all-In.
+Player1 calls (2.93)
+Player1 is all-In.
+Creating Main Pot with $ 9.55 with Player1
+** Summary **
+Main Pot: $9.55 Rake: $0.5
+Board: [ Js, 9h, 7c, 8d, 2s ]
+Player3 balance $8.70, didn't bet (folded)
+Player4 balance $9.15, didn't bet (folded)
+Player5 balance $4.06, didn't bet (folded)
+Player6 balance $4.78, bet $5.01, collected $4.78, lost $0.23[ Ts, 9s ] [ a straight, seven to jack -- Js,Ts,9s,8d,7c ]
+Player1 balance $4.78, bet $5, collected $4.78, lost $0.22[ Th, Ah ] [ a straight, seven to jack -- Js,Th,9h,8d,7c ]
+Hero balance $5.30, lost $0.05 (folded)
+
+
+***** Hand History For Game 175310934395040o0adkxpy6 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:48:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($8.70)
+Seat 2: Player5 ($9.15)
+Seat 3: Player6 ($3.86)
+Seat 4: Player1 ($5.03)
+Seat 5: Player2 ($5)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4h, 8c ]
+Hero folds 
+Player4 folds 
+Player5 folds 
+Player6 calls (0.05)
+Player1 folds 
+Player2 raises 0.15 to 0.20
+Player6 calls (0.15)
+** Dealing Flop ** :  [ 8d, 9c, Ts ]
+Player2 checks 
+Player6 checks 
+** Dealing Turn ** :  [ Qs ]
+Player2 checks 
+Player6 bets (0.40)
+Player2 folds 
+** Summary **
+Main Pot: $0.40 Rake: $0.02
+Board: [ 8d, 9c, Ts, Qs ]
+Player4 balance $8.70, didn't bet (folded)
+Player5 balance $9.15, didn't bet (folded)
+Player6 balance $4.06, bet $0.60, collected $0.80, net +$0.20
+Player1 balance $5.01, lost $0.02 (folded)
+Player2 balance $4.80, lost $0.20 (folded)
+Hero balance $5.35, didn't bet (folded)
+
+
+***** Hand History For Game 1753109282521v3o3xg2nrtc *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:47:04 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($8.70)
+Seat 2: Player5 ($8.81)
+Seat 3: Player1 ($3.88)
+Seat 4: Player2 ($5.38)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 7d, 3c ]
+Hero folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Player1 folds 
+Player2 calls (0.10)
+** Dealing Flop ** :  [ Jc, Js, 9s ]
+Player2 checks 
+Player5 bets (0.20)
+Player2 calls (0.20)
+** Dealing Turn ** :  [ Qc ]
+Player2 checks 
+Player5 bets (0.46)
+Player2 folds 
+** Summary **
+Main Pot: $0.69 Rake: $0.03
+Board: [ Jc, Js, 9s, Qc ]
+Player4 balance $8.70, didn't bet (folded)
+Player5 balance $9.15, bet $0.81, collected $1.15, net +$0.34
+Player1 balance $3.86, lost $0.02 (folded)
+Player2 balance $5.03, lost $0.35 (folded)
+Player6 balance $5, sits out
+Hero balance $5.35, didn't bet (folded)
+
+
+***** Hand History For Game 17531092247894n8dt7f34uy *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:46:25 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($8.70)
+Seat 2: Player1 ($8.83)
+Seat 3: Player2 ($3.93)
+Seat 4: Player3 ($5.38)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.28)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 8d, Ad ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player5 folds 
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player5 balance $8.70, didn't bet (folded)
+Player1 balance $8.81, lost $0.02 (folded)
+Player2 balance $3.88, lost $0.05 (folded)
+Player3 balance $5.38, didn't bet (folded)
+Player6 balance $5, sits out
+Hero balance $5.35, bet $0.17, collected $0.24, net +$0.07
+
+
+***** Hand History For Game 1753109185797jli3muq6ji *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:45:46 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($8.53)
+Seat 2: Player2 ($8.88)
+Seat 3: Player3 ($3.93)
+Seat 4: Player4 ($5.50)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.28)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2c, 6s ]
+Player3 folds 
+Player4 raises 0.12 to 0.12
+Hero folds 
+Player1 raises 0.53 to 0.55
+Player2 folds 
+Player4 folds 
+** Summary **
+Main Pot: $0.29 Rake: $0.0
+Player1 balance $8.70, bet $0.55, collected $0.72, net +$0.17
+Player2 balance $8.83, lost $0.05 (folded)
+Player3 balance $3.93, didn't bet (folded)
+Player4 balance $5.38, lost $0.12 (folded)
+Player6 balance $5, sits out
+Hero balance $5.28, didn't bet (folded)
+
+
+***** Hand History For Game 1753109146729f41xl1hkwse *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:45:24 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($8.58)
+Seat 2: Player3 ($8.88)
+Seat 3: Player4 ($3.93)
+Seat 4: Player5 ($5.43)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.30)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3c, 4s ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.12 to 0.12
+Hero folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player2 balance $8.53, lost $0.05 (folded)
+Player3 balance $8.88, didn't bet (folded)
+Player4 balance $3.93, didn't bet (folded)
+Player5 balance $5.50, bet $0.12, collected $0.19, net +$0.07
+Player6 balance $5, sits out
+Hero balance $5.28, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753109125145o4tckc7g9rn *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:44:38 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($8.58)
+Seat 2: Player4 ($8.67)
+Seat 3: Player5 ($4.08)
+Seat 4: Player1 ($5.45)
+Seat 5: Player6 ($5)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Tc, Jh ]
+Player3 folds 
+Player4 raises 0.15 to 0.15
+Player5 calls (0.15)
+Player1 folds 
+Hero folds 
+** Dealing Flop ** :  [ Ks, 5d, Qh ]
+Player4 bets (0.24)
+Player5 folds 
+** Summary **
+Main Pot: $0.36 Rake: $0.01
+Board: [ Ks, 5d, Qh ]
+Player3 balance $8.58, didn't bet (folded)
+Player4 balance $8.88, bet $0.39, collected $0.60, net +$0.21
+Player5 balance $3.93, lost $0.15 (folded)
+Player1 balance $5.43, lost $0.02 (folded)
+Player6 balance $5, sits out
+Hero balance $5.30, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753109078997yeu25v8oqir *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:43:41 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player4 ($8.69)
+Seat 2: Player5 ($8.67)
+Seat 3: Player1 ($4.24)
+Seat 4: Player2 ($5.20)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3c, 6h ]
+Hero folds 
+Player4 raises 0.11 to 0.11
+Player5 folds 
+Player1 calls (0.09)
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 3h, 6c, Kh ]
+Player1 checks 
+Player2 checks 
+Player4 checks 
+** Dealing Turn ** :  [ 3d ]
+Player1 bets (0.05)
+Player2 raises 0.36 to 0.36
+Player4 folds 
+Player1 folds 
+** Summary **
+Main Pot: $0.41 Rake: $0.02
+Board: [ 3h, 6c, Kh, 3d ]
+Player4 balance $8.58, lost $0.11 (folded)
+Player5 balance $8.67, didn't bet (folded)
+Player1 balance $4.08, lost $0.16 (folded)
+Player2 balance $5.45, bet $0.47, collected $0.72, net +$0.25
+Hero balance $5.35, didn't bet (folded)
+
+
+***** Hand History For Game 1753109021333a33j4zu5bnt *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:43:15 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 5/6
+Seat 1: Player5 ($8.69)
+Seat 2: Player1 ($8.69)
+Seat 3: Player2 ($4.22)
+Seat 4: Player3 ($5.20)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, 6h ]
+Player3 folds 
+Hero folds 
+Player5 folds 
+Player1 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player5 balance $8.69, didn't bet (folded)
+Player1 balance $8.67, lost $0.02 (folded)
+Player2 balance $4.24, bet $0.05, collected $0.07, net +$0.02
+Player3 balance $5.20, didn't bet (folded)
+Hero balance $5.35, didn't bet (folded)
+
+
+***** Hand History For Game 1753108995672k894471dmqe *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:42:29 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($8.71)
+Seat 2: Player2 ($6.92)
+Seat 3: Player3 ($4.22)
+Seat 4: Player4 ($5.20)
+Seat 5: Player5 ($1.94)
+Seat 6: Hero ($5.35)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 7h, 4s ]
+Player3 folds 
+Player4 folds 
+Player5 raises 0.17 to 0.17
+Hero folds 
+Player1 folds 
+Player2 raises 0.48 to 0.53
+Player5 raises 1.77 to 1.94
+Player5 is all-In.
+Player2 calls (1.41)
+Creating Main Pot with $ 3.71 with Player5
+** Dealing Flop ** :  [ 8h, 8s, Ac ]
+** Dealing Turn ** :  [ Ks ]
+** Dealing River ** :  [ Ts ]
+** Summary **
+Main Pot: $3.71 Rake: $0.19
+Board: [ 8h, 8s, Ac, Ks, Ts ]
+Player1 balance $8.69, lost $0.02 (folded)
+Player2 balance $8.69, bet $1.94, collected $3.71, net +$1.77[ Jd, Ad ] [ two pairs, aces and eights -- Ad,Ac,Ks,8h,8s ]
+Player3 balance $4.22, didn't bet (folded)
+Player4 balance $5.20, didn't bet (folded)
+Player5 balance $0, lost $1.94[ Tc, Qd ] [ two pairs, tens and eights -- Ac,Tc,Ts,8h,8s ]
+Hero balance $5.35, didn't bet (folded)
+
+
+***** Hand History For Game 1753108949898btn72n9llbk *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:41:37 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 6/6
+Seat 1: Player2 ($8.76)
+Seat 2: Player3 ($6.57)
+Seat 3: Player4 ($4.37)
+Seat 4: Player5 ($5.20)
+Seat 5: Player6 ($2.09)
+Seat 6: Hero ($5.37)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3c, 9c ]
+Player3 raises 0.15 to 0.15
+Player4 calls (0.15)
+Player5 folds 
+Player6 calls (0.15)
+Hero folds 
+Player2 folds 
+** Dealing Flop ** :  [ 3s, 2h, 3d ]
+Player3 checks 
+Player4 checks 
+Player6 checks 
+** Dealing Turn ** :  [ Js ]
+Player3 bets (0.33)
+Player4 folds 
+Player6 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.02
+Board: [ 3s, 2h, 3d, Js ]
+Player2 balance $8.71, lost $0.05 (folded)
+Player3 balance $6.92, bet $0.48, collected $0.83, net +$0.35
+Player4 balance $4.22, lost $0.15 (folded)
+Player5 balance $5.20, didn't bet (folded)
+Player6 balance $1.94, lost $0.15 (folded)
+Hero balance $5.35, lost $0.02 (folded)
+
+
+***** Hand History For Game 17531088976380p8kxcngpwx *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:41:11 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($8.76)
+Seat 2: Player4 ($6.57)
+Seat 3: Player5 ($4.37)
+Seat 4: Player6 ($5.20)
+Seat 5: Player1 ($2.04)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5c, Jc ]
+Player3 folds 
+Player4 folds 
+Player5 folds 
+Player6 folds 
+Player1 raises 0.08 to 0.10
+Hero folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Player3 balance $8.76, didn't bet (folded)
+Player4 balance $6.57, didn't bet (folded)
+Player5 balance $4.37, didn't bet (folded)
+Player6 balance $5.20, didn't bet (folded)
+Player1 balance $2.09, bet $0.10, collected $0.15, net +$0.05
+Hero balance $5.37, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753108872198749wssn10zh *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:40:42 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($8.76)
+Seat 2: Player5 ($6.72)
+Seat 3: Player6 ($4.37)
+Seat 4: Player1 ($5)
+Seat 5: Player2 ($2.09)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Th, 5d ]
+Hero folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Player6 folds 
+Player1 raises 0.53 to 0.55
+Player2 folds 
+Player5 folds 
+** Summary **
+Main Pot: $0.35 Rake: $0.0
+Player4 balance $8.76, didn't bet (folded)
+Player5 balance $6.57, lost $0.15 (folded)
+Player6 balance $4.37, didn't bet (folded)
+Player1 balance $5.20, bet $0.55, collected $0.75, net +$0.20
+Player2 balance $2.04, lost $0.05 (folded)
+Hero balance $5.42, didn't bet (folded)
+
+
+***** Hand History For Game 1753108843208pqc5c9frg3p *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:40:01 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($8.76)
+Seat 2: Player6 ($6.53)
+Seat 3: Player1 ($4.52)
+Seat 4: Player2 ($5)
+Seat 5: Player3 ($2.09)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Qh, 9d ]
+Player3 folds 
+Hero folds 
+Player5 folds 
+Player6 raises 0.15 to 0.15
+Player1 calls (0.13)
+Player2 folds 
+** Dealing Flop ** :  [ 3c, 4s, 7c ]
+Player1 checks 
+Player6 bets (0.22)
+Player1 folds 
+** Summary **
+Main Pot: $0.34 Rake: $0.01
+Board: [ 3c, 4s, 7c ]
+Player5 balance $8.76, didn't bet (folded)
+Player6 balance $6.72, bet $0.37, collected $0.56, net +$0.19
+Player1 balance $4.37, lost $0.15 (folded)
+Player2 balance $4.95, lost $0.05 (folded)
+Player3 balance $2.09, didn't bet (folded)
+Hero balance $5.42, didn't bet (folded)
+
+
+***** Hand History For Game 1753108802112lfpc27eu74 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:39:45 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($8.76)
+Seat 2: Player1 ($6.48)
+Seat 3: Player2 ($4.57)
+Seat 4: Player6 ($5)
+Seat 5: Player3 ($2.09)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3c, 2c ]
+Player3 folds 
+Hero folds 
+Player5 folds 
+Player1 raises 0.13 to 0.15
+Player2 folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Player5 balance $8.76, didn't bet (folded)
+Player1 balance $6.53, bet $0.15, collected $0.20, net +$0.05
+Player2 balance $4.52, lost $0.05 (folded)
+Player6 balance $5, sits out
+Player3 balance $2.09, didn't bet (folded)
+Hero balance $5.42, didn't bet (folded)
+
+
+***** Hand History For Game 1753108785604u87dydoayy *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:38:51 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 6/6
+Seat 1: Player1 ($8.78)
+Seat 2: Player2 ($6.53)
+Seat 3: Player3 ($4.62)
+Seat 4: Player6 ($5)
+Seat 5: Player4 ($1.97)
+Seat 6: Hero ($5.42)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, Kh ]
+Player3 calls (0.05)
+Player4 calls (0.05)
+Hero folds 
+Player1 folds 
+Player2 checks 
+** Dealing Flop ** :  [ Qs, 9h, Qh ]
+Player2 checks 
+Player3 checks 
+Player4 bets (0.17)
+Player2 folds 
+Player3 folds 
+** Summary **
+Main Pot: $0.17 Rake: $0.0
+Board: [ Qs, 9h, Qh ]
+Player1 balance $8.76, lost $0.02 (folded)
+Player2 balance $6.48, lost $0.05 (folded)
+Player3 balance $4.57, lost $0.05 (folded)
+Player6 balance $5, sits out
+Player4 balance $2.09, bet $0.22, collected $0.34, net +$0.12
+Hero balance $5.42, didn't bet (folded)
+
+
+***** Hand History For Game 17531087322349jsaifhn8nl *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:37:43 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 5/6
+Seat 1: Player2 ($8.52)
+Seat 2: Player4 ($6.53)
+Seat 3: Player3 ($4.74)
+Seat 5: Player5 ($2.07)
+Seat 6: Hero ($5.47)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+Player3 posts big blind + dead (0.07)
+** Dealing down cards **
+Dealt to Hero [ Qs, Js ]
+Player4 folds 
+Player3 checks 
+Player5 calls (0.05)
+Hero calls (0.03)
+Player2 checks 
+** Dealing Flop ** :  [ 3d, 3h, 3c ]
+Hero checks 
+Player2 checks 
+Player3 bets (0.05)
+Player5 calls (0.05)
+Hero folds 
+Player2 calls (0.05)
+** Dealing Turn ** :  [ 4h ]
+Player2 checks 
+Player3 checks 
+Player5 checks 
+** Dealing River ** :  [ 8c ]
+Player2 bets (0.24)
+Player3 folds 
+Player5 folds 
+** Summary **
+Main Pot: $0.36 Rake: $0.01
+Board: [ 3d, 3h, 3c, 4h, 8c ]
+Player2 balance $8.78, bet $0.34, collected $0.60, net +$0.26
+Player4 balance $6.53, didn't bet (folded)
+Player3 balance $4.62, lost $0.12 (folded)
+Player5 balance $1.97, lost $0.10 (folded)
+Hero balance $5.42, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753108664011su59ee6w9s *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:37:10 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player3 ($8.52)
+Seat 2: Player4 ($6.68)
+Seat 3: Player5 ($4.74)
+Seat 5: Player1 ($2.09)
+Seat 6: Hero ($5.30)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Ac, Jc ]
+Player3 folds 
+Player4 raises 0.15 to 0.15
+Player1 folds 
+Hero raises 0.42 to 0.47
+Player4 folds 
+** Summary **
+Main Pot: $0.32 Rake: $0.0
+Player3 balance $8.52, didn't bet (folded)
+Player4 balance $6.53, lost $0.15 (folded)
+Player5 balance $4.74, sits out
+Player1 balance $2.07, lost $0.02 (folded)
+Hero balance $5.47, bet $0.47, collected $0.64, net +$0.17
+
+
+***** Hand History For Game 1753108630743o7p8z9tbau *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:36:54 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 5/6
+Seat 1: Player4 ($8.52)
+Seat 2: Player1 ($6.63)
+Seat 3: Player5 ($4.74)
+Seat 5: Player2 ($2.14)
+Seat 6: Hero ($5.30)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 2h, 7d ]
+Hero folds 
+Player4 folds 
+Player1 raises 0.13 to 0.15
+Player2 folds 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Player4 balance $8.52, didn't bet (folded)
+Player1 balance $6.68, bet $0.15, collected $0.20, net +$0.05
+Player5 balance $4.74, sits out
+Player2 balance $2.09, lost $0.05 (folded)
+Hero balance $5.30, didn't bet (folded)
+
+
+***** Hand History For Game 1753108614799r1zqune21u *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:36:20 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player1 ($8.54)
+Seat 2: Player2 ($6.68)
+Seat 3: Player5 ($4.74)
+Seat 5: Player3 ($2.36)
+Seat 6: Hero ($5.03)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 9c, 7c ]
+Player3 calls (0.05)
+Hero raises 0.22 to 0.22
+Player1 folds 
+Player2 folds 
+Player3 calls (0.17)
+** Dealing Flop ** :  [ 5c, Kc, Jd ]
+Player3 checks 
+Hero bets (0.36)
+Player3 folds 
+** Summary **
+Main Pot: $0.49 Rake: $0.02
+Board: [ 5c, Kc, Jd ]
+Player1 balance $8.52, lost $0.02 (folded)
+Player2 balance $6.63, lost $0.05 (folded)
+Player5 balance $4.74, sits out
+Player3 balance $2.14, lost $0.22 (folded)
+Hero balance $5.30, bet $0.58, collected $0.85, net +$0.27
+
+
+***** Hand History For Game 1753108580315voprx5fv8ve *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:36:03 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 5/6
+Seat 1: Player2 ($8.52)
+Seat 2: Player3 ($6.68)
+Seat 3: Player5 ($4.74)
+Seat 5: Player4 ($2.36)
+Seat 6: Hero ($5.05)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5d, 4s ]
+Player3 folds 
+Player4 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $8.54, bet $0.05, collected $0.07, net +$0.02
+Player3 balance $6.68, didn't bet (folded)
+Player5 balance $4.74, sits out
+Player4 balance $2.36, didn't bet (folded)
+Hero balance $5.03, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753108564082f376y59t2hk *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:35:22 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player3 ($8.52)
+Seat 2: Player4 ($6.68)
+Seat 3: Player5 ($4.74)
+Seat 5: Player1 ($2.41)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 8s, 9h ]
+Player3 folds 
+Player4 folds 
+Player1 calls (0.03)
+Hero checks 
+** Dealing Flop ** :  [ 9d, Jd, 8d ]
+Player1 checks 
+Hero checks 
+** Dealing Turn ** :  [ Kc ]
+Player1 checks 
+Hero checks 
+** Dealing River ** :  [ 7h ]
+Player1 checks 
+Hero checks 
+** Summary **
+Main Pot: $0.10 Rake: $0.0
+Board: [ 9d, Jd, 8d, Kc, 7h ]
+Player3 balance $8.52, didn't bet (folded)
+Player4 balance $6.68, didn't bet (folded)
+Player5 balance $4.74, sits out
+Player1 balance $2.36, lost $0.05[ 2c, 5h ] [ high card king -- Kc,Jd,9d,8d,7h ]
+Hero balance $5.05, bet $0.05, collected $0.10, net +$0.05[ 8s, 9h ] [ two pairs, nines and eights -- Kc,9h,9d,8s,8d ]
+
+
+***** Hand History For Game 1753108522580v5m8l3og6fp *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:34:20 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 5/6
+Seat 1: Player4 ($8.52)
+Seat 2: Player1 ($6.70)
+Seat 3: Player5 ($4.74)
+Seat 5: Player2 ($1.92)
+Seat 6: Hero ($5.12)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ As, 2s ]
+Hero raises 0.17 to 0.17
+Player4 folds 
+Player1 folds 
+Player2 calls (0.12)
+** Dealing Flop ** :  [ 5s, 6h, 9c ]
+Player2 checks 
+Hero bets (0.35)
+Player2 calls (0.35)
+** Dealing Turn ** :  [ 9d ]
+Player2 bets (0.10)
+Hero folds 
+** Summary **
+Main Pot: $1.01 Rake: $0.05
+Board: [ 5s, 6h, 9c, 9d ]
+Player4 balance $8.52, didn't bet (folded)
+Player1 balance $6.68, lost $0.02 (folded)
+Player5 balance $4.74, sits out
+Player2 balance $2.41, bet $0.62, collected $1.11, net +$0.49
+Hero balance $4.60, lost $0.52 (folded)
+
+
+***** Hand History For Game 1753108461100u49p4lwkim *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:34:02 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player1 ($8.54)
+Seat 2: Player2 ($6.75)
+Seat 3: Player5 ($4.74)
+Seat 5: Player3 ($1.92)
+Seat 6: Hero ($5.05)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Qd, 2d ]
+Player3 folds 
+Hero raises 0.17 to 0.17
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player1 balance $8.52, lost $0.02 (folded)
+Player2 balance $6.70, lost $0.05 (folded)
+Player5 balance $4.74, sits out
+Player3 balance $1.92, didn't bet (folded)
+Hero balance $5.12, bet $0.17, collected $0.24, net +$0.07
+
+
+***** Hand History For Game 1753108442742rn5mvyyp75 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:33:25 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 5/6
+Seat 1: Player2 ($8.59)
+Seat 2: Player3 ($5)
+Seat 3: Player5 ($4.74)
+Seat 5: Player4 ($3.78)
+Seat 6: Hero ($5.07)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 4d, Kc ]
+Player3 raises 0.15 to 0.15
+Player4 raises 0.25 to 0.25
+Hero folds 
+Player2 folds 
+Player3 calls (0.10)
+** Dealing Flop ** :  [ Qh, 9c, 3d ]
+Player3 checks 
+Player4 bets (0.55)
+Player3 calls (0.55)
+** Dealing Turn ** :  [ Jh ]
+Player3 checks 
+Player4 checks 
+** Dealing River ** :  [ 8d ]
+Player3 bets (1.06)
+Player4 calls (1.06)
+** Summary **
+Main Pot: $3.61 Rake: $0.18
+Board: [ Qh, 9c, 3d, Jh, 8d ]
+Player2 balance $8.54, lost $0.05 (folded)
+Player3 balance $6.75, bet $1.86, collected $3.61, net +$1.75[ Kd, Qc ] [ a pair of queens -- Kd,Qc,Qh,Jh,9c ]
+Player5 balance $4.74, sits out
+Player4 balance $1.92, lost $1.86[ 9d, As ] [ a pair of nines -- As,Qh,Jh,9d,9c ]
+Hero balance $5.05, lost $0.02 (folded)
+
+
+***** Hand History For Game 17531084054066gf4jkhv5dp *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:31:44 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 5/6
+Seat 1: Player4 ($8.41)
+Seat 2: Player5 ($5)
+Seat 3: Player1 ($4.76)
+Seat 5: Player2 ($3.95)
+Seat 6: Hero ($5.07)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Th, 6s ]
+Hero folds 
+Player4 raises 0.11 to 0.11
+Player5 folds 
+Player1 folds 
+Player2 raises 0.12 to 0.17
+Player4 calls (0.06)
+** Dealing Flop ** :  [ Qc, 6c, 3d ]
+Player2 checks 
+Player4 checks 
+** Dealing Turn ** :  [ 4s ]
+Player2 checks 
+Player4 checks 
+** Dealing River ** :  [ 3c ]
+Player2 checks 
+Player4 checks 
+** Summary **
+Main Pot: $0.35 Rake: $0.01
+Board: [ Qc, 6c, 3d, 4s, 3c ]
+Player4 balance $8.59, bet $0.17, collected $0.35, net +$0.18[ 8s, Ks ] [ a pair of threes -- Ks,Qc,8s,3d,3c ]
+Player5 balance $5, didn't bet (folded)
+Player1 balance $4.74, lost $0.02 (folded)
+Player2 balance $3.78, lost $0.17[ Ts, 9s ] [ a pair of threes -- Qc,Ts,9s,3d,3c ]
+Hero balance $5.07, didn't bet (folded)
+
+
+***** Hand History For Game 1753108305119sin7fpihvj9 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:30:44 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 5/6
+Seat 1: Player5 ($8.91)
+Seat 2: Player1 ($5)
+Seat 3: Player2 ($4.29)
+Seat 5: Player3 ($3.95)
+Seat 6: Hero ($5.07)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Kc, 5s ]
+Player3 folds 
+Hero folds 
+Player5 raises 0.11 to 0.11
+Player1 folds 
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 6d, Kd, Ah ]
+Player2 checks 
+Player5 checks 
+** Dealing Turn ** :  [ 7c ]
+Player2 bets (0.23)
+Player5 calls (0.23)
+** Dealing River ** :  [ 8d ]
+Player2 bets (0.16)
+Player5 calls (0.16)
+** Summary **
+Main Pot: $0.97 Rake: $0.05
+Board: [ 6d, Kd, Ah, 7c, 8d ]
+Player5 balance $8.41, lost $0.50[ Jh, Ks ] [ a pair of kings -- Ah,Ks,Kd,Jh,8d ]
+Player1 balance $4.98, lost $0.02 (folded)
+Player2 balance $4.76, bet $0.50, collected $0.97, net +$0.47[ Ad, 3c ] [ a pair of aces -- Ad,Ah,Kd,8d,7c ]
+Player3 balance $3.95, didn't bet (folded)
+Hero balance $5.07, didn't bet (folded)
+
+
+***** Hand History For Game 1753108244821obuamg14sos *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:30:15 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player1 ($8.93)
+Seat 2: Player2 ($5.03)
+Seat 3: Player3 ($4.29)
+Seat 5: Player4 ($3.95)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Jc, 5c ]
+Player3 folds 
+Player4 folds 
+Hero raises 0.17 to 0.17
+Player1 folds 
+Player2 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player1 balance $8.91, lost $0.02 (folded)
+Player2 balance $4.98, lost $0.05 (folded)
+Player3 balance $4.29, didn't bet (folded)
+Player4 balance $3.95, didn't bet (folded)
+Hero balance $5.07, bet $0.17, collected $0.24, net +$0.07
+
+
+***** Hand History For Game 1753108216012kdypteigz4 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:28:53 EDT 2025
+Table Venice 170 (Real Money) -- Seat 5 is the button
+Total number of players : 5/6
+Seat 1: Player2 ($9.35)
+Seat 2: Player3 ($5.03)
+Seat 3: Player4 ($4.29)
+Seat 5: Player5 ($3.55)
+Seat 6: Hero ($5)
+Hero posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 3s, Qc ]
+Player3 folds 
+Player4 folds 
+Player5 calls (0.05)
+Hero folds 
+Player2 checks 
+** Dealing Flop ** :  [ 5d, Ac, 3h ]
+Player2 bets (0.06)
+Player5 raises 0.12 to 0.12
+Player2 calls (0.06)
+** Dealing Turn ** :  [ 4h ]
+Player2 checks 
+Player5 checks 
+** Dealing River ** :  [ 9h ]
+Player2 bets (0.25)
+Player5 calls (0.25)
+** Summary **
+Main Pot: $0.82 Rake: $0.04
+Board: [ 5d, Ac, 3h, 4h, 9h ]
+Player2 balance $8.93, lost $0.42[ Ah, 9d ] [ two pairs, aces and nines -- Ah,Ac,9d,9h,5d ]
+Player3 balance $5.03, didn't bet (folded)
+Player4 balance $4.29, didn't bet (folded)
+Player5 balance $3.95, bet $0.42, collected $0.82, net +$0.40[ 2c, 2h ] [ a straight, ace to five -- Ac,5d,4h,3h,2c ]
+Hero balance $4.98, lost $0.02 (folded)
+
+
+***** Hand History For Game 1753108133707xw6dt0bddqd *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:26:58 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($6.32)
+Seat 2: Player4 ($5.03)
+Seat 3: Player5 ($4.29)
+Seat 4: Player6 ($3.19)
+Seat 5: Player1 ($3.66)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5c, 6h ]
+Player3 raises 0.11 to 0.11
+Player4 folds 
+Player5 folds 
+Player6 calls (0.11)
+Player1 calls (0.09)
+Hero folds 
+** Dealing Flop ** :  [ As, 8s, 8d ]
+Player1 checks 
+Player3 bets (0.12)
+Player6 calls (0.12)
+Player1 folds 
+** Dealing Turn ** :  [ Jc ]
+Player3 checks 
+Player6 checks 
+** Dealing River ** :  [ 4d ]
+Player3 bets (0.52)
+Player6 raises 1.04 to 1.04
+Player3 raises 5.57 to 6.09
+Player3 is all-In.
+Player6 calls (1.92)
+Player6 is all-In.
+Creating Main Pot with $ 6.22 with Player6
+** Summary **
+Main Pot: $6.22 Rake: $0.32
+Board: [ As, 8s, 8d, Jc, 4d ]
+Player3 balance $9.35, bet $6.32, collected $9.35, net +$3.03[ Ad, Ah ] [ a fullhouse, aces full of eights -- Ad,Ah,As,8s,8d ]
+Player4 balance $5.03, didn't bet (folded)
+Player5 balance $4.29, didn't bet (folded)
+Player6 balance $0, lost $3.19[ Ks, 8c ] [ three of a kind, eights -- As,Ks,8c,8s,8d ]
+Player1 balance $3.55, lost $0.11 (folded)
+Hero balance $4.95, lost $0.05 (folded)
+
+
+***** Hand History For Game 1753108019012o9kfau49ha *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:25:46 EDT 2025
+Table Venice 170 (Real Money) -- Seat 3 is the button
+Total number of players : 6/6
+Seat 1: Player4 ($6.32)
+Seat 2: Player5 ($5.18)
+Seat 3: Player6 ($4.29)
+Seat 4: Player1 ($2.91)
+Seat 5: Player2 ($3.81)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Td, Kh ]
+Hero folds 
+Player4 folds 
+Player5 raises 0.15 to 0.15
+Player6 folds 
+Player1 calls (0.13)
+Player2 calls (0.10)
+** Dealing Flop ** :  [ 4h, 9h, 5h ]
+Player1 checks 
+Player2 checks 
+Player5 checks 
+** Dealing Turn ** :  [ Qc ]
+Player1 checks 
+Player2 checks 
+Player5 checks 
+** Dealing River ** :  [ 6s ]
+Player1 bets (0.48)
+Player2 folds 
+Player5 folds 
+** Summary **
+Main Pot: $0.43 Rake: $0.02
+Board: [ 4h, 9h, 5h, Qc, 6s ]
+Player4 balance $6.32, didn't bet (folded)
+Player5 balance $5.03, lost $0.15 (folded)
+Player6 balance $4.29, didn't bet (folded)
+Player1 balance $3.19, bet $0.63, collected $0.91, net +$0.28
+Player2 balance $3.66, lost $0.15 (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753107946261hlfw1u7nu7e *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:25:07 EDT 2025
+Table Venice 170 (Real Money) -- Seat 2 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($6.20)
+Seat 2: Player6 ($5.18)
+Seat 3: Player1 ($4.31)
+Seat 4: Player2 ($2.96)
+Seat 5: Player3 ($3.86)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+Player3 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ 5h, Kc ]
+Player3 checks 
+Hero folds 
+Player5 raises 0.27 to 0.27
+Player6 folds 
+Player1 folds 
+Player2 folds 
+Player3 folds 
+** Summary **
+Main Pot: $0.17 Rake: $0.0
+Player5 balance $6.32, bet $0.27, collected $0.39, net +$0.12
+Player6 balance $5.18, didn't bet (folded)
+Player1 balance $4.29, lost $0.02 (folded)
+Player2 balance $2.91, lost $0.05 (folded)
+Player3 balance $3.81, lost $0.05 (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 17531079071879nzcs6pos64 *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:23:47 EDT 2025
+Table Venice 170 (Real Money) -- Seat 1 is the button
+Total number of players : 6/6
+Seat 1: Player5 ($6.20)
+Seat 2: Player1 ($5.20)
+Seat 3: Player2 ($4.20)
+Seat 4: Player3 ($3.06)
+Seat 5: Player6 ($3.86)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Th, 7d ]
+Player3 calls (0.05)
+Hero folds 
+Player5 folds 
+Player1 folds 
+Player2 checks 
+** Dealing Flop ** :  [ 8h, Jh, 6d ]
+Player2 bets (0.05)
+Player3 calls (0.05)
+** Dealing Turn ** :  [ 9d ]
+Player2 checks 
+Player3 checks 
+** Dealing River ** :  [ 6s ]
+Player2 bets (0.05)
+Player3 folds 
+** Summary **
+Main Pot: $0.21 Rake: $0.01
+Board: [ 8h, Jh, 6d, 9d, 6s ]
+Player5 balance $6.20, didn't bet (folded)
+Player1 balance $5.18, lost $0.02 (folded)
+Player2 balance $4.31, bet $0.15, collected $0.26, net +$0.11
+Player3 balance $2.96, lost $0.10 (folded)
+Player6 balance $3.86, sits out
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 17531078277389chf3p2a2l *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:23:12 EDT 2025
+Table Venice 170 (Real Money) -- Seat 6 is the button
+Total number of players : 5/6
+Seat 1: Player1 ($6.22)
+Seat 2: Player2 ($5)
+Seat 3: Player3 ($4.20)
+Seat 4: Player4 ($3.26)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Player2 posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Jd, 8s ]
+Player3 folds 
+Player4 calls (0.05)
+Hero folds 
+Player1 folds 
+Player2 raises 0.15 to 0.20
+Player4 calls (0.15)
+** Dealing Flop ** :  [ 2d, 3s, 7d ]
+Player2 bets (0.31)
+Player4 folds 
+** Summary **
+Main Pot: $0.40 Rake: $0.02
+Board: [ 2d, 3s, 7d ]
+Player1 balance $6.20, lost $0.02 (folded)
+Player2 balance $5.20, bet $0.51, collected $0.71, net +$0.20
+Player3 balance $4.20, didn't bet (folded)
+Player4 balance $3.06, lost $0.20 (folded)
+Hero balance $5, didn't bet (folded)
+
+
+***** Hand History For Game 1753107792360eu3042jnrvo *****
+0.02/0.05 Texas Holdem Game Table (NL) - Mon Jul 21 10:22:41 EDT 2025
+Table Venice 170 (Real Money) -- Seat 4 is the button
+Total number of players : 6/6
+Seat 1: Player3 ($6.22)
+Seat 2: Player6 ($5)
+Seat 3: Player4 ($4.10)
+Seat 4: Player5 ($3.26)
+Seat 5: Player1 ($5.10)
+Seat 6: Hero ($5)
+Player1 posts small blind (0.02)
+Hero posts big blind (0.05)
+** Dealing down cards **
+Dealt to Hero [ Ks, 6s ]
+Player3 folds 
+Player4 calls (0.05)
+Player5 folds 
+Player1 calls (0.03)
+Hero checks 
+** Dealing Flop ** :  [ 7s, 3d, Ac ]
+Player1 checks 
+Hero checks 
+Player4 bets (0.05)
+Player1 folds 
+Hero folds 
+** Summary **
+Main Pot: $0.15 Rake: $0.0
+Board: [ 7s, 3d, Ac ]
+Player3 balance $6.22, didn't bet (folded)
+Player6 balance $5, sits out
+Player4 balance $4.20, bet $0.10, collected $0.20, net +$0.10
+Player5 balance $3.26, didn't bet (folded)
+Player1 balance $5.05, lost $0.05 (folded)
+Hero balance $4.95, lost $0.05 (folded)
+
+

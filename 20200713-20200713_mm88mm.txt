@@ -1,0 +1,5693 @@
+***** Hand History For Game 1594674258198y0u088awjgi *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:04:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.25)
+Seat 2: Hero ($40.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ah, 5c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.50, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674160639ifuyhmw0gjg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:02:37 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.62)
+Seat 2: Hero ($38.76)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3s, Tc ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $28.72, bet $0.25, collected $0.35, net +$0.10
+Hero balance $38.66, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672425463hjapn6zi6zd *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:33:43 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.53)
+Seat 2: Hero ($2.57)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 7h, 3s ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.54, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.56, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594675094997e55d5tdx546 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.87)
+Seat 2: Hero ($41.60)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2d, Ks ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.87, bet $3.20, collected $4.20, net +$1
+Hero balance $40.60, lost $1 (folded)
+
+
+***** Hand History For Game 15946724192716etmmuhgag6 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:33:28 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.54)
+Seat 2: Hero ($2.56)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Jd, 8s ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $2.53, lost $0.01 (folded)
+Hero balance $2.57, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594675058013qym5stek9b *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:33 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.87)
+Seat 2: Hero ($41.60)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ac, 5c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.62, lost $0.25 (folded)
+Hero balance $41.85, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594671929740bf1bzsy245l *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:24:58 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.86)
+Seat 2: Hero ($2.22)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Qc, 5c ]
+Player1 raises 0.07 to 0.08
+Hero calls (0.06)
+** Dealing Flop ** :  [ 9s, Ts, Th ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 6h ]
+Hero bets (0.16)
+Player1 calls (0.16)
+** Dealing River ** :  [ Kh ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $0.48 Rake: $0.0
+Board: [ 9s, Ts, Th, 6h, Kh ]
+Player1 balance $3.10, bet $0.24, collected $0.48, net +$0.24[ As, Ac ] [ two pairs, aces and tens -- As,Ac,Kh,Ts,Th ]
+Hero balance $1.98, lost $0.24[ Qc, 5c ] [ a pair of tens -- Kh,Qc,Ts,Th,9s ]
+
+
+***** Hand History For Game 1594673431770pfj26b4thm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:50:27 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($25.82)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3s, 6c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $25.57, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674984353mj8l0qh8i5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:19 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.74)
+Seat 2: Hero ($40.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kd, Kc ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.49, lost $0.25 (folded)
+Hero balance $41.03, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594674485616qos5qfmgdim *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:00 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.95)
+Seat 2: Hero ($42.92)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, Jc ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.70, lost $0.25 (folded)
+Hero balance $43.17, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674345408evmvhpxx1lo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:05:17 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.15)
+Seat 2: Hero ($40.03)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ac, 9s ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 2d, Ad, Qh ]
+Hero bets (0.95)
+Player1 calls (0.95)
+** Dealing Turn ** :  [ Jc ]
+Hero bets (1.87)
+Player1 calls (1.87)
+** Dealing River ** :  [ 4c ]
+Hero bets (3.64)
+Player1 folds 
+** Summary **
+Main Pot: $7.29 Rake: $0.35
+Board: [ 2d, Ad, Qh, Jc, 4c ]
+Player1 balance $23.33, lost $3.82 (folded)
+Hero balance $43.50, bet $7.46, collected $10.93, net +$3.47
+
+
+***** Hand History For Game 15946745026473i5sntso0ha *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:15 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.60)
+Seat 2: Hero ($43.27)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kh, Tc ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.35, lost $0.25 (folded)
+Hero balance $43.52, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946746515385e8224wu8b5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:49 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.70)
+Seat 2: Hero ($41.97)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6c, 4c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.60, lost $0.10 (folded)
+Hero balance $42.07, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946736896111lh98j30nh5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:54:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($42.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7s, 7d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 6h, 9h, 5s ]
+Hero checks 
+Player1 bets (0.59)
+Hero calls (0.59)
+** Dealing Turn ** :  [ Kh ]
+Hero checks 
+Player1 bets (1.83)
+Hero folds 
+** Summary **
+Main Pot: $2.32 Rake: $0.1
+Board: [ 6h, 9h, 5s, Kh ]
+Player1 balance $26.11, bet $3.04, collected $4.15, net +$1.11
+Hero balance $41.72, lost $1.21 (folded)
+
+
+***** Hand History For Game 15946720953451agg4pgxf79j *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:27:27 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.10)
+Seat 2: Hero ($2.05)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 9s, 6s ]
+Player1 raises 0.03 to 0.04
+Hero calls (0.02)
+** Dealing Flop ** :  [ 7s, Qh, Kc ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Js ]
+Hero bets (0.06)
+Player1 calls (0.06)
+** Dealing River ** :  [ Td ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Board: [ 7s, Qh, Kc, Js, Td ]
+Player1 balance $3, lost $0.10[ 5s, Th ] [ a pair of tens -- Kc,Qh,Js,Th,Td ]
+Hero balance $2.15, bet $0.10, collected $0.20, net +$0.10[ 9s, 6s ] [ a straight, nine to king -- Kc,Qh,Js,Td,9s ]
+
+
+***** Hand History For Game 1594675886250ohm5kx78fqc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($33)
+Seat 2: Hero ($35.03)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, 7s ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 2d, 6s, Qh ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 9s ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 9h ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 2d, 6s, Qh, 9s, 9h ]
+Player2 balance $32, lost $1[ 7h, As ] [ a pair of nines -- As,Qh,9s,9h,7h ]
+Hero balance $35.93, bet $1, collected $1.90, net +$0.90[ 2h, 7s ] [ two pairs, nines and twos -- Qh,9s,9h,2h,2d ]
+
+
+***** Hand History For Game 159467539163085jf4a153z9 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:23:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.48)
+Seat 2: Hero ($43.85)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jc, 4s ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.38, lost $0.10 (folded)
+Hero balance $43.95, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946753573847wjcoh7qdtb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:32 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.23)
+Seat 2: Hero ($43.20)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3c, 9d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.48, bet $0.62, collected $0.87, net +$0.25
+Hero balance $42.95, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674194184jygsaqrcm1e *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:03:12 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.97)
+Seat 2: Hero ($39.31)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5c, Tc ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.87, lost $0.10 (folded)
+Hero balance $39.41, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594673488759nc54ticcsx *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.35)
+Seat 2: Hero ($28.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 2h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $25.45, bet $0.25, collected $0.35, net +$0.10
+Hero balance $28.49, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594673994916465d5wb675y *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:59:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.65)
+Seat 2: Hero ($41.78)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ As, 3s ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 9c, 3h, 9d ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 5h ]
+Hero bets (0.95)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 9c, 3h, 9d, 5h ]
+Player1 balance $24.65, lost $1 (folded)
+Hero balance $42.68, bet $1.95, collected $2.85, net +$0.90
+
+
+***** Hand History For Game 1594672844819eirjrb0ppsc *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:40:29 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.13)
+Seat 2: Hero ($2.97)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ As, 5c ]
+Player1 raises 0.05 to 0.06
+Hero calls (0.04)
+** Dealing Flop ** :  [ 5s, Td, 9h ]
+Hero checks 
+Player1 bets (0.06)
+Hero calls (0.06)
+** Dealing Turn ** :  [ Qh ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ Qd ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $0.24 Rake: $0.0
+Board: [ 5s, Td, 9h, Qh, Qd ]
+Player1 balance $2.01, lost $0.12[ 4c, 5d ] [ two pairs, queens and fives -- Qh,Qd,Td,5d,5s ]
+Hero balance $3.09, bet $0.12, collected $0.24, net +$0.12[ As, 5c ] [ two pairs, queens and fives -- As,Qh,Qd,5c,5s ]
+
+
+***** Hand History For Game 1594671962907cxk4ge7v2w8 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:25:43 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.11)
+Seat 2: Hero ($2)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 7c, 9d ]
+Player1 raises 0.03 to 0.04
+Hero calls (0.02)
+** Dealing Flop ** :  [ 2h, 4d, Ts ]
+Hero checks 
+Player1 bets (0.04)
+Hero folds 
+** Summary **
+Main Pot: $0.08 Rake: $0.0
+Board: [ 2h, 4d, Ts ]
+Player1 balance $3.15, bet $0.08, collected $0.12, net +$0.04
+Hero balance $1.96, lost $0.04 (folded)
+
+
+***** Hand History For Game 159467259581749026d0lmjw *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:36:33 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.35)
+Seat 2: Hero ($2.75)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 3s, Jd ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $2.34, lost $0.01 (folded)
+Hero balance $2.76, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 15946734727071u1n18od4m2 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:10 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($28.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2c, Td ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $25.10, bet $0.25, collected $0.35, net +$0.10
+Hero balance $28.84, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594675577590kehq7nw5bsc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:26:11 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($35.39)
+Seat 2: Hero ($33.39)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, 7d ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $35.14, lost $0.25 (folded)
+Hero balance $33.64, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675863505zd30sbhc5y *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:30:32 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($31.89)
+Seat 2: Hero ($36.24)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, 8d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 9c, Ad, 3c ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 6d ]
+Hero checks 
+Player1 bets (0.59)
+Hero calls (0.59)
+** Dealing River ** :  [ Qh ]
+Hero checks 
+Player1 bets (1.50)
+Hero folds 
+** Summary **
+Main Pot: $2.32 Rake: $0.1
+Board: [ 9c, Ad, 3c, 6d, Qh ]
+Player1 balance $33, bet $2.71, collected $3.82, net +$1.11
+Hero balance $35.03, lost $1.21 (folded)
+
+
+***** Hand History For Game 1594673881948g7ezfi37g3c *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:56 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.09)
+Seat 2: Hero ($41.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ah, Jh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $25.84, lost $0.25 (folded)
+Hero balance $41.84, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672332569e8pg4bucvtp *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:32:00 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.47)
+Seat 2: Hero ($2.63)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Jd, Ac ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $2.46, lost $0.01 (folded)
+Hero balance $2.64, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594674762994exuhzg2wp9 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:12:37 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.86)
+Seat 2: Hero ($41.31)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, 8c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.61, lost $0.25 (folded)
+Hero balance $41.56, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673256293f2i66khlook *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:47:02 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player2 ($43.86)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, 3s ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ 7h, 8c, 6d ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ Jd ]
+Player2 bets (1.08)
+Hero folds 
+** Summary **
+Main Pot: $1.45 Rake: $0.05
+Board: [ 7h, 8c, 6d, Jd ]
+Hero balance $24.25, lost $0.75 (folded)
+Player2 balance $44.56, bet $1.83, collected $2.53, net +$0.70
+
+
+***** Hand History For Game 1594674838536sivtqh6n69 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:13:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.94)
+Seat 2: Hero ($40.98)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, Tc ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.19, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.73, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467593282063e86c5nicr *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:32:08 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.25)
+Seat 2: Hero ($35.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, 8h ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32, lost $0.25 (folded)
+Hero balance $35.93, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675908328msi70sjkihm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32)
+Seat 2: Hero ($35.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, Qd ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $31.90, lost $0.10 (folded)
+Hero balance $36.03, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946726648475ayzgb2w20g *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:37:36 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.23)
+Seat 2: Hero ($2.87)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4h, Ac ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.25, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.85, lost $0.02 (folded)
+
+
+***** Hand History For Game 15946755398536jolhbdia7t *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:25:25 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($38.15)
+Seat 2: Hero ($30.88)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, Qd ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 2d, 6h, 8s ]
+Hero bets (1.42)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 2d, 6h, 8s ]
+Player1 balance $37.15, lost $1 (folded)
+Hero balance $31.78, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 15946737258097jw9i235n3 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:15 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.46)
+Seat 2: Hero ($41.37)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ts, 7d ]
+Hero raises 0.90 to 1
+Player2 raises 3.15 to 3.40
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.46, bet $3.40, collected $4.40, net +$1
+Hero balance $40.37, lost $1 (folded)
+
+
+***** Hand History For Game 1594672043699os2mhzew6nh *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:27:18 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.09)
+Seat 2: Hero ($2.06)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4c, Td ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $3.10, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.05, lost $0.01 (folded)
+
+
+***** Hand History For Game 15946761033764kj74somgpj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:35:00 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.19)
+Seat 2: Hero ($39.44)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3c, Js ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.44, bet $0.62, collected $0.87, net +$0.25
+Hero balance $39.19, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594676113297f6igqwo4uv *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:35:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.44)
+Seat 2: Hero ($39.19)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6c, 6d ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $28.54, bet $0.25, collected $0.35, net +$0.10
+Hero balance $39.09, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594671788266beozjgz44x *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:22:57 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.06)
+Seat 2: Hero ($2)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4c, 8d ]
+Player1 raises 0.03 to 0.04
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $3.08, bet $0.04, collected $0.06, net +$0.02
+Hero balance $1.98, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594673550182yjbk0nygrqe *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:52:27 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.55)
+Seat 2: Hero ($28.34)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4c, 2h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $25.65, bet $0.25, collected $0.35, net +$0.10
+Hero balance $28.24, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672255270lnlyv8nsisf *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:30:50 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.34)
+Seat 2: Hero ($2.76)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4h, Kc ]
+Player1 raises 0.03 to 0.04
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.36, bet $0.04, collected $0.06, net +$0.02
+Hero balance $2.74, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594674009627ne6y2ssw8pj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:59:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($42.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2c, 3c ]
+Hero raises 0.65 to 0.75
+Player2 raises 2.25 to 2.50
+Hero folds 
+** Summary **
+Main Pot: $1.50 Rake: $0.0
+Player2 balance $25.75, bet $2.50, collected $3.25, net +$0.75
+Hero balance $41.93, lost $0.75 (folded)
+
+
+***** Hand History For Game 1594672583414swsfrrznctq *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:36:02 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.32)
+Seat 2: Hero ($2.78)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 9d, 3d ]
+Player1 raises 0.03 to 0.04
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.34, bet $0.04, collected $0.06, net +$0.02
+Hero balance $2.76, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594674696714c8jzprdn3ve *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:11:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($30.60)
+Seat 2: Hero ($38.77)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ As, Ac ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 4d, Jd, 6d ]
+Hero bets (0.95)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 4d, Jd, 6d ]
+Player1 balance $29.60, lost $1 (folded)
+Hero balance $39.67, bet $1.95, collected $2.85, net +$0.90
+
+
+***** Hand History For Game 15946736499241jzkx6cjjpph *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:53:38 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($37.26)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, Kh ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 4c, Qc, Ks ]
+Hero checks 
+Player1 bets (0.59)
+Hero calls (0.59)
+** Dealing Turn ** :  [ 3s ]
+Hero checks 
+Player1 bets (1.48)
+Hero calls (1.48)
+** Dealing River ** :  [ 5h ]
+Hero checks 
+Player1 bets (3.28)
+Hero calls (3.28)
+** Summary **
+Main Pot: $11.39 Rake: $0.55
+Board: [ 4c, Qc, Ks, 3s, 5h ]
+Player1 balance $19.03, lost $5.97[ Td, 6d ] [ high card king -- Ks,Qc,Td,6d,5h ]
+Hero balance $42.68, bet $5.97, collected $11.39, net +$5.42[ Jd, Kh ] [ a pair of kings -- Kh,Ks,Qc,Jd,5h ]
+
+
+***** Hand History For Game 1594672511349thk34uuu8vo *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:35:00 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.55)
+Seat 2: Hero ($2.55)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Jd, 3h ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.57, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.53, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594674305305er9u0xqxv1 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:05:03 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.50)
+Seat 2: Hero ($39.68)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8c, 7h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.40, lost $0.10 (folded)
+Hero balance $39.78, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594672825240stq3nbi6dt *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:40:16 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.15)
+Seat 2: Hero ($2.95)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 8c, 6s ]
+Hero raises 0.05 to 0.06
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.13, lost $0.02 (folded)
+Hero balance $2.97, bet $0.06, collected $0.08, net +$0.02
+
+
+***** Hand History For Game 1594673746640pl4ml1b019 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:39 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.71)
+Seat 2: Hero ($40.12)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ah, Kd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.46, lost $0.25 (folded)
+Hero balance $40.37, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672160461f23jlnfz5mh *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:28:26 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.01)
+Seat 2: Hero ($2.14)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 7h, 7c ]
+Player1 raises 0.03 to 0.04
+Hero calls (0.02)
+** Dealing Flop ** :  [ 9c, Kh, 8c ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Th ]
+Hero bets (0.06)
+Player1 calls (0.06)
+** Dealing River ** :  [ 5h ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Board: [ 9c, Kh, 8c, Th, 5h ]
+Player1 balance $3.11, bet $0.10, collected $0.20, net +$0.10[ Qs, Ts ] [ a pair of tens -- Kh,Qs,Ts,Th,9c ]
+Hero balance $2.04, lost $0.10[ 7h, 7c ] [ a pair of sevens -- Kh,Th,9c,7h,7c ]
+
+
+***** Hand History For Game 15946750047784usd8s9hjtq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:42 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.84)
+Seat 2: Hero ($40.68)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Th, Td ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.74, lost $0.10 (folded)
+Hero balance $40.78, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946740445388j9d78ngxwa *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:38 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26)
+Seat 2: Hero ($41.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, Js ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $25.75, lost $0.25 (folded)
+Hero balance $41.93, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673323084acnolz2z8q *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:48:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player2 ($46.56)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9c, 9s ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Hero balance $25.25, bet $0.75, collected $1, net +$0.25
+Player2 balance $46.31, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675924726c5rb6lstwf9 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32)
+Seat 2: Hero ($35.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4h, 7d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $32.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $35.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674820548b58715ciqiq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:13:38 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.29)
+Seat 2: Hero ($40.63)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 8d ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $28.19, lost $0.10 (folded)
+Hero balance $40.73, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946756030365gvjcbxsdlb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:26:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($34.14)
+Seat 2: Hero ($34.54)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jc, 2d ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $34.24, bet $0.25, collected $0.35, net +$0.10
+Hero balance $34.44, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594675339813qcx274iwpm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:14 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.23)
+Seat 2: Hero ($43.20)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6c, Kd ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.48, bet $0.62, collected $0.87, net +$0.25
+Hero balance $42.95, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673614099y4taog0kdrf *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:53:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($28.99)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ad, Qh ]
+Hero raises 0.65 to 0.75
+Player2 raises 2.15 to 2.40
+Hero calls (1.65)
+** Dealing Flop ** :  [ Ac, 4d, 4h ]
+Player2 checks 
+Hero bets (2.30)
+Player2 calls (2.30)
+** Dealing Turn ** :  [ Td ]
+Player2 checks 
+Hero bets (4.47)
+Player2 calls (4.47)
+** Dealing River ** :  [ 9c ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $17.44 Rake: $0.9
+Board: [ Ac, 4d, 4h, Td, 9c ]
+Player2 balance $15.83, lost $9.17[ Jd, Js ] [ two pairs, jacks and fours -- Ac,Jd,Js,4d,4h ]
+Hero balance $37.26, bet $9.17, collected $17.44, net +$8.27[ Ad, Qh ] [ two pairs, aces and fours -- Ad,Ac,Qh,4d,4h ]
+
+
+***** Hand History For Game 1594673282506qcqn7548dn *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:47:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player2 ($44.81)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jc, 7h ]
+Hero raises 0.65 to 0.75
+Player2 raises 2.75 to 3
+Hero folds 
+** Summary **
+Main Pot: $1.50 Rake: $0.0
+Hero balance $24.25, lost $0.75 (folded)
+Player2 balance $45.56, bet $3, collected $3.75, net +$0.75
+
+
+***** Hand History For Game 15946721028204wq2ud29sit *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:28:19 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3)
+Seat 2: Hero ($2.15)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Kd, 3d ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $3.01, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.14, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594672696995phgi9sps1n *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:38:14 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.20)
+Seat 2: Hero ($2.90)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4d, 2s ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.21, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.89, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594674602210gvkmqazbo3f *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:09:56 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.50)
+Seat 2: Hero ($42.27)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9h, 3h ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.25, lost $0.25 (folded)
+Hero balance $42.52, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946750303736heptexhacw *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.74)
+Seat 2: Hero ($40.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2d, 2c ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.49, lost $0.25 (folded)
+Hero balance $41.03, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 15946738398960293vj54uq7d *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:13 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.19)
+Seat 2: Hero ($40.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, 6s ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.94, lost $0.25 (folded)
+Hero balance $40.84, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674558436difvl493eeo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:09:13 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.60)
+Seat 2: Hero ($43.17)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qs, Tc ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.35, lost $0.25 (folded)
+Hero balance $43.42, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675075272xllopibs51b *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.87)
+Seat 2: Hero ($41.60)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kc, Ks ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.62, lost $0.25 (folded)
+Hero balance $41.85, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675013930a01r5di94l8 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.74)
+Seat 2: Hero ($40.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 8h ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.49, lost $0.25 (folded)
+Hero balance $41.03, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594676042494fj5t6i1em0n *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:33:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.04)
+Seat 2: Hero ($38.64)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3d, 2s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $29.29, bet $0.62, collected $0.87, net +$0.25
+Hero balance $38.39, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467499835346js6mo71m6 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:35 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.74)
+Seat 2: Hero ($40.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4d, 7s ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $27.84, bet $0.25, collected $0.35, net +$0.10
+Hero balance $40.68, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594671986724zj56yhcrit *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:26:06 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.15)
+Seat 2: Hero ($2)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2s, As ]
+Hero raises 0.05 to 0.06
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $3.13, lost $0.02 (folded)
+Hero balance $2.02, bet $0.06, collected $0.08, net +$0.02
+
+
+***** Hand History For Game 15946732649036kmujw9mew *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:47:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player1 ($44.56)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6c, 2c ]
+Player1 raises 0.40 to 0.50
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Hero balance $24.75, lost $0.25 (folded)
+Player1 balance $44.81, bet $0.50, collected $0.75, net +$0.25
+
+
+***** Hand History For Game 1594672652840q1x91kewpe *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:37:12 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.31)
+Seat 2: Hero ($2.79)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 6h, Ad ]
+Hero raises 0.07 to 0.08
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 4d, Jh, 2h ]
+Player2 checks 
+Hero bets (0.12)
+Player2 folds 
+** Summary **
+Main Pot: $0.16 Rake: $0.0
+Board: [ 4d, Jh, 2h ]
+Player2 balance $2.23, lost $0.08 (folded)
+Hero balance $2.87, bet $0.20, collected $0.28, net +$0.08
+
+
+***** Hand History For Game 15946758195581ukhdoapfht *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:30:18 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.24)
+Seat 2: Hero ($35.89)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ad, As ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $32.14, lost $0.10 (folded)
+Hero balance $35.99, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594673311016y76jzww3nco *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:48:06 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player1 ($45.56)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, As ]
+Player1 raises 0.40 to 0.50
+Hero raises 0.75 to 1
+Player1 raises 3.25 to 3.75
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Hero balance $24, lost $1 (folded)
+Player1 balance $46.56, bet $3.75, collected $4.75, net +$1
+
+
+***** Hand History For Game 15946739206054bcem8n6p7p *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:58:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.50)
+Seat 2: Hero ($40.03)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, Ah ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.25, lost $0.25 (folded)
+Hero balance $40.28, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675717220idat504sq9c *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:33 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.62)
+Seat 2: Hero ($35.56)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7s, 4s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $32.87, bet $0.62, collected $0.87, net +$0.25
+Hero balance $35.31, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467511240499xigh8o0q6 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.12)
+Seat 2: Hero ($40.35)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9s, Qd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.87, lost $0.25 (folded)
+Hero balance $40.60, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946726154297vf9k98iqvu *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:36:39 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.34)
+Seat 2: Hero ($2.76)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 8s, 7s ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.32, lost $0.02 (folded)
+Hero balance $2.78, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594675207906iivxlrtln1 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:20:03 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($45.63)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 2s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $45.38, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946746236090hiaywrebgnp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.90)
+Seat 2: Hero ($42.87)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ac, Qs ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.80, lost $0.10 (folded)
+Hero balance $42.97, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594671894133zvk4svqreh *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:24:17 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.02)
+Seat 2: Hero ($2.06)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Jd, Jh ]
+Hero raises 0.07 to 0.08
+Player2 calls (0.06)
+** Dealing Flop ** :  [ Td, 8h, Qd ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 7d ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 3c ]
+Player2 bets (0.08)
+Hero calls (0.08)
+** Summary **
+Main Pot: $0.32 Rake: $0.0
+Board: [ Td, 8h, Qd, 7d, 3c ]
+Player2 balance $2.86, lost $0.16[ 5c, 6c ] [ high card queen -- Qd,Td,8h,7d,6c ]
+Hero balance $2.22, bet $0.16, collected $0.32, net +$0.16[ Jd, Jh ] [ a pair of jacks -- Qd,Jd,Jh,Td,8h ]
+
+
+***** Hand History For Game 159467307168182uxqdic1cr *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:44:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 22 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($25)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Js, Ad ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 2c, 4s, Ac ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 8d ]
+Hero bets (0.59)
+Player1 calls (0.59)
+** Dealing River ** :  [ Ks ]
+Hero bets (1.16)
+Player1 folds 
+** Summary **
+Main Pot: $2.32 Rake: $0.1
+Board: [ 2c, 4s, Ac, 8d, Ks ]
+Player1 balance $23.79, lost $1.21 (folded)
+Hero balance $26.11, bet $2.37, collected $3.48, net +$1.11
+
+
+***** Hand History For Game 1594675645181pxkeipxc5k *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:27:20 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($35.60)
+Seat 2: Hero ($32.93)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ks, Qh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $35.35, lost $0.25 (folded)
+Hero balance $33.18, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946720237072yfr3hbcgcc *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:26:48 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.12)
+Seat 2: Hero ($2.03)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Kc, 5c ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $3.10, lost $0.02 (folded)
+Hero balance $2.05, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594675321688nnwcy10z7mc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:55 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.23)
+Seat 2: Hero ($43.20)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, 9s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.48, bet $0.62, collected $0.87, net +$0.25
+Hero balance $42.95, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594676009942ramwlep8b1h *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:33:02 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.94)
+Seat 2: Hero ($37.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8h, 7h ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ Ks, 8d, Td ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Th ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ 5h ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ Ks, 8d, Td, Th, 5h ]
+Player1 balance $28.94, lost $1[ 7s, Qs ] [ a pair of tens -- Ks,Qs,Td,Th,8d ]
+Hero balance $38.74, bet $1, collected $1.90, net +$0.90[ 8h, 7h ] [ two pairs, tens and eights -- Ks,Td,Th,8h,8d ]
+
+
+***** Hand History For Game 1594674417851wrnffctqs4 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:06:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($45.02)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, Jh ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $44.77, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674470817upwqqemv388 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:07:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.25)
+Seat 2: Hero ($44.77)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7c, As ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 9d, 9c, 8d ]
+Player2 checks 
+Hero bets (0.95)
+Player2 calls (0.95)
+** Dealing Turn ** :  [ Kh ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ Qh ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $3.75 Rake: $0.15
+Board: [ 9d, 9c, 8d, Kh, Qh ]
+Player2 balance $27.05, bet $1.95, collected $3.75, net +$1.80[ Jc, Qd ] [ two pairs, queens and nines -- Kh,Qd,Qh,9d,9c ]
+Hero balance $42.82, lost $1.95[ 7c, As ] [ a pair of nines -- As,Kh,Qh,9d,9c ]
+
+
+***** Hand History For Game 15946735813107csihrdn9i3 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:52:59 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($28.89)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qc, Ac ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $24.90, lost $0.10 (folded)
+Hero balance $28.99, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594676026307iyvgz4f7jte *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:33:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.04)
+Seat 2: Hero ($38.64)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Tc, 2c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $29.29, bet $0.62, collected $0.87, net +$0.25
+Hero balance $38.39, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594671798223zggemzrwrdd *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:23:12 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.08)
+Seat 2: Hero ($2)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Tc, Qh ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $3.06, lost $0.02 (folded)
+Hero balance $2.02, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594674724809o5r196jzqp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:11:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.35)
+Seat 2: Hero ($39.92)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6d, 7d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ As, Js, 2h ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 7h ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ 3d ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ As, Js, 2h, 7h, 3d ]
+Player1 balance $28.73, lost $0.62[ 3h, 5h ] [ a pair of threes -- As,Js,7h,3h,3d ]
+Hero balance $40.49, bet $0.62, collected $1.19, net +$0.57[ 6d, 7d ] [ a pair of sevens -- As,Js,7d,7h,6d ]
+
+
+***** Hand History For Game 15946749187834gpdvg2bmmr *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:14:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.32)
+Seat 2: Hero ($40.55)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3d, 4d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 8s, 5h, 6s ]
+Hero checks 
+Player1 bets (0.59)
+Hero calls (0.59)
+** Dealing Turn ** :  [ Tc ]
+Hero checks 
+Player1 bets (1.83)
+Hero folds 
+** Summary **
+Main Pot: $2.32 Rake: $0.1
+Board: [ 8s, 5h, 6s, Tc ]
+Player1 balance $29.43, bet $3.04, collected $4.15, net +$1.11
+Hero balance $39.34, lost $1.21 (folded)
+
+
+***** Hand History For Game 15946738298543223fxo0mu *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.94)
+Seat 2: Hero ($40.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, 2c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.19, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.59, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467437313063qdobcr6dd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:05:49 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($43.50)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4s, 4h ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ Jc, 3d, Kh ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 8d ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 2h ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $1.45 Rake: $0.05
+Board: [ Jc, 3d, Kh, 8d, 2h ]
+Player2 balance $24.25, lost $0.75[ Td, Ah ] [ high card ace -- Ah,Kh,Jc,Td,8d ]
+Hero balance $44.20, bet $0.75, collected $1.45, net +$0.70[ 4s, 4h ] [ a pair of fours -- Kh,Jc,8d,4s,4h ]
+
+
+***** Hand History For Game 15946746782546nlr2c5a3fo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:55 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.60)
+Seat 2: Hero ($42.07)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qh, Ks ]
+Hero raises 0.90 to 1
+Player2 raises 3.05 to 3.30
+Hero calls (2.30)
+** Dealing Flop ** :  [ 2s, 8s, Jd ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 6d ]
+Player2 bets (2.52)
+Hero folds 
+** Summary **
+Main Pot: $6.30 Rake: $0.3
+Board: [ 2s, 8s, Jd, 6d ]
+Player2 balance $30.60, bet $5.82, collected $8.82, net +$3
+Hero balance $38.77, lost $3.30 (folded)
+
+
+***** Hand History For Game 1594675546230aamwtwpu8nd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:25:43 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($37.15)
+Seat 2: Hero ($31.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4d, 8h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $37.25, bet $0.25, collected $0.35, net +$0.10
+Hero balance $31.68, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594675774584aggwolck1l7 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:32 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($33.29)
+Seat 2: Hero ($34.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8h, 5s ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $33.19, lost $0.10 (folded)
+Hero balance $34.94, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 159467203505990k8xvl3rau *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:27:07 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.10)
+Seat 2: Hero ($2.05)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Jh, 6s ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $3.09, lost $0.01 (folded)
+Hero balance $2.06, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594674523665d82xk2qm9r4 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:33 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.60)
+Seat 2: Hero ($43.27)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6d, Qc ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.60, bet $3.20, collected $4.20, net +$1
+Hero balance $42.27, lost $1 (folded)
+
+
+***** Hand History For Game 1594672864389fxpd3tm49wd *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:40:59 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2)
+Seat 2: Hero ($3.11)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Qh, Kd ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $1.99, lost $0.01 (folded)
+Hero balance $3.12, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594674618299renikkqzx7o *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:11 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.15)
+Seat 2: Hero ($42.62)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3h, 2c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.90, lost $0.25 (folded)
+Hero balance $42.87, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675102803sbb8yfhieqf *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:18 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.87)
+Seat 2: Hero ($40.60)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5d, 8h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.12, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.35, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672758499ajzuaxacuz *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:38:52 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.23)
+Seat 2: Hero ($2.87)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Ts, Kd ]
+Hero raises 0.07 to 0.08
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 9d, 5d, 7h ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 3s ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 8h ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $0.16 Rake: $0.0
+Board: [ 9d, 5d, 7h, 3s, 8h ]
+Player2 balance $2.15, lost $0.08[ Jh, 4h ] [ high card jack -- Jh,9d,8h,7h,5d ]
+Hero balance $2.95, bet $0.08, collected $0.16, net +$0.08[ Ts, Kd ] [ high card king -- Kd,Ts,9d,8h,7h ]
+
+
+***** Hand History For Game 15946759783806w4zih907uf *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:32:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($30.19)
+Seat 2: Hero ($37.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, Qh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $29.94, lost $0.25 (folded)
+Hero balance $37.84, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673543203wnakl4kiqr *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:52:17 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.30)
+Seat 2: Hero ($28.59)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kd, 9s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.55, bet $0.62, collected $0.87, net +$0.25
+Hero balance $28.34, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675166692sff5oaq3ip *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:19:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27)
+Seat 2: Hero ($41.42)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, 3d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.17, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467272904215nyjj6t7y3 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:38:42 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.21)
+Seat 2: Hero ($2.89)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Ah, 6c ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.23, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.87, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594673807164hg2hla657b *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:42 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.84)
+Seat 2: Hero ($40.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5h, Kd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.59, lost $0.25 (folded)
+Hero balance $41.19, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675471066hy48r5rxdat *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:24:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.50)
+Seat 2: Hero ($41.53)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, 7s ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $28.25, lost $0.25 (folded)
+Hero balance $41.78, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672004115hv87805fyaq *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:26:30 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.13)
+Seat 2: Hero ($2.02)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Qc, 6h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $3.12, lost $0.01 (folded)
+Hero balance $2.03, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 15946752807925lpncmt4ulo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.53)
+Seat 2: Hero ($43)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6d, Qc ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 6h, 5c, 6s ]
+Player2 checks 
+Hero bets (0.95)
+Player2 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 6h, 5c, 6s ]
+Player2 balance $26.53, lost $1 (folded)
+Hero balance $43.90, bet $1.95, collected $2.85, net +$0.90
+
+
+***** Hand History For Game 1594675064889kjpyklok3x *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:41 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.62)
+Seat 2: Hero ($41.85)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, 6c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.87, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.60, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594676096218npv1qkg721 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:34:43 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.94)
+Seat 2: Hero ($38.74)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 7c ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ 4c, 6h, 5c ]
+Player2 checks 
+Hero bets (0.72)
+Player2 folds 
+** Summary **
+Main Pot: $1.45 Rake: $0.05
+Board: [ 4c, 6h, 5c ]
+Player2 balance $28.19, lost $0.75 (folded)
+Hero balance $39.44, bet $1.47, collected $2.17, net +$0.70
+
+
+***** Hand History For Game 15946748292657xxuptzbids *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:13:44 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.19)
+Seat 2: Hero ($40.73)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kc, 8s ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.94, lost $0.25 (folded)
+Hero balance $40.98, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 159467460804068cmo50kvor *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:06 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.25)
+Seat 2: Hero ($42.52)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3d, 4c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.15, lost $0.10 (folded)
+Hero balance $42.62, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674188604lfgxu5o2k3j *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:02:52 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.97)
+Seat 2: Hero ($38.41)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kh, Ts ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 7s, Ks, Kc ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ Jh ]
+Player2 checks 
+Hero bets (1.42)
+Player2 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 7s, Ks, Kc, Jh ]
+Player2 balance $27.97, lost $1 (folded)
+Hero balance $39.31, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 1594675636224ame82scoa6u *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:26:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($34.24)
+Seat 2: Hero ($34.44)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8c, Td ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 9s, Kc, 4d ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Jc ]
+Hero bets (0.89)
+Player1 calls (0.89)
+** Dealing River ** :  [ 8s ]
+Hero checks 
+Player1 bets (1.83)
+Hero folds 
+** Summary **
+Main Pot: $2.87 Rake: $0.15
+Board: [ 9s, Kc, 4d, Jc, 8s ]
+Player1 balance $35.60, bet $3.34, collected $4.70, net +$1.36
+Hero balance $32.93, lost $1.51 (folded)
+
+
+***** Hand History For Game 15946740515205ypllsqjf55 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.75)
+Seat 2: Hero ($41.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2s, 7s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675768609a2felkrknmq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:21 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($33.54)
+Seat 2: Hero ($34.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, 9c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $33.29, lost $0.25 (folded)
+Hero balance $34.84, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674202895kf1vvg850ie *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:03:18 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.87)
+Seat 2: Hero ($39.41)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, 5s ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.62, lost $0.25 (folded)
+Hero balance $39.66, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675311384ngk4uwbjio *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.13)
+Seat 2: Hero ($43.30)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3h, Tc ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $27.23, bet $0.25, collected $0.35, net +$0.10
+Hero balance $43.20, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672889652zsuea848gz *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:41:08 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($1.99)
+Seat 2: Hero ($3.12)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 8d, Qs ]
+Hero raises 0.05 to 0.06
+Player2 calls (0.04)
+** Dealing Flop ** :  [ Jh, 4c, Ts ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 3s ]
+Player2 bets (0.06)
+Hero folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Board: [ Jh, 4c, Ts, 3s ]
+Player2 balance $2.05, bet $0.12, collected $0.18, net +$0.06
+Hero balance $3.06, lost $0.06 (folded)
+
+
+***** Hand History For Game 1594673423490jegalstuokj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:50:18 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($25.57)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kc, Th ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $24.75, lost $0.25 (folded)
+Hero balance $25.82, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 15946752882106zy33283zl *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:24 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.53)
+Seat 2: Hero ($43.90)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4s, 9d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.78, bet $0.62, collected $0.87, net +$0.25
+Hero balance $43.65, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946739557607q5m7qxr0yj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:59:10 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.25)
+Seat 2: Hero ($41.18)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, As ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26, lost $0.25 (folded)
+Hero balance $41.43, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675702037qsfbxmx4ogg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:11 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.30)
+Seat 2: Hero ($35.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Th, Qh ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Kc, 5c, 8c ]
+Hero checks 
+Player1 bets (0.59)
+Hero folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Kc, 5c, 8c ]
+Player1 balance $32.87, bet $1.21, collected $1.78, net +$0.57
+Hero balance $35.31, lost $0.62 (folded)
+
+
+***** Hand History For Game 1594675265148e2um55rk3ab *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:20:35 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.25)
+Seat 2: Hero ($44.38)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3c, 4c ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Js, 3s, Tc ]
+Hero checks 
+Player1 bets (0.76)
+Hero calls (0.76)
+** Dealing Turn ** :  [ 2c ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ Qd ]
+Hero checks 
+Player1 bets (1.80)
+Hero folds 
+** Summary **
+Main Pot: $2.66 Rake: $0.1
+Board: [ Js, 3s, Tc, 2c, Qd ]
+Player1 balance $27.53, bet $3.18, collected $4.46, net +$1.28
+Hero balance $43, lost $1.38 (folded)
+
+
+***** Hand History For Game 15946738216408am22ugwc9w *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.84)
+Seat 2: Hero ($40.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2s, 4h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $26.94, bet $0.25, collected $0.35, net +$0.10
+Hero balance $40.84, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672246151uxv9ulvtrdd *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:29:56 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.14)
+Seat 2: Hero ($2.01)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Ks, Jh ]
+Hero raises 0.07 to 0.08
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 6d, Js, 9c ]
+Player2 checks 
+Hero bets (0.08)
+Player2 calls (0.08)
+** Dealing Turn ** :  [ 4s ]
+Player2 checks 
+Hero bets (0.24)
+Player2 calls (0.24)
+** Dealing River ** :  [ 5h ]
+Player2 checks 
+Hero bets (0.40)
+Player2 calls (0.40)
+** Summary **
+Main Pot: $1.55 Rake: $0.05
+Board: [ 6d, Js, 9c, 4s, 5h ]
+Player2 balance $2.34, lost $0.80[ Qd, Jd ] [ a pair of jacks -- Qd,Jd,Js,9c,6d ]
+Hero balance $2.76, bet $0.80, collected $1.55, net +$0.75[ Ks, Jh ] [ a pair of jacks -- Ks,Jh,Js,9c,6d ]
+
+
+***** Hand History For Game 1594673845345yja1d4se4ln *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:23 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.94)
+Seat 2: Hero ($40.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, Tc ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.84, lost $0.10 (folded)
+Hero balance $40.94, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674814096ngvpuq7cg7 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:13:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.61)
+Seat 2: Hero ($42.46)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9s, 8h ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ Ac, 2d, Td ]
+Player2 checks 
+Hero bets (1.08)
+Player2 calls (1.08)
+** Dealing Turn ** :  [ Kd ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 3d ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $3.51 Rake: $0.15
+Board: [ Ac, 2d, Td, Kd, 3d ]
+Player2 balance $28.29, bet $1.83, collected $3.51, net +$1.68[ Ah, 4d ] [ a flush, king high -- Kd,Td,4d,3d,2d ]
+Hero balance $40.63, lost $1.83[ 9s, 8h ] [ high card ace -- Ac,Kd,Td,9s,8h ]
+
+
+***** Hand History For Game 1594674153505ieva63gvqc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:02:12 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.24)
+Seat 2: Hero ($38.19)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5d, 6d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 3c, 7s, 3h ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 9c ]
+Hero bets (1.19)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ 3c, 7s, 3h, 9c ]
+Player1 balance $28.62, lost $0.62 (folded)
+Hero balance $38.76, bet $1.81, collected $2.38, net +$0.57
+
+
+***** Hand History For Game 1594674880437biy8zt37ujo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:14:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.19)
+Seat 2: Hero ($39.73)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Tc, Jh ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ As, 4d, 7s ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Jc ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ 8c ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ As, 4d, 7s, Jc, 8c ]
+Player1 balance $28.57, lost $0.62[ 6h, Kc ] [ high card ace -- As,Kc,Jc,8c,7s ]
+Hero balance $40.30, bet $0.62, collected $1.19, net +$0.57[ Tc, Jh ] [ a pair of jacks -- As,Jh,Jc,Tc,8c ]
+
+
+***** Hand History For Game 159467607913804evjg79ajeb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:34:33 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.69)
+Seat 2: Hero ($38.99)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 5s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.94, bet $0.62, collected $0.87, net +$0.25
+Hero balance $38.74, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672261896vjsu175bpz8 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:30:59 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.36)
+Seat 2: Hero ($2.74)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4d, Jc ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.37, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.73, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594673782723dxlreobqhdb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.46)
+Seat 2: Hero ($40.37)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Td, Kd ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Kh, 2s, Ks ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Qc ]
+Hero bets (0.89)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Kh, 2s, Ks, Qc ]
+Player1 balance $26.84, lost $0.62 (folded)
+Hero balance $40.94, bet $1.51, collected $2.08, net +$0.57
+
+
+***** Hand History For Game 15946752972739525w3nfgpg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:32 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.78)
+Seat 2: Hero ($43.65)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7c, 2d ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $26.88, bet $0.25, collected $0.35, net +$0.10
+Hero balance $43.55, lost $0.10 (folded)
+
+
+***** Hand History For Game 15946725432039wd9bs4rc5e *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:35:15 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.57)
+Seat 2: Hero ($2.53)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 7h, 7c ]
+Hero raises 0.07 to 0.08
+Player2 raises 0.12 to 0.14
+Hero calls (0.06)
+** Dealing Flop ** :  [ 3h, Kc, 4h ]
+Player2 bets (0.14)
+Hero calls (0.14)
+** Dealing Turn ** :  [ 8c ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 9s ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $0.56 Rake: $0.0
+Board: [ 3h, Kc, 4h, 8c, 9s ]
+Player2 balance $2.29, lost $0.28[ 4d, Ad ] [ a pair of fours -- Ad,Kc,9s,4d,4h ]
+Hero balance $2.81, bet $0.28, collected $0.56, net +$0.28[ 7h, 7c ] [ a pair of sevens -- Kc,9s,8c,7h,7c ]
+
+
+***** Hand History For Game 1594674509832pwfktsvtgvk *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.35)
+Seat 2: Hero ($43.52)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4d, 9h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.60, bet $0.62, collected $0.87, net +$0.25
+Hero balance $43.27, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946739464150a2rtwmx6t9r *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:58:44 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.25)
+Seat 2: Hero ($40.28)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, 5d ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 5s, Jh, Ad ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Kd ]
+Hero bets (1.42)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 5s, Jh, Ad, Kd ]
+Player1 balance $26.25, lost $1 (folded)
+Hero balance $41.18, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 1594675378871pyrqj8l06xp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:57 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.48)
+Seat 2: Hero ($43.85)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4d, 7s ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.38, lost $0.10 (folded)
+Hero balance $43.95, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594675373524pcybmny251 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:41 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.48)
+Seat 2: Hero ($42.95)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5d, Js ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 7d, 4h, 7c ]
+Player2 checks 
+Hero bets (1.42)
+Player2 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 7d, 4h, 7c ]
+Player2 balance $26.48, lost $1 (folded)
+Hero balance $43.85, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 1594675788234c9191essj0n *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.94)
+Seat 2: Hero ($35.19)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qc, 8h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $32.84, lost $0.10 (folded)
+Hero balance $35.29, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674754115cr5b7p5gzr6 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:12:18 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.48)
+Seat 2: Hero ($40.74)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, Kh ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Td, 3c, Th ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Qc ]
+Hero bets (0.89)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Td, 3c, Th, Qc ]
+Player1 balance $27.86, lost $0.62 (folded)
+Hero balance $41.31, bet $1.51, collected $2.08, net +$0.57
+
+
+***** Hand History For Game 15946731047070f5s47jxbxxj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:44:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 22 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.25)
+Seat 2: Hero ($26.11)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, Ks ]
+Hero raises 0.65 to 0.75
+Player2 raises 2.75 to 3
+Hero folds 
+** Summary **
+Main Pot: $1.50 Rake: $0.0
+Player2 balance $26, bet $3, collected $3.75, net +$0.75
+Hero balance $25.36, lost $0.75 (folded)
+
+
+***** Hand History For Game 1594673872576cjplcdnow3u *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:47 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.84)
+Seat 2: Hero ($41.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8c, 5h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.09, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.59, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674279620cw059m6a31n *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:04:35 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.25)
+Seat 2: Hero ($40.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, 3c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.50, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674935234w128hct837 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:15:31 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.18)
+Seat 2: Hero ($39.59)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4s, Jc ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $29.43, bet $0.62, collected $0.87, net +$0.25
+Hero balance $39.34, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673414777sdx1szb4l2 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:49:55 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($25)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 6d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 7s, 8h, 3s ]
+Hero bets (0.59)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ 7s, 8h, 3s ]
+Player1 balance $24.38, lost $0.62 (folded)
+Hero balance $25.57, bet $1.21, collected $1.78, net +$0.57
+
+
+***** Hand History For Game 1594673970273ugh3n4o73kb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:59:25 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.90)
+Seat 2: Hero ($41.53)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, Ks ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $25.65, lost $0.25 (folded)
+Hero balance $41.78, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675726944i6bwguhsnb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:41 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.87)
+Seat 2: Hero ($35.31)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7s, 8h ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32.62, lost $0.25 (folded)
+Hero balance $35.56, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946751313804c1znwvrjop *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.12)
+Seat 2: Hero ($40.35)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4h, Ac ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.87, lost $0.25 (folded)
+Hero balance $40.60, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 159467407358571wm7f9az3 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:01:02 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.10)
+Seat 2: Hero ($41.58)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3c, 3s ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 9h, 4c, Ac ]
+Hero checks 
+Player1 bets (0.59)
+Hero folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ 9h, 4c, Ac ]
+Player1 balance $26.67, bet $1.21, collected $1.78, net +$0.57
+Hero balance $40.96, lost $0.62 (folded)
+
+
+***** Hand History For Game 1594674438486zmj3vqj9h3q *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:07:12 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($45.02)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3h, 8h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $44.77, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946727184949r3blg94aot *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:38:28 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.23)
+Seat 2: Hero ($2.87)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Kd, 6h ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.21, lost $0.02 (folded)
+Hero balance $2.89, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 15946724964771ui8iz18sdn *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:34:42 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.57)
+Seat 2: Hero ($2.53)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 8d, Jd ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.55, lost $0.02 (folded)
+Hero balance $2.55, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594672270356wyfti186iwp *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:31:05 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.37)
+Seat 2: Hero ($2.73)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4s, 7d ]
+Player1 raises 0.03 to 0.04
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.39, bet $0.04, collected $0.06, net +$0.02
+Hero balance $2.71, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594672589598x77u0pncuxs *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:36:27 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.34)
+Seat 2: Hero ($2.76)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2h, 7s ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.35, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.75, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594673662487yknpbczc0u *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:54:13 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($42.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2c, Kd ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $24.75, lost $0.25 (folded)
+Hero balance $42.93, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 15946749278951u5ur7rebvx *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:15:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.43)
+Seat 2: Hero ($39.34)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, Qd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $29.18, lost $0.25 (folded)
+Hero balance $39.59, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672379150gcuhc26pl7 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:32:49 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.44)
+Seat 2: Hero ($2.66)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 6c, 4h ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.46, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.64, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594673439767ezw5q0rliy *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:50:35 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.25)
+Seat 2: Hero ($25.57)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, 3d ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $25.35, bet $0.25, collected $0.35, net +$0.10
+Hero balance $25.47, lost $0.10 (folded)
+
+
+***** Hand History For Game 15946751492446ld6mwpuz66 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:55 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.87)
+Seat 2: Hero ($40.60)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9h, 8h ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Td, Ac, Qs ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Th ]
+Hero bets (1.19)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Td, Ac, Qs, Th ]
+Player1 balance $27.25, lost $0.62 (folded)
+Hero balance $41.17, bet $1.81, collected $2.38, net +$0.57
+
+
+***** Hand History For Game 15946721929975ccpum96il *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:29:45 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.12)
+Seat 2: Hero ($2.03)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2h, 8c ]
+Player1 raises 0.03 to 0.04
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $3.14, bet $0.04, collected $0.06, net +$0.02
+Hero balance $2.01, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594675021903cb49sgibqqk *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:57 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.49)
+Seat 2: Hero ($41.03)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qh, 9d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.74, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.78, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467488997975tj3bavnfp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:14:44 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.57)
+Seat 2: Hero ($40.30)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ As, 8d ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $28.32, lost $0.25 (folded)
+Hero balance $40.55, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675741194tg2r7audlyi *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.87)
+Seat 2: Hero ($35.31)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2d, Js ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $32.97, bet $0.25, collected $0.35, net +$0.10
+Hero balance $35.21, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672779577jx6fx195aye *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:39:22 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.15)
+Seat 2: Hero ($2.95)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 9s, Jh ]
+Player1 raises 0.03 to 0.04
+Hero calls (0.02)
+** Dealing Flop ** :  [ 2c, Js, Ah ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 7s ]
+Hero checks 
+Player1 bets (0.04)
+Hero calls (0.04)
+** Dealing River ** :  [ Ts ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $0.16 Rake: $0.0
+Board: [ 2c, Js, Ah, 7s, Ts ]
+Player1 balance $2.07, lost $0.08[ Ks, 5c ] [ high card ace -- Ah,Ks,Js,Ts,7s ]
+Hero balance $3.03, bet $0.08, collected $0.16, net +$0.08[ 9s, Jh ] [ a pair of jacks -- Ah,Jh,Js,Ts,9s ]
+
+
+***** Hand History For Game 15946731921082lirx9owzvu *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:46:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 10 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25.25)
+Seat 2: Player1 ($25.10)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7c, 7s ]
+Player1 calls (0.15)
+Hero raises 0.50 to 0.75
+Player1 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Hero balance $25.50, bet $0.75, collected $1, net +$0.25
+Player1 balance $24.85, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673358548kqftrfkoqq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:48:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 15 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25.25)
+Seat 2: Player1 ($46.31)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8c, Qs ]
+Player1 raises 0.40 to 0.50
+Hero calls (0.25)
+** Dealing Flop ** :  [ Ac, Qc, 7c ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 8d ]
+Hero bets (0.71)
+Player1 calls (0.71)
+** Dealing River ** :  [ 2s ]
+Hero bets (1.74)
+Player1 calls (1.74)
+** Summary **
+Main Pot: $5.65 Rake: $0.25
+Board: [ Ac, Qc, 7c, 8d, 2s ]
+Hero balance $27.95, bet $2.95, collected $5.65, net +$2.70[ 8c, Qs ] [ two pairs, queens and eights -- Ac,Qs,Qc,8c,8d ]
+Player1 balance $43.36, lost $2.95[ Kc, Ah ] [ a pair of aces -- Ah,Ac,Kc,Qc,8d ]
+
+
+***** Hand History For Game 15946741158205oey97zdks *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:01:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.14)
+Seat 2: Hero ($38.29)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3d, 6c ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $29.24, bet $0.25, collected $0.35, net +$0.10
+Hero balance $38.19, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594676056422sj75rozj17i *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:34:15 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.04)
+Seat 2: Hero ($38.64)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, 9h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $28.94, lost $0.10 (folded)
+Hero balance $38.74, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674645949y8xl8b9r5g7 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:10:27 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.80)
+Seat 2: Hero ($42.97)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, 4d ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 7h, 8h, Kc ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 2s ]
+Player2 bets (1.21)
+Hero folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 7h, 8h, Kc, 2s ]
+Player2 balance $27.70, bet $2.21, collected $3.11, net +$0.90
+Hero balance $41.97, lost $1 (folded)
+
+
+***** Hand History For Game 1594671853201z3mtxydtw7 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:23:22 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($3.06)
+Seat 2: Hero ($2.02)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 3d, 7s ]
+Player1 calls (0.01)
+Hero checks 
+** Dealing Flop ** :  [ 9h, 5c, Qd ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 8c ]
+Hero checks 
+Player1 bets (0.02)
+Hero calls (0.02)
+** Dealing River ** :  [ 9c ]
+Hero bets (0.08)
+Player1 folds 
+** Summary **
+Main Pot: $0.08 Rake: $0.0
+Board: [ 9h, 5c, Qd, 8c, 9c ]
+Player1 balance $3.02, lost $0.04 (folded)
+Hero balance $2.06, bet $0.12, collected $0.16, net +$0.04
+
+
+***** Hand History For Game 1594673814653ar6ka8d44am *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:51 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.59)
+Seat 2: Hero ($41.19)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qh, 7d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.84, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.94, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672628794a0kge0d0htc *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:36:59 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.32)
+Seat 2: Hero ($2.78)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 5s, 9c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $2.31, lost $0.01 (folded)
+Hero balance $2.79, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594675902926lhyrorb04fi *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:37 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.25)
+Seat 2: Hero ($35.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 2d ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32, lost $0.25 (folded)
+Hero balance $35.93, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673910815ivro7f3nvo9 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:58:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.84)
+Seat 2: Hero ($41.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 9h ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 3d, 5h, Kd ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Qh ]
+Hero bets (1.19)
+Player1 calls (1.19)
+** Dealing River ** :  [ 5s ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $3.47 Rake: $0.15
+Board: [ 3d, 5h, Kd, Qh, 5s ]
+Player1 balance $27.50, bet $1.81, collected $3.47, net +$1.66[ Qd, Js ] [ two pairs, queens and fives -- Kd,Qd,Qh,5h,5s ]
+Hero balance $40.03, lost $1.81[ 7d, 9h ] [ a pair of fives -- Kd,Qh,9h,5h,5s ]
+
+
+***** Hand History For Game 159467431401922gnunw3k7y *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:05:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.40)
+Seat 2: Hero ($39.78)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6c, Js ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.15, lost $0.25 (folded)
+Hero balance $40.03, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673864071mo74diyv2a *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:57:29 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.84)
+Seat 2: Hero ($40.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jc, 9h ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ Tc, 4d, 5c ]
+Player2 checks 
+Hero bets (1.42)
+Player2 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ Tc, 4d, 5c ]
+Player2 balance $25.84, lost $1 (folded)
+Hero balance $41.84, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 15946724469391mcy5qyq5a3 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:33:49 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.54)
+Seat 2: Hero ($2.56)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 5h, 5s ]
+Player1 raises 0.05 to 0.06
+Hero calls (0.04)
+** Dealing Flop ** :  [ Jd, Tc, Ad ]
+Hero checks 
+Player1 bets (0.09)
+Hero folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Board: [ Jd, Tc, Ad ]
+Player1 balance $2.60, bet $0.15, collected $0.21, net +$0.06
+Hero balance $2.50, lost $0.06 (folded)
+
+
+***** Hand History For Game 1594674975296cchxk7abaom *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:15:52 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($30.43)
+Seat 2: Hero ($38.34)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5h, 5s ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 4c, 7s, 2s ]
+Hero checks 
+Player1 bets (0.59)
+Hero calls (0.59)
+** Dealing Turn ** :  [ 6c ]
+Hero checks 
+Player1 bets (1.48)
+Hero calls (1.48)
+** Dealing River ** :  [ 8h ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $5.13 Rake: $0.25
+Board: [ 4c, 7s, 2s, 6c, 8h ]
+Player1 balance $27.74, lost $2.69[ 7h, Ks ] [ a pair of sevens -- Ks,8h,7h,7s,6c ]
+Hero balance $40.78, bet $2.69, collected $5.13, net +$2.44[ 5h, 5s ] [ a straight, four to eight -- 8h,7s,6c,5h,4c ]
+
+
+***** Hand History For Game 1594674271667rzf7xa4may *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:04:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.50)
+Seat 2: Hero ($40.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8h, Ac ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.25, lost $0.25 (folded)
+Hero balance $40.93, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 159467459263672uggzkiufw *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:09:50 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.60)
+Seat 2: Hero ($42.17)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2s, 6c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.50, lost $0.10 (folded)
+Hero balance $42.27, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594675814175it0f50bcxaf *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:30:08 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.49)
+Seat 2: Hero ($35.64)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qs, 3d ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32.24, lost $0.25 (folded)
+Hero balance $35.89, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594675330688supgo0p9to8 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.48)
+Seat 2: Hero ($42.95)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, Qh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.23, lost $0.25 (folded)
+Hero balance $43.20, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674428915fp6491tm299 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:07:01 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.25)
+Seat 2: Hero ($44.77)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6h, Ac ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $25, lost $0.25 (folded)
+Hero balance $45.02, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674991913p7cpd25ahbc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:16:28 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.49)
+Seat 2: Hero ($41.03)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 5c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.74, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.78, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675158800x4js5epd2u *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:19:13 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.25)
+Seat 2: Hero ($41.17)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kc, Qs ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27, lost $0.25 (folded)
+Hero balance $41.42, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674034131zfoj2uc9kwl *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:30 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.75)
+Seat 2: Hero ($41.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, 4s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675231807oa4yqqrsr0s *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:20:11 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.25)
+Seat 2: Hero ($45.38)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Js, Qh ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $26.25, bet $3.20, collected $4.20, net +$1
+Hero balance $44.38, lost $1 (folded)
+
+
+***** Hand History For Game 1594675964508ehh7f8i0ci4 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:32:41 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($30.19)
+Seat 2: Hero ($37.59)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, 5h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $30.29, bet $0.25, collected $0.35, net +$0.10
+Hero balance $37.49, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594674168744vztw1g78kd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:02:44 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.72)
+Seat 2: Hero ($38.66)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5c, 7d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.97, bet $0.62, collected $0.87, net +$0.25
+Hero balance $38.41, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673090059fvqynyldjme *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:44:45 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 22 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($26.36)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4s, 8d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $26.11, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674573626l4yz2lc7f4k *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:09:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.35)
+Seat 2: Hero ($43.42)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ad, 8s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.60, bet $0.62, collected $0.87, net +$0.25
+Hero balance $43.17, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594676051149izsgd7o2kd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:34:06 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.29)
+Seat 2: Hero ($38.39)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Th, Qh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $29.04, lost $0.25 (folded)
+Hero balance $38.64, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674704480luev718f7rn *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:11:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.60)
+Seat 2: Hero ($39.67)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Js, Ad ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $29.35, lost $0.25 (folded)
+Hero balance $39.92, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672552342xc3dknfhwg *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:35:47 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.29)
+Seat 2: Hero ($2.81)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 6d, Ks ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.31, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.79, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594672472578r53l5uynx8p *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:34:10 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.60)
+Seat 2: Hero ($2.50)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ As, 3h ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.58, lost $0.02 (folded)
+Hero balance $2.52, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594675969782m2xuvltzz1 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:32:48 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($30.29)
+Seat 2: Hero ($37.49)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4s, Ah ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $30.19, lost $0.10 (folded)
+Hero balance $37.59, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594675653744ffsi7xuss38 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:27:29 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($35.35)
+Seat 2: Hero ($33.18)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2d, Kh ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $35.60, bet $0.62, collected $0.87, net +$0.25
+Hero balance $32.93, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673466679w7gdlt5gndb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:50:43 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.35)
+Seat 2: Hero ($25.47)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9c, 9d ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 7c, 8s, 5d ]
+Hero bets (0.95)
+Player1 calls (0.95)
+** Dealing Turn ** :  [ Qc ]
+Hero bets (1.87)
+Player1 calls (1.87)
+** Dealing River ** :  [ Ad ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $7.29 Rake: $0.35
+Board: [ 7c, 8s, 5d, Qc, Ad ]
+Player1 balance $21.53, lost $3.82[ 8c, 6s ] [ a pair of eights -- Ad,Qc,8c,8s,7c ]
+Hero balance $28.94, bet $3.82, collected $7.29, net +$3.47[ 9c, 9d ] [ a pair of nines -- Ad,Qc,9c,9d,8s ]
+
+
+***** Hand History For Game 15946742995990l2ajo89hd9q *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:04:43 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.50)
+Seat 2: Hero ($40.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, 6h ]
+Hero raises 0.90 to 1
+Player2 raises 3.15 to 3.40
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.50, bet $3.40, collected $4.40, net +$1
+Hero balance $39.68, lost $1 (folded)
+
+
+***** Hand History For Game 1594674109616vu46e7khgt *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:01:44 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.89)
+Seat 2: Hero ($38.54)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9s, 2s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $29.14, bet $0.62, collected $0.87, net +$0.25
+Hero balance $38.29, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674491361ips3rwcehzk *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:09 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.70)
+Seat 2: Hero ($43.17)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5c, 9c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.60, lost $0.10 (folded)
+Hero balance $43.27, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594675799756l0jpgtdmjv *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:52 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.84)
+Seat 2: Hero ($35.29)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, Kd ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32.59, lost $0.25 (folded)
+Hero balance $35.54, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594675198076gbiggsyg6gs *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:19:30 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.25)
+Seat 2: Hero ($41.17)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qs, 5s ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 6d, 3s, 4h ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ Ts ]
+Player2 bets (1.21)
+Hero calls (1.21)
+** Dealing River ** :  [ Js ]
+Player2 bets (2.70)
+Hero raises 9.91 to 9.91
+Player2 folds 
+** Summary **
+Main Pot: $9.37 Rake: $0.45
+Board: [ 6d, 3s, 4h, Ts, Js ]
+Player2 balance $22.34, lost $4.91 (folded)
+Hero balance $45.63, bet $12.12, collected $16.58, net +$4.46
+
+
+***** Hand History For Game 15946758288151jdnrxjg9pg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:30:23 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.14)
+Seat 2: Hero ($35.99)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Kc, 4c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $31.89, lost $0.25 (folded)
+Hero balance $36.24, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946735588369bsmax5axv5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:52:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.65)
+Seat 2: Hero ($28.24)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Js, 6c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.90, bet $0.62, collected $0.87, net +$0.25
+Hero balance $27.99, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672404348eks9lqejuh *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:33:03 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.46)
+Seat 2: Hero ($2.64)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Ks, 3s ]
+Hero raises 0.07 to 0.08
+Player2 raises 2.44 to 2.46
+Player2 is all-In.
+Hero folds 
+Creating Main Pot with $ 0.16 with Player2
+** Summary **
+Main Pot: $0.16 Rake: $0.0
+Player2 balance $2.54, bet $2.46, collected $2.54, net +$0.08
+Hero balance $2.56, lost $0.08 (folded)
+
+
+***** Hand History For Game 1594673510014aesrcdax0er *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.80)
+Seat 2: Hero ($28.14)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Tc, 2d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.05, bet $0.62, collected $0.87, net +$0.25
+Hero balance $27.89, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675709862lygwpzin0a *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:25 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($32.87)
+Seat 2: Hero ($35.31)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, Th ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32.62, lost $0.25 (folded)
+Hero balance $35.56, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946760691202sb5dqrazix *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:34:20 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.94)
+Seat 2: Hero ($38.74)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, Ah ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $28.69, lost $0.25 (folded)
+Hero balance $38.99, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674734752ay7tqds2cws *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:12:08 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.73)
+Seat 2: Hero ($40.49)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5s, Kd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $28.48, lost $0.25 (folded)
+Hero balance $40.74, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594672181177mkbynuflgj *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:29:24 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.11)
+Seat 2: Hero ($2.04)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 4c, 9d ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $3.12, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.03, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594674858734qyitu9hy1a8 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:14:02 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.19)
+Seat 2: Hero ($40.73)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8c, 5c ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $29.19, bet $3.20, collected $4.20, net +$1
+Hero balance $39.73, lost $1 (folded)
+
+
+***** Hand History For Game 15946719393124vyxa4s906o *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:25:33 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($3.10)
+Seat 2: Hero ($2)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Td, 3c ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $3.11, bet $0.02, collected $0.03, net +$0.01
+Hero balance $1.99, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594673533640je0af07egd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.05)
+Seat 2: Hero ($27.89)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, Ac ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ 9s, Kh, 9d ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 7s ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ Tc ]
+Player2 checks 
+Hero checks 
+** Summary **
+Main Pot: $1.45 Rake: $0.05
+Board: [ 9s, Kh, 9d, 7s, Tc ]
+Player2 balance $25.30, lost $0.75[ Ah, 8d ] [ a pair of nines -- Ah,Kh,Tc,9s,9d ]
+Hero balance $28.59, bet $0.75, collected $1.45, net +$0.70[ Jh, Ac ] [ a pair of nines -- Ac,Kh,Jh,9s,9d ]
+
+
+***** Hand History For Game 1594674026610r2zzwhgtqlc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:22 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26)
+Seat 2: Hero ($41.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, 8h ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $25.75, lost $0.25 (folded)
+Hero balance $41.93, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594674121056nftrzalbtc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:01:59 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.24)
+Seat 2: Hero ($38.19)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, Tc ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $29.14, lost $0.10 (folded)
+Hero balance $38.29, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 15946727050363ckzzfjds5n *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:38:20 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.21)
+Seat 2: Hero ($2.89)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 6s, Td ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.23, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.87, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594673165432q070l7bkv5g *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:45:47 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 10 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Hero ($25)
+Seat 2: Player2 ($25.35)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qs, Qc ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Hero balance $25.25, bet $0.75, collected $1, net +$0.25
+Player2 balance $25.10, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946750497168c9qwt0b7a5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:14 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.49)
+Seat 2: Hero ($41.03)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, 8d ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Qd, 9c, Js ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 6c ]
+Hero bets (1.19)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Qd, 9c, Js, 6c ]
+Player1 balance $26.87, lost $0.62 (folded)
+Hero balance $41.60, bet $1.81, collected $2.38, net +$0.57
+
+
+***** Hand History For Game 159467255899007p6qpzczmu5 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:35:56 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.31)
+Seat 2: Hero ($2.79)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2d, Ah ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.32, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.78, lost $0.01 (folded)
+
+
+***** Hand History For Game 159467556794765rgg5ms9cp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:25:50 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($37.25)
+Seat 2: Hero ($31.68)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3d, Ad ]
+Player1 raises 0.52 to 0.62
+Hero raises 1.61 to 1.86
+Player1 calls (1.24)
+** Dealing Flop ** :  [ 4s, 9c, 8s ]
+Hero bets (1.78)
+Player1 folds 
+** Summary **
+Main Pot: $3.57 Rake: $0.15
+Board: [ 4s, 9c, 8s ]
+Player1 balance $35.39, lost $1.86 (folded)
+Hero balance $33.39, bet $3.64, collected $5.35, net +$1.71
+
+
+***** Hand History For Game 1594672365616zeg2t4filp *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:32:16 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.46)
+Seat 2: Hero ($2.64)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ Ad, 8c ]
+Hero raises 0.07 to 0.08
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $2.44, lost $0.02 (folded)
+Hero balance $2.66, bet $0.08, collected $0.10, net +$0.02
+
+
+***** Hand History For Game 1594675687373gzjxbxjzw3p *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:27:37 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($35.60)
+Seat 2: Hero ($32.93)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ac, 8c ]
+Hero raises 0.90 to 1
+Player2 raises 3.05 to 3.30
+Hero calls (2.30)
+** Dealing Flop ** :  [ Qs, Js, Ah ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 4h ]
+Player2 checks 
+Hero bets (3.15)
+Player2 folds 
+** Summary **
+Main Pot: $6.30 Rake: $0.3
+Board: [ Qs, Js, Ah, 4h ]
+Player2 balance $32.30, lost $3.30 (folded)
+Hero balance $35.93, bet $6.45, collected $9.45, net +$3
+
+
+***** Hand History For Game 1594673575479vf1rezlnwob *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:52:42 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.90)
+Seat 2: Hero ($27.99)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, 7c ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ Kd, 6d, 9s ]
+Player2 checks 
+Hero bets (0.95)
+Player2 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ Kd, 6d, 9s ]
+Player2 balance $24.90, lost $1 (folded)
+Hero balance $28.89, bet $1.95, collected $2.85, net +$0.90
+
+
+***** Hand History For Game 15946755962906ga9yzxfnkk *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:26:21 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($35.14)
+Seat 2: Hero ($33.64)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qc, Ks ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 3s, 2d, Qd ]
+Hero bets (0.95)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 3s, 2d, Qd ]
+Player1 balance $34.14, lost $1 (folded)
+Hero balance $34.54, bet $1.95, collected $2.85, net +$0.90
+
+
+***** Hand History For Game 1594675734578vk7hkkuln *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:28:50 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.62)
+Seat 2: Hero ($35.56)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4h, 8d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $32.87, bet $0.62, collected $0.87, net +$0.25
+Hero balance $35.31, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946754168245tko3hc0ra7 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:23:31 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.38)
+Seat 2: Hero ($42.95)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7s, 2h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $27.28, lost $0.10 (folded)
+Hero balance $43.05, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674058492m1sriqdptz *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:55 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26)
+Seat 2: Hero ($41.68)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, 2s ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $26.10, bet $0.25, collected $0.35, net +$0.10
+Hero balance $41.58, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594673482657sq7wqpp2fm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:16 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.10)
+Seat 2: Hero ($28.84)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9c, 3s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.35, bet $0.62, collected $0.87, net +$0.25
+Hero balance $28.59, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672804612y63dtdccux *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:39:43 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.07)
+Seat 2: Hero ($3.03)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 5d, Ah ]
+Hero raises 0.05 to 0.06
+Player2 calls (0.04)
+** Dealing Flop ** :  [ 9h, 8d, Tc ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ 8s ]
+Player2 bets (0.09)
+Hero folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Board: [ 9h, 8d, Tc, 8s ]
+Player2 balance $2.13, bet $0.15, collected $0.21, net +$0.06
+Hero balance $2.97, lost $0.06 (folded)
+
+
+***** Hand History For Game 1594673754457ky4hwytpxb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:50 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.46)
+Seat 2: Hero ($40.37)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8h, 6s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.71, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.12, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946758935600vr4kquhtgo *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:30 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32)
+Seat 2: Hero ($35.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, 4s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $32.25, bet $0.62, collected $0.87, net +$0.25
+Hero balance $35.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674549546a0tht9a2ua6 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:08:47 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.60)
+Seat 2: Hero ($42.27)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, As ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 2d, 3s, 3h ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ Tc ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ Kd ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 2d, 3s, 3h, Tc, Kd ]
+Player1 balance $26.60, lost $1[ 6s, 7h ] [ a pair of threes -- Kd,Tc,7h,3s,3h ]
+Hero balance $43.17, bet $1, collected $1.90, net +$0.90[ Qd, As ] [ a pair of threes -- As,Kd,Qd,3s,3h ]
+
+
+***** Hand History For Game 15946737634837hdpqv3hqbc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:58 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.71)
+Seat 2: Hero ($40.12)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, 6c ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.46, lost $0.25 (folded)
+Hero balance $40.37, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594673503002if33uq63wt8 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25.70)
+Seat 2: Hero ($28.24)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Td, 4h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $25.80, bet $0.25, collected $0.35, net +$0.10
+Hero balance $28.14, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594675757788a7xxpplyhfv *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:05 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.97)
+Seat 2: Hero ($35.21)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, Jh ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 5h, 2d, 4s ]
+Hero checks 
+Player1 bets (0.59)
+Hero folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ 5h, 2d, 4s ]
+Player1 balance $33.54, bet $1.21, collected $1.78, net +$0.57
+Hero balance $34.59, lost $0.62 (folded)
+
+
+***** Hand History For Game 159467580491602agtscqlhyq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:30:03 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32.59)
+Seat 2: Hero ($35.54)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, Tc ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $32.49, lost $0.10 (folded)
+Hero balance $35.64, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594673735259cqz6m0dhgyt *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:29 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.46)
+Seat 2: Hero ($40.37)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ad, 3h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.71, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.12, lost $0.25 (folded)
+
+
+***** Hand History For Game 15946737120374zl44nio6rg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:55:07 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.21)
+Seat 2: Hero ($41.62)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, 4s ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.46, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.37, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675957306ihpjco8qo8g *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:32:16 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($32)
+Seat 2: Hero ($35.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Td, 9c ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 3d, Ad, 7h ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 9d ]
+Hero bets (1.19)
+Player1 calls (1.19)
+** Dealing River ** :  [ 3c ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $3.47 Rake: $0.15
+Board: [ 3d, Ad, 7h, 9d, 3c ]
+Player1 balance $30.19, lost $1.81[ 7d, Qc ] [ two pairs, sevens and threes -- Ad,7d,7h,3d,3c ]
+Hero balance $37.59, bet $1.81, collected $3.47, net +$1.66[ Td, 9c ] [ two pairs, nines and threes -- Ad,9c,9d,3d,3c ]
+
+
+***** Hand History For Game 1594673081183hwddwe056ym *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:44:35 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 22 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($26.11)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8d, 7c ]
+Hero raises 0.65 to 0.75
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $24.75, lost $0.25 (folded)
+Hero balance $26.36, bet $0.75, collected $1, net +$0.25
+
+
+***** Hand History For Game 1594672855359d59ch1nbi3 *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:40:48 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.01)
+Seat 2: Hero ($3.09)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 8c, Kc ]
+Hero raises 0.05 to 0.06
+Player2 folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player2 balance $1.99, lost $0.02 (folded)
+Hero balance $3.11, bet $0.06, collected $0.08, net +$0.02
+
+
+***** Hand History For Game 159467552143938lkt4p5qqk *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:24:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.15)
+Seat 2: Hero ($41.88)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qc, Jc ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero calls (2.20)
+** Dealing Flop ** :  [ Jd, 5d, 3d ]
+Player2 bets (2.44)
+Hero calls (2.44)
+** Dealing Turn ** :  [ 7s ]
+Player2 checks 
+Hero bets (5.36)
+Player2 calls (5.36)
+** Dealing River ** :  [ 6d ]
+Player2 bets (17.15)
+Player2 is all-In.
+Hero folds 
+Creating Main Pot with $ 21 with Player2
+** Summary **
+Main Pot: $21 Rake: $1.0
+Board: [ Jd, 5d, 3d, 7s, 6d ]
+Player2 balance $38.15, bet $28.15, collected $38.15, net +$10
+Hero balance $30.88, lost $11 (folded)
+
+
+***** Hand History For Game 1594675783055puvm41gv8bd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:29:38 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($33.19)
+Seat 2: Hero ($34.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2s, Kd ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $32.94, lost $0.25 (folded)
+Hero balance $35.19, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674245697x583vlqjbxm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:03:49 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27)
+Seat 2: Hero ($40.23)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6h, Td ]
+Hero raises 0.65 to 0.75
+Player2 calls (0.50)
+** Dealing Flop ** :  [ 3c, 4d, 3h ]
+Player2 checks 
+Hero bets (1.08)
+Player2 folds 
+** Summary **
+Main Pot: $1.45 Rake: $0.05
+Board: [ 3c, 4d, 3h ]
+Player2 balance $26.25, lost $0.75 (folded)
+Hero balance $40.93, bet $1.83, collected $2.53, net +$0.70
+
+
+***** Hand History For Game 15946754404756alitjv7vla *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:23:40 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.28)
+Seat 2: Hero ($43.05)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qs, 7s ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 8h, 3c, 8s ]
+Player2 checks 
+Hero bets (1.42)
+Player2 calls (1.42)
+** Dealing Turn ** :  [ Kd ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ Tc ]
+Player2 bets (2.96)
+Hero folds 
+** Summary **
+Main Pot: $4.64 Rake: $0.2
+Board: [ 8h, 3c, 8s, Kd, Tc ]
+Player2 balance $29.50, bet $5.38, collected $7.60, net +$2.22
+Hero balance $40.63, lost $2.42 (folded)
+
+
+***** Hand History For Game 159467447666038b9slcfcuq *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:07:54 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.05)
+Seat 2: Hero ($42.82)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, 9h ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $26.95, lost $0.10 (folded)
+Hero balance $42.92, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594674399846fpj5w8qq6a4 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:06:17 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25)
+Seat 2: Hero ($44.20)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 5c, 5s ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ 2c, Th, 6c ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 8d ]
+Hero checks 
+Player1 checks 
+** Dealing River ** :  [ Ks ]
+Hero checks 
+Player1 checks 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ 2c, Th, 6c, 8d, Ks ]
+Player1 balance $24.38, lost $0.62[ 5h, 4d ] [ high card king -- Ks,Th,8d,6c,5h ]
+Hero balance $44.77, bet $0.62, collected $1.19, net +$0.57[ 5c, 5s ] [ a pair of fives -- Ks,Th,8d,5c,5s ]
+
+
+***** Hand History For Game 15946760341956qz6xveke5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:33:50 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.29)
+Seat 2: Hero ($38.39)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9d, 6d ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $29.04, lost $0.25 (folded)
+Hero balance $38.64, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946759148552kdk8lzam71 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:31:52 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($31.90)
+Seat 2: Hero ($36.03)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3s, Th ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $32, bet $0.25, collected $0.35, net +$0.10
+Hero balance $35.93, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594674100266nw4hhey4qcb *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:01:17 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.67)
+Seat 2: Hero ($40.96)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ah, 9h ]
+Hero raises 0.90 to 1
+Player2 calls (0.75)
+** Dealing Flop ** :  [ 4h, 8s, Td ]
+Player2 checks 
+Hero bets (1.42)
+Player2 raises 4.45 to 4.45
+Hero folds 
+** Summary **
+Main Pot: $4.64 Rake: $0.2
+Board: [ 4h, 8s, Td ]
+Player2 balance $28.89, bet $5.45, collected $7.67, net +$2.22
+Hero balance $38.54, lost $2.42 (folded)
+
+
+***** Hand History For Game 1594674128669l3dliumt17 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:02:04 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.14)
+Seat 2: Hero ($38.29)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9h, 4c ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $29.24, bet $0.25, collected $0.35, net +$0.10
+Hero balance $38.19, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594674948306lxqwm46qhp *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:15:39 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($29.43)
+Seat 2: Hero ($39.34)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7h, Kd ]
+Hero raises 0.90 to 1
+Player2 raises 3.05 to 3.30
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $30.43, bet $3.30, collected $4.30, net +$1
+Hero balance $38.34, lost $1 (folded)
+
+
+***** Hand History For Game 1594675083332fn3sr1vtt05 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:17:59 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.62)
+Seat 2: Hero ($41.85)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 8s, 3h ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.87, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.60, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594673961176hv3cxnvomr5 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:59:19 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26)
+Seat 2: Hero ($41.43)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 7d, Jd ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $25.90, lost $0.10 (folded)
+Hero balance $41.53, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594675304260xeed5lnouj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:21:41 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.88)
+Seat 2: Hero ($43.55)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2c, Th ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $27.13, bet $0.62, collected $0.87, net +$0.25
+Hero balance $43.30, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675476326etflbli0knm *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:24:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($28.25)
+Seat 2: Hero ($41.78)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qd, Ks ]
+Player1 folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player1 balance $28.15, lost $0.10 (folded)
+Hero balance $41.88, bet $0.25, collected $0.35, net +$0.10
+
+
+***** Hand History For Game 1594672478971zsurdrhnyzk *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:34:36 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.58)
+Seat 2: Hero ($2.52)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2c, 6c ]
+Player1 folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player1 balance $2.57, lost $0.01 (folded)
+Hero balance $2.53, bet $0.02, collected $0.03, net +$0.01
+
+
+***** Hand History For Game 1594675122738z191agpw5kh *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:18:36 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.87)
+Seat 2: Hero ($40.60)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 3h, Js ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $28.12, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.35, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594674409239h25zhlmpmkg *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:06:43 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($25)
+Seat 2: Hero ($44.77)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Qc, 5d ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $24.75, lost $0.25 (folded)
+Hero balance $45.02, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 1594674586964uh91vbi7w4k *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:09:37 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.60)
+Seat 2: Hero ($43.17)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6d, 4c ]
+Hero raises 0.90 to 1
+Player2 raises 3.05 to 3.30
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.60, bet $3.30, collected $4.30, net +$1
+Hero balance $42.17, lost $1 (folded)
+
+
+***** Hand History For Game 1594673790975jtsl4rrdi4q *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.84)
+Seat 2: Hero ($40.94)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ad, 5h ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $26.59, lost $0.25 (folded)
+Hero balance $41.19, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946740185429iwe0ejg7h *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:00:13 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.75)
+Seat 2: Hero ($41.93)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jh, 5c ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26, bet $0.62, collected $0.87, net +$0.25
+Hero balance $41.68, lost $0.25 (folded)
+
+
+***** Hand History For Game 159467601665332a5lli7usc *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:33:33 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($28.94)
+Seat 2: Hero ($38.74)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 2h, 3c ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $29.04, bet $0.25, collected $0.35, net +$0.10
+Hero balance $38.64, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594673703868cwyomza7azd *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:54:53 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.11)
+Seat 2: Hero ($41.72)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9c, 3d ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $26.21, bet $0.25, collected $0.35, net +$0.10
+Hero balance $41.62, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672316765adpayyp2dl *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:31:14 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.39)
+Seat 2: Hero ($2.71)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 9s, Qh ]
+Hero raises 0.07 to 0.08
+Player2 calls (0.06)
+** Dealing Flop ** :  [ 3c, 3d, 2h ]
+Player2 checks 
+Hero checks 
+** Dealing Turn ** :  [ As ]
+Player2 checks 
+Hero checks 
+** Dealing River ** :  [ 7d ]
+Player2 bets (0.12)
+Hero folds 
+** Summary **
+Main Pot: $0.16 Rake: $0.0
+Board: [ 3c, 3d, 2h, As, 7d ]
+Player2 balance $2.47, bet $0.20, collected $0.28, net +$0.08
+Hero balance $2.63, lost $0.08 (folded)
+
+
+***** Hand History For Game 1594674783516xm1crb0qyai *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:12:46 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.61)
+Seat 2: Hero ($41.56)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Jd, Js ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ 5c, 8s, 5h ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 5s ]
+Hero bets (1.42)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ 5c, 8s, 5h, 5s ]
+Player1 balance $26.61, lost $1 (folded)
+Hero balance $42.46, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 1594673799070jx0spdozab *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:56:34 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($26.59)
+Seat 2: Hero ($41.19)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6s, Td ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $26.84, bet $0.62, collected $0.87, net +$0.25
+Hero balance $40.94, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594672671342ifslrzcz8v *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:37:48 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($2.25)
+Seat 2: Hero ($2.85)
+Hero posts small blind (0.01)
+Player2 posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2h, 5s ]
+Hero folds 
+** Summary **
+Main Pot: $0.02 Rake: $0.0
+Player2 balance $2.26, bet $0.02, collected $0.03, net +$0.01
+Hero balance $2.84, lost $0.01 (folded)
+
+
+***** Hand History For Game 1594675385801xitomlotsna *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:23:02 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.38)
+Seat 2: Hero ($43.95)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 6d, 2h ]
+Hero folds 
+** Summary **
+Main Pot: $0.20 Rake: $0.0
+Player2 balance $26.48, bet $0.25, collected $0.35, net +$0.10
+Hero balance $43.85, lost $0.10 (folded)
+
+
+***** Hand History For Game 1594672690493sataek9ygmc *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:37:55 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.26)
+Seat 2: Hero ($2.84)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ As, 9h ]
+Player1 raises 0.05 to 0.06
+Hero raises 0.16 to 0.18
+Player1 folds 
+** Summary **
+Main Pot: $0.12 Rake: $0.0
+Player1 balance $2.20, lost $0.06 (folded)
+Hero balance $2.90, bet $0.18, collected $0.24, net +$0.06
+
+
+***** Hand History For Game 1594672812241k6zyixmhmr *****
+0.01/0.02 Texas Holdem Game Table (NL) - Mon Jul 13 16:40:08 EDT 2020
+Table HU NLH [$1-$2 Buy-in] 11 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($2.13)
+Seat 2: Hero ($2.97)
+Player1 posts small blind (0.01)
+Hero posts big blind (0.02)
+** Dealing down cards **
+Dealt to Hero [ 2s, 3h ]
+Player1 raises 0.05 to 0.06
+Hero folds 
+** Summary **
+Main Pot: $0.04 Rake: $0.0
+Player1 balance $2.15, bet $0.06, collected $0.08, net +$0.02
+Hero balance $2.95, lost $0.02 (folded)
+
+
+***** Hand History For Game 1594675408082lyv78od0k79 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:23:15 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($26.38)
+Seat 2: Hero ($43.95)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ks, 6s ]
+Hero raises 0.90 to 1
+Player2 raises 2.95 to 3.20
+Hero folds 
+** Summary **
+Main Pot: $2 Rake: $0.0
+Player2 balance $27.38, bet $3.20, collected $4.20, net +$1
+Hero balance $42.95, lost $1 (folded)
+
+
+***** Hand History For Game 1594673496572qj0ysdf3vs9 *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 16:51:32 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($25.45)
+Seat 2: Hero ($28.49)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Tc, 5d ]
+Player1 raises 0.52 to 0.62
+Hero folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player1 balance $25.70, bet $0.62, collected $0.87, net +$0.25
+Hero balance $28.24, lost $0.25 (folded)
+
+
+***** Hand History For Game 1594675462316ahjhta5mjgh *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:24:04 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($29.50)
+Seat 2: Hero ($40.63)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ Ah, 2s ]
+Player1 raises 0.52 to 0.62
+Hero raises 0.75 to 1
+Player1 calls (0.38)
+** Dealing Flop ** :  [ Ks, Tc, 2c ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 9s ]
+Hero bets (1.42)
+Player1 folds 
+** Summary **
+Main Pot: $1.90 Rake: $0.1
+Board: [ Ks, Tc, 2c, 9s ]
+Player1 balance $28.50, lost $1 (folded)
+Hero balance $41.53, bet $2.42, collected $3.32, net +$0.90
+
+
+***** Hand History For Game 1594675348606qoqhn1hscu *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:22:23 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 2 is the button
+Total number of players : 2/2
+Seat 1: Player2 ($27.48)
+Seat 2: Hero ($42.95)
+Hero posts small blind (0.10)
+Player2 posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 4h, Qh ]
+Hero raises 0.90 to 1
+Player2 folds 
+** Summary **
+Main Pot: $0.50 Rake: $0.0
+Player2 balance $27.23, lost $0.25 (folded)
+Hero balance $43.20, bet $1, collected $1.25, net +$0.25
+
+
+***** Hand History For Game 15946742256355zdkviydbxj *****
+0.10/0.25 Texas Holdem Game Table (NL) - Mon Jul 13 17:03:26 EDT 2020
+Table HU NLH [$12.50-$25 Buy-in] 20 (Real Money) -- Seat 1 is the button
+Total number of players : 2/2
+Seat 1: Player1 ($27.62)
+Seat 2: Hero ($39.66)
+Player1 posts small blind (0.10)
+Hero posts big blind (0.25)
+** Dealing down cards **
+Dealt to Hero [ 9s, Js ]
+Player1 raises 0.52 to 0.62
+Hero calls (0.37)
+** Dealing Flop ** :  [ Tc, Kd, Qc ]
+Hero checks 
+Player1 checks 
+** Dealing Turn ** :  [ 5d ]
+Hero bets (0.89)
+Player1 folds 
+** Summary **
+Main Pot: $1.19 Rake: $0.05
+Board: [ Tc, Kd, Qc, 5d ]
+Player1 balance $27, lost $0.62 (folded)
+Hero balance $40.23, bet $1.51, collected $2.08, net +$0.57
+
+
