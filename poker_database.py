@@ -473,3 +473,65 @@ class RiverAnalysisQuery(PokerDatabase):
         """
 
         return self.execute_query(query)
+
+
+class OpponentAnalysisQuery(PokerDatabase):
+    """Queries for opponent showdown data used by hand range estimation."""
+
+    def get_opponent_showdown_hands(self, player_name: str,
+                                    position: Optional[str] = None) -> List[Dict]:
+        """Get all showdown hands for a specific opponent.
+
+        Returns list of dicts with hole_cards, seat_number, button_seat,
+        net_result, and first preflop action type.
+        """
+        query = """
+        SELECT
+            hp.hole_cards,
+            hp.seat_number,
+            h.button_seat,
+            hp.net_result,
+            h.total_players,
+            (
+                SELECT ha.action_type
+                FROM hand_actions ha
+                WHERE ha.hand_id = h.hand_id
+                  AND ha.player_name = hp.player_name
+                  AND ha.street = 'preflop'
+                  AND ha.action_type NOT IN ('post_sb', 'post_bb')
+                ORDER BY ha.action_sequence
+                LIMIT 1
+            ) AS first_preflop_action
+        FROM hand_players hp
+        JOIN hands h ON h.hand_id = hp.hand_id
+        WHERE hp.player_name = %s
+          AND hp.hole_cards IS NOT NULL
+          AND hp.hole_cards != ''
+        ORDER BY h.game_timestamp DESC
+        """
+        return self.execute_query(query, (player_name,))
+
+    def get_aggregate_showdown_by_action(self, preflop_action: str) -> List[Dict]:
+        """Get frequency distribution of showdown hands by canonical hand
+        for all non-Hero players who took a given preflop action.
+
+        Returns list of dicts with hole_cards and count.
+        """
+        query = """
+        SELECT
+            hp.hole_cards,
+            COUNT(*) as count
+        FROM hand_players hp
+        JOIN hands h ON h.hand_id = hp.hand_id
+        JOIN hand_actions ha ON ha.hand_id = h.hand_id
+                            AND ha.player_name = hp.player_name
+        WHERE hp.player_name != 'Hero'
+          AND hp.hole_cards IS NOT NULL
+          AND hp.hole_cards != ''
+          AND ha.street = 'preflop'
+          AND ha.action_type = %s
+          AND ha.action_type NOT IN ('post_sb', 'post_bb')
+        GROUP BY hp.hole_cards
+        ORDER BY count DESC
+        """
+        return self.execute_query(query, (preflop_action,))

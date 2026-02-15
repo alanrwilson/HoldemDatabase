@@ -21,7 +21,7 @@ from PySide6.QtCore import Qt, QThread, Signal, QSettings
 
 from poker_database import (
     PokerDatabase, PokerStatsQuery, HeroAnalysisQuery,
-    HandBrowserQuery, RiverAnalysisQuery
+    HandBrowserQuery, RiverAnalysisQuery, OpponentAnalysisQuery
 )
 from poker_widgets import (
     HandDetailDialog, FilterFrame, DataTable, ProgressDialog
@@ -535,7 +535,8 @@ class HandBrowserTab(QWidget):
 
         def on_result(details):
             progress.close_dialog()
-            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}")
+            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
+                                   connection_string_getter=self._get_conn_str)
             dlg.exec()
 
         def on_error(msg):
@@ -699,7 +700,8 @@ class RiverAnalysisTab(QWidget):
 
         def on_result(details):
             progress.close_dialog()
-            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}")
+            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
+                                   connection_string_getter=self._get_conn_str)
             dlg.exec()
 
         def on_error(msg):
