@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QTableWidget, QTableWidgetItem, QTextEdit,
     QWidget, QHeaderView, QProgressBar, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
-    QComboBox, QScrollArea, QSplitter
+    QComboBox, QScrollArea, QSplitter, QCheckBox
 )
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel
 from PySide6.QtGui import (
