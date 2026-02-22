@@ -257,37 +257,49 @@ class HandBrowserQuery(PokerDatabase):
         'type': 'result_type',
     }
 
+    @staticmethod
+    def _build_filter_conditions(filters: Optional[Dict] = None):
+        """Build WHERE conditions and params from a filters dict.
+        Returns (conditions_list, params_list)."""
+        conditions = ["hp.player_name = 'Hero'"]
+        params = []
+        if not filters:
+            return conditions, params
+
+        start_date = filters.get('start_date')
+        end_date = filters.get('end_date')
+        if start_date and end_date and start_date > end_date:
+            start_date, end_date = end_date, start_date
+        if start_date:
+            conditions.append("h.game_timestamp >= %s")
+            params.append(start_date)
+        if end_date:
+            conditions.append("h.game_timestamp <= %s")
+            params.append(end_date)
+        if filters.get('min_result') is not None:
+            conditions.append("COALESCE(hp.net_result, 0) >= %s")
+            params.append(filters['min_result'])
+        if filters.get('max_result') is not None:
+            conditions.append("COALESCE(hp.net_result, 0) <= %s")
+            params.append(filters['max_result'])
+        if filters.get('showdown'):
+            conditions.append(
+                "EXISTS (SELECT 1 FROM hand_players hp2 "
+                "WHERE hp2.hand_id = h.hand_id AND hp2.final_hand IS NOT NULL)")
+        if filters.get('opp_cards_known'):
+            conditions.append(
+                "EXISTS (SELECT 1 FROM hand_players hp3 "
+                "WHERE hp3.hand_id = h.hand_id AND hp3.player_name != 'Hero' "
+                "AND hp3.hole_cards IS NOT NULL AND hp3.hole_cards != '')")
+        return conditions, params
+
     def get_hands_list(self, limit: int = 100, offset: int = 0,
                        filters: Optional[Dict] = None,
                        sort_key: str = 'date',
                        sort_order: str = 'DESC') -> List[Dict]:
         """Get a list of hands with basic information."""
 
-        where_conditions = ["hp.player_name = 'Hero'"]
-        params = []
-
-        if filters:
-            start_date = filters.get('start_date')
-            end_date = filters.get('end_date')
-            if start_date and end_date and start_date > end_date:
-                start_date, end_date = end_date, start_date
-
-            if start_date:
-                where_conditions.append("h.game_timestamp >= %s")
-                params.append(start_date)
-
-            if end_date:
-                where_conditions.append("h.game_timestamp <= %s")
-                params.append(end_date)
-
-            if filters.get('min_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) >= %s")
-                params.append(filters['min_result'])
-
-            if filters.get('max_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) <= %s")
-                params.append(filters['max_result'])
-
+        where_conditions, params = self._build_filter_conditions(filters)
         where_clause = " AND ".join(where_conditions)
 
         order_col = self.SORT_MAP.get(sort_key, 'h.game_timestamp')
@@ -320,31 +332,7 @@ class HandBrowserQuery(PokerDatabase):
 
     def get_hands_count(self, filters: Optional[Dict] = None) -> int:
         """Get total count of hands matching filters."""
-        where_conditions = ["hp.player_name = 'Hero'"]
-        params = []
-
-        if filters:
-            start_date = filters.get('start_date')
-            end_date = filters.get('end_date')
-            if start_date and end_date and start_date > end_date:
-                start_date, end_date = end_date, start_date
-
-            if start_date:
-                where_conditions.append("h.game_timestamp >= %s")
-                params.append(start_date)
-
-            if end_date:
-                where_conditions.append("h.game_timestamp <= %s")
-                params.append(end_date)
-
-            if filters.get('min_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) >= %s")
-                params.append(filters['min_result'])
-
-            if filters.get('max_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) <= %s")
-                params.append(filters['max_result'])
-
+        where_conditions, params = self._build_filter_conditions(filters)
         where_clause = " AND ".join(where_conditions)
 
         query = f"""
@@ -363,27 +351,7 @@ class HandBrowserQuery(PokerDatabase):
                          sort_key: str = 'date',
                          sort_order: str = 'DESC') -> List[str]:
         """Get all hand IDs matching filters, in sort order (no pagination)."""
-        where_conditions = ["hp.player_name = 'Hero'"]
-        params = []
-
-        if filters:
-            start_date = filters.get('start_date')
-            end_date = filters.get('end_date')
-            if start_date and end_date and start_date > end_date:
-                start_date, end_date = end_date, start_date
-            if start_date:
-                where_conditions.append("h.game_timestamp >= %s")
-                params.append(start_date)
-            if end_date:
-                where_conditions.append("h.game_timestamp <= %s")
-                params.append(end_date)
-            if filters.get('min_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) >= %s")
-                params.append(filters['min_result'])
-            if filters.get('max_result') is not None:
-                where_conditions.append("COALESCE(hp.net_result, 0) <= %s")
-                params.append(filters['max_result'])
-
+        where_conditions, params = self._build_filter_conditions(filters)
         where_clause = " AND ".join(where_conditions)
         order_col = self.SORT_MAP.get(sort_key, 'h.game_timestamp')
         if sort_order not in ('ASC', 'DESC'):

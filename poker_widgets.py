@@ -1218,6 +1218,13 @@ class FilterFrame(QGroupBox):
         self.max_result_spin.setValue(self.max_result_spin.minimum())
         grid.addWidget(self.max_result_spin, 1, 3)
 
+        # Showdown / opponent cards filters
+        self._showdown_cb = QCheckBox("Went to Showdown")
+        grid.addWidget(self._showdown_cb, 2, 0, 1, 2)
+
+        self._opp_cards_cb = QCheckBox("Opponent Cards Known")
+        grid.addWidget(self._opp_cards_cb, 2, 2, 1, 2)
+
         # Buttons
         btn_layout = QHBoxLayout()
         apply_btn = QPushButton("Apply Filters")
@@ -1228,7 +1235,7 @@ class FilterFrame(QGroupBox):
         clear_btn.clicked.connect(self.clear_filters)
         btn_layout.addWidget(clear_btn)
 
-        grid.addLayout(btn_layout, 1, 4)
+        grid.addLayout(btn_layout, 2, 4)
 
     def _set_quick_range(self, days: int):
         """Set date range to last N days and auto-apply."""
@@ -1254,6 +1261,8 @@ class FilterFrame(QGroupBox):
         self.end_date_edit.setDate(QDate.currentDate())
         self.min_result_spin.setValue(self.min_result_spin.minimum())
         self.max_result_spin.setValue(self.max_result_spin.minimum())
+        self._showdown_cb.setChecked(False)
+        self._opp_cards_cb.setChecked(False)
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1276,6 +1285,12 @@ class FilterFrame(QGroupBox):
 
         if self.max_result_spin.value() != self.max_result_spin.minimum():
             filters['max_result'] = self.max_result_spin.value()
+
+        if self._showdown_cb.isChecked():
+            filters['showdown'] = True
+
+        if self._opp_cards_cb.isChecked():
+            filters['opp_cards_known'] = True
 
         return filters
 
