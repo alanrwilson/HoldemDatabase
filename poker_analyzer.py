@@ -7,7 +7,7 @@ Comprehensive poker statistics and analysis tool (PySide6)
 
 import sys
 import logging
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 from datetime import datetime
 
 from PySide6.QtWidgets import (
@@ -407,7 +407,8 @@ class HandBrowserTab(QWidget):
                 'Players': str(row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
             })
-        self._table.load_data(display_rows, hand_ids=hand_ids)
+        row_offset = self._page * self._page_size
+        self._table.load_data(display_rows, hand_ids=hand_ids, row_offset=row_offset)
         self._update_pagination_buttons(len(hands_data))
 
     # -- private slots --
@@ -517,6 +518,25 @@ class HandBrowserTab(QWidget):
         if filename:
             self._table.export_to_csv(filename)
 
+    def _get_all_hand_ids(self) -> List[str]:
+        """Get all hand IDs matching current filters/sort from DB."""
+        conn = self._get_conn_str()
+        if not conn:
+            return []
+        bq = HandBrowserQuery(conn)
+        return bq.get_all_hand_ids(
+            filters=self._current_filters,
+            sort_key=self._sort_key,
+            sort_order=self._sort_order)
+
+    def _fetch_hand_details(self, hand_id: str) -> Dict:
+        """Synchronously fetch hand details for hand navigation."""
+        conn = self._get_conn_str()
+        if not conn:
+            return {}
+        bq = HandBrowserQuery(conn)
+        return bq.get_hand_details(hand_id)
+
     def _show_details(self):
         hand_id = self._table.get_selected_hand_id()
         if not hand_id:
@@ -535,8 +555,13 @@ class HandBrowserTab(QWidget):
 
         def on_result(details):
             progress.close_dialog()
+            all_ids = self._get_all_hand_ids()
+            current_idx = all_ids.index(str(hand_id)) if str(hand_id) in all_ids else 0
             dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
-                                   connection_string_getter=self._get_conn_str)
+                                   connection_string_getter=self._get_conn_str,
+                                   hand_ids=all_ids,
+                                   hand_index=current_idx,
+                                   hand_detail_fetcher=self._fetch_hand_details)
             dlg.exec()
 
         def on_error(msg):
@@ -675,6 +700,25 @@ class RiverAnalysisTab(QWidget):
                              reverse=not self._sort_ascending)
         self._fill_table(sorted_data)
 
+    def _get_all_hand_ids(self) -> list:
+        """Get the list of hand_ids currently in the river table."""
+        ids = []
+        for row in range(self._table.rowCount()):
+            item = self._table.item(row, 0)
+            if item:
+                hid = item.data(Qt.ItemDataRole.UserRole)
+                if hid:
+                    ids.append(str(hid))
+        return ids
+
+    def _fetch_hand_details(self, hand_id: str) -> dict:
+        """Synchronously fetch hand details for hand navigation."""
+        conn = self._get_conn_str()
+        if not conn:
+            return {}
+        bq = HandBrowserQuery(conn)
+        return bq.get_hand_details(hand_id)
+
     def _show_details(self):
         rows = self._table.selectionModel().selectedRows()
         if not rows:
@@ -700,8 +744,13 @@ class RiverAnalysisTab(QWidget):
 
         def on_result(details):
             progress.close_dialog()
+            all_ids = self._get_all_hand_ids()
+            current_idx = all_ids.index(str(hand_id)) if str(hand_id) in all_ids else 0
             dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
-                                   connection_string_getter=self._get_conn_str)
+                                   connection_string_getter=self._get_conn_str,
+                                   hand_ids=all_ids,
+                                   hand_index=current_idx,
+                                   hand_detail_fetcher=self._fetch_hand_details)
             dlg.exec()
 
         def on_error(msg):

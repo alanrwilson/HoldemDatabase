@@ -359,6 +359,46 @@ class HandBrowserQuery(PokerDatabase):
             return int(rows[0].get('total', 0))
         return 0
 
+    def get_all_hand_ids(self, filters: Optional[Dict] = None,
+                         sort_key: str = 'date',
+                         sort_order: str = 'DESC') -> List[str]:
+        """Get all hand IDs matching filters, in sort order (no pagination)."""
+        where_conditions = ["hp.player_name = 'Hero'"]
+        params = []
+
+        if filters:
+            start_date = filters.get('start_date')
+            end_date = filters.get('end_date')
+            if start_date and end_date and start_date > end_date:
+                start_date, end_date = end_date, start_date
+            if start_date:
+                where_conditions.append("h.game_timestamp >= %s")
+                params.append(start_date)
+            if end_date:
+                where_conditions.append("h.game_timestamp <= %s")
+                params.append(end_date)
+            if filters.get('min_result') is not None:
+                where_conditions.append("COALESCE(hp.net_result, 0) >= %s")
+                params.append(filters['min_result'])
+            if filters.get('max_result') is not None:
+                where_conditions.append("COALESCE(hp.net_result, 0) <= %s")
+                params.append(filters['max_result'])
+
+        where_clause = " AND ".join(where_conditions)
+        order_col = self.SORT_MAP.get(sort_key, 'h.game_timestamp')
+        if sort_order not in ('ASC', 'DESC'):
+            sort_order = 'DESC'
+
+        query = f"""
+        SELECT h.hand_id
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {where_clause}
+        ORDER BY {order_col} {sort_order}
+        """
+        rows = self.execute_query(query, tuple(params))
+        return [str(r['hand_id']) for r in rows]
+
     def get_hand_details(self, hand_id: str) -> Dict:
         """Get detailed information for a specific hand."""
 

@@ -30,42 +30,115 @@ class HandDetailDialog(QDialog):
     """Pop-up dialog to show detailed hand information."""
 
     def __init__(self, parent, hand_data: Dict, title: str = "Hand Details",
-                 connection_string_getter: Optional[Callable] = None):
+                 connection_string_getter: Optional[Callable] = None,
+                 hand_ids: Optional[List[str]] = None,
+                 hand_index: int = 0,
+                 hand_detail_fetcher: Optional[Callable] = None):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(1300, 800)
         self.setModal(True)
-        self.hand_data = hand_data
         self._get_conn_str = connection_string_getter
+
+        # Hand list navigation state
+        self._hand_ids = hand_ids or []
+        self._hand_index = hand_index
+        self._hand_detail_fetcher = hand_detail_fetcher  # callable(hand_id) -> Dict
+
+        # Persistent top-level layout
+        self._main_layout = QVBoxLayout(self)
+        self._main_layout.setContentsMargins(4, 4, 4, 4)
+        self._main_layout.setSpacing(2)
+
+        # Build persistent hand nav bar (survives hand changes)
+        if self._hand_ids and len(self._hand_ids) > 1:
+            hand_nav = QHBoxLayout()
+            hand_nav.setContentsMargins(0, 0, 0, 2)
+            hand_nav.setSpacing(2)
+
+            self._btn_first_hand = QPushButton("|<")
+            self._btn_first_hand.setFixedSize(32, 24)
+            self._btn_first_hand.clicked.connect(self._first_hand)
+            hand_nav.addWidget(self._btn_first_hand)
+
+            self._btn_prev_hand = QPushButton("<")
+            self._btn_prev_hand.setFixedSize(32, 24)
+            self._btn_prev_hand.clicked.connect(self._prev_hand)
+            hand_nav.addWidget(self._btn_prev_hand)
+
+            self._hand_nav_label = QLabel()
+            self._hand_nav_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self._hand_nav_label.setStyleSheet("font-weight: bold; font-size: 10px;")
+            hand_nav.addWidget(self._hand_nav_label, stretch=1)
+
+            self._btn_next_hand = QPushButton(">")
+            self._btn_next_hand.setFixedSize(32, 24)
+            self._btn_next_hand.clicked.connect(self._next_hand)
+            hand_nav.addWidget(self._btn_next_hand)
+
+            self._btn_last_hand = QPushButton(">|")
+            self._btn_last_hand.setFixedSize(32, 24)
+            self._btn_last_hand.clicked.connect(self._last_hand)
+            hand_nav.addWidget(self._btn_last_hand)
+
+            self._main_layout.addLayout(hand_nav)
+
+        # Content widget placeholder (replaced on each hand change)
+        self._content_widget = None
+
+        self._load_hand_data(hand_data)
+
+    def _load_hand_data(self, hand_data: Dict):
+        """Initialize or reinitialize all state from hand data and build/rebuild UI."""
+        is_rebuild = self._content_widget is not None
+        self.hand_data = hand_data
 
         # Replay state
         self._actions = self._build_action_list()
-        self._action_index = -1  # -1 = initial deal (before any action)
+        self._action_index = -1
         hand_info = hand_data.get('hand_info', {})
         board_str = hand_info.get('board_cards', '') or ''
         self._all_board_cards = PokerTableWidget._parse_cards(board_str)
         self._all_board_card_strs = [c.strip() for c in board_str.split(',') if c.strip()] if board_str else []
-        self._tree_action_items: List[tuple] = []  # (QTreeWidgetItem, action_index)
+        self._tree_action_items = []
 
         # Range estimation state
-        self._opponent_info: Dict[str, Dict] = {}  # name -> {seat, position, hole_cards}
-        self._hero_info: Dict = {}  # {seat, position, hole_cards}
-        self._opponent_engines: Dict[str, HybridRangeEngine] = {}
-        self._hero_engine: HybridRangeEngine = HybridRangeEngine(None)
+        self._opponent_info = {}
+        self._hero_info = {}
+        self._opponent_engines = {}
+        self._hero_engine = HybridRangeEngine(None)
         self._showdown_data_loaded = False
-
-        # Per-player, per-street locked ranges: player_name -> street -> {canonical_hand: weight}
-        self._locked_ranges: Dict[str, Dict[str, Dict[str, float]]] = {}
+        self._locked_ranges = {}
+        # Increment version to invalidate any in-flight showdown workers
+        self._hand_version = getattr(self, '_hand_version', 0) + 1
 
         self._compute_player_info()
-        self._build_ui()
-        self._initialize_ranges()
-        if connection_string_getter:
-            self._load_showdown_data()
+
+        if is_rebuild:
+            # Update existing widgets in place (no destroy/recreate)
+            self._table_widget.set_hand_data(hand_data)
+            self._rebuild_action_tree()
+            self._hero_panel.clear_range()
+            self._opponent_panel.clear_range()
+            opponents = sorted(self._opponent_info.keys())
+            self._opponent_panel.set_opponents(opponents)
+            self._go_to_action(-1)
+            self._update_hand_nav()
+            self._initialize_ranges()
+            if self._get_conn_str:
+                self._load_showdown_data()
+        else:
+            self._build_ui()
+            self._update_hand_nav()
+            self._initialize_ranges()
+            if self._get_conn_str:
+                self._load_showdown_data()
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        # Build into a content widget (not directly on self)
+        self._content_widget = QWidget()
+        layout = QVBoxLayout(self._content_widget)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
 
         # Main vertical splitter: top (table+tree) / bottom (ranges)
@@ -156,6 +229,9 @@ class HandDetailDialog(QDialog):
         close_btn = QPushButton("Close")
         close_btn.clicked.connect(self.accept)
         layout.addWidget(close_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        # Add content widget to the persistent main layout
+        self._main_layout.addWidget(self._content_widget, stretch=1)
 
         # Start at initial state
         self._go_to_action(-1)
@@ -354,6 +430,130 @@ class HandDetailDialog(QDialog):
         tree.itemClicked.connect(self._on_tree_clicked)
         return tree
 
+    def _rebuild_action_tree(self):
+        """Repopulate the existing tree widget with new hand data (no widget recreation)."""
+        tree = self._tree
+        tree.clear()
+        self._tree_action_items = []
+
+        hand_info = self.hand_data.get('hand_info', {})
+        players = self.hand_data.get('players', [])
+        actions = self.hand_data.get('actions', [])
+
+        hand_id = hand_info.get('hand_id', 'N/A')
+        sb = float(hand_info.get('small_blind', 0) or 0)
+        bb = float(hand_info.get('big_blind', 0) or 0)
+        board_str = hand_info.get('board_cards', '') or ''
+
+        hero_cards = ''
+        for p in players:
+            if p.get('player_name') == 'Hero' and p.get('hole_cards'):
+                hero_cards = p['hole_cards']
+                break
+
+        hero_cards_fmt = self._format_cards_with_suits(hero_cards)
+
+        timestamp = hand_info.get('game_timestamp', '')
+        if timestamp:
+            if isinstance(timestamp, datetime):
+                ts_str = timestamp.strftime('%m/%d/%Y %H:%M:%S')
+            else:
+                ts_str = str(timestamp)
+        else:
+            ts_str = ''
+
+        root_text = f"Hand {hand_id}"
+        if hero_cards_fmt:
+            root_text += f" ({hero_cards_fmt})"
+        if ts_str:
+            root_text += f"  {ts_str}"
+        root = QTreeWidgetItem(tree, [root_text])
+
+        game_node = QTreeWidgetItem(root, [f"Hold'em No Limit ${sb:.2f}/${bb:.2f}"])
+        for p in players:
+            seat = p.get('seat_number', '?')
+            name = p.get('player_name', '?')
+            stack = float(p.get('starting_stack', 0) or 0)
+            QTreeWidgetItem(game_node, [f"Seat{seat}: {name} ${stack:.2f}"])
+
+        board_cards = [c.strip() for c in board_str.split(',') if c.strip()] if board_str else []
+
+        blind_actions = []
+        street_actions = {}
+        street_order = []
+        for action in actions:
+            action_type = action.get('action_type', '')
+            street = action.get('street', '').lower()
+            if action_type in ('post_sb', 'post_bb'):
+                blind_actions.append(action)
+            else:
+                if street not in street_actions:
+                    street_actions[street] = []
+                    street_order.append(street)
+                street_actions[street].append(action)
+
+        action_idx = 0
+
+        if blind_actions:
+            blinds_node = QTreeWidgetItem(root, ["Blinds"])
+            for action in blind_actions:
+                text = self._format_action_text(action)
+                item = QTreeWidgetItem(blinds_node, [text])
+                item.setData(0, Qt.ItemDataRole.UserRole, action_idx)
+                self._tree_action_items.append((item, action_idx))
+                action_idx += 1
+
+        last_street_node = None
+        for street in street_order:
+            street_title = street.title()
+            if street == 'flop' and len(board_cards) >= 3:
+                cards_fmt = self._format_cards_with_suits(','.join(board_cards[:3]))
+                street_title = f"Flop ({cards_fmt})"
+            elif street == 'turn' and len(board_cards) >= 4:
+                cards_fmt = self._format_cards_with_suits(','.join(board_cards[:4]))
+                street_title = f"Turn ({cards_fmt})"
+            elif street == 'river' and len(board_cards) >= 5:
+                cards_fmt = self._format_cards_with_suits(','.join(board_cards[:5]))
+                street_title = f"River ({cards_fmt})"
+
+            street_node = QTreeWidgetItem(root, [street_title])
+            for action in street_actions[street]:
+                text = self._format_action_text(action)
+                item = QTreeWidgetItem(street_node, [text])
+                item.setData(0, Qt.ItemDataRole.UserRole, action_idx)
+                self._tree_action_items.append((item, action_idx))
+                action_idx += 1
+            last_street_node = street_node
+
+        showdown_players = [p for p in players if p.get('final_hand')]
+        has_showdown = len(showdown_players) > 0
+        win_step_idx = action_idx + 1
+
+        if not has_showdown and last_street_node is not None:
+            winners = [p for p in players if float(p.get('net_result', 0) or 0) > 0]
+            for w in winners:
+                name = w.get('player_name', '')
+                net = float(w.get('net_result', 0) or 0)
+                item = QTreeWidgetItem(last_street_node, [f"{name} wins ${net:.2f}"])
+                item.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
+                self._tree_action_items.append((item, win_step_idx))
+
+        if has_showdown:
+            showdown_node = QTreeWidgetItem(root, ["Show down"])
+            for p in showdown_players:
+                name = p.get('player_name', '')
+                final_hand = p.get('final_hand', '')
+                QTreeWidgetItem(showdown_node, [f"{name} shows {final_hand}."])
+            winners = [p for p in players if float(p.get('net_result', 0) or 0) > 0]
+            for w in winners:
+                name = w.get('player_name', '')
+                net = float(w.get('net_result', 0) or 0)
+                item = QTreeWidgetItem(showdown_node, [f"{name} wins ${net:.2f}"])
+                item.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
+                self._tree_action_items.append((item, win_step_idx))
+
+        tree.expandAll()
+
     # ---- replay navigation ----
 
     def _on_tree_clicked(self, item):
@@ -504,6 +704,49 @@ class HandDetailDialog(QDialog):
             # Jump to win step (two past last action)
             self._go_to_action(len(self._actions) + 1)
 
+    # ---- hand-level navigation ----
+
+    def _first_hand(self):
+        if self._hand_index > 0:
+            self._navigate_to_hand(0)
+
+    def _prev_hand(self):
+        if self._hand_index > 0:
+            self._navigate_to_hand(self._hand_index - 1)
+
+    def _next_hand(self):
+        if self._hand_index < len(self._hand_ids) - 1:
+            self._navigate_to_hand(self._hand_index + 1)
+
+    def _last_hand(self):
+        last = len(self._hand_ids) - 1
+        if self._hand_index < last:
+            self._navigate_to_hand(last)
+
+    def _navigate_to_hand(self, new_index: int):
+        """Load a different hand from the hand list."""
+        if not self._hand_detail_fetcher or not self._hand_ids:
+            return
+        hand_id = self._hand_ids[new_index]
+        try:
+            details = self._hand_detail_fetcher(hand_id)
+        except Exception:
+            return
+        self._hand_index = new_index
+        self._load_hand_data(details)
+
+    def _update_hand_nav(self):
+        """Update the hand navigation label and button states."""
+        if not hasattr(self, '_hand_nav_label'):
+            return
+        total = len(self._hand_ids)
+        current = self._hand_index + 1
+        self._hand_nav_label.setText(f"Hand {current} of {total}")
+        self._btn_first_hand.setEnabled(self._hand_index > 0)
+        self._btn_prev_hand.setEnabled(self._hand_index > 0)
+        self._btn_next_hand.setEnabled(self._hand_index < total - 1)
+        self._btn_last_hand.setEnabled(self._hand_index < total - 1)
+
     def _update_nav_buttons(self):
         """Enable/disable navigation buttons based on current position."""
         at_start = self._action_index == -1
@@ -610,16 +853,24 @@ class HandDetailDialog(QDialog):
                     results[name] = showdown_list
                 self.resultReady.emit(results)
 
-        self._showdown_worker = _ShowdownWorker(conn_str, list(self._opponent_info.keys()))
-        self._showdown_worker.resultReady.connect(self._on_showdown_data_loaded)
-        self._showdown_worker.start()
+        version = self._hand_version
+        worker = _ShowdownWorker(conn_str, list(self._opponent_info.keys()))
+        worker.resultReady.connect(
+            lambda results, v=version: self._on_showdown_data_loaded(results, v))
+        # Keep reference so it isn't garbage collected while running
+        if not hasattr(self, '_showdown_workers'):
+            self._showdown_workers = []
+        self._showdown_workers.append(worker)
+        worker.start()
 
-    def _on_showdown_data_loaded(self, results: Dict):
+    def _on_showdown_data_loaded(self, results: Dict, version: int):
         """Replace engines with hybrid versions using real showdown data."""
+        # Ignore stale results from a previous hand
+        if version != self._hand_version:
+            return
         for name, showdown_list in results.items():
             self._opponent_engines[name] = HybridRangeEngine(showdown_list if showdown_list else None)
         self._showdown_data_loaded = True
-        # Re-compute current range display for both panels
         self._update_range_for_player('Hero')
         opponent = self._opponent_panel.current_opponent()
         if opponent:
@@ -1091,8 +1342,9 @@ class DataTable(QWidget):
     def view(self) -> QTableView:
         return self._view
 
-    def load_data(self, data: list, hand_ids: list = None):
-        """Load a list of dicts into the table. Optionally store hand_id mapping."""
+    def load_data(self, data: list, hand_ids: list = None, row_offset: int = 0):
+        """Load a list of dicts into the table. Optionally store hand_id mapping.
+        row_offset shifts vertical header labels (e.g. 100 → rows labeled 101, 102, ...)."""
         self._model.removeRows(0, self._model.rowCount())
         self._raw_data = data
         self._hand_ids = hand_ids or []
@@ -1113,6 +1365,10 @@ class DataTable(QWidget):
                     item.setData(str(hand_ids[row_idx]), self.HAND_ID_ROLE)
                 items.append(item)
             self._model.appendRow(items)
+
+        if row_offset > 0:
+            labels = [str(row_offset + i + 1) for i in range(len(data))]
+            self._model.setVerticalHeaderLabels(labels)
 
         self._view.resizeColumnsToContents()
 
@@ -1613,6 +1869,26 @@ class PokerTableWidget(QWidget):
     def sizeHint(self):
         from PySide6.QtCore import QSize
         return QSize(500, 350)
+
+    def set_hand_data(self, hand_data: Dict):
+        """Replace hand data and reset all display state."""
+        self.hand_data = hand_data or {}
+        info = self.hand_data.get('hand_info', {})
+        self._players = self.hand_data.get('players', [])
+        self._max_players = int(info.get('max_players', 6) or 6)
+        self._button_seat = int(info.get('button_seat', 0) or 0)
+        self._board_cards = self._parse_cards(info.get('board_cards', ''))
+        self._pot_size = float(info.get('pot_size', 0) or 0)
+        self._seat_map = {}
+        for p in self._players:
+            self._seat_map[int(p.get('seat_number', 0))] = p
+        self._active_player = None
+        self._player_bets = {}
+        self._player_winnings = {}
+        self._display_stacks = {}
+        self._main_pot = 0.0
+        self._big_blind = float(info.get('big_blind', 0) or 0) or 1.0
+        self.update()
 
     # ---- animation control ----
 
