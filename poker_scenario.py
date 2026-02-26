@@ -456,6 +456,8 @@ class ScenarioTab(QWidget):
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
         self._tree.setIndentation(16)
+        self._tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self._tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self._tree.itemClicked.connect(self._on_tree_clicked)
         tree_content.addWidget(self._tree, stretch=1)
 
@@ -530,6 +532,7 @@ class ScenarioTab(QWidget):
         card_scroll.setWidget(self._card_picker)
         card_scroll.setWidgetResizable(False)
         card_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        card_scroll.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         card_content.addWidget(card_scroll, stretch=1)
 
         right_sidebar.addWidget(self._card_frame)
@@ -671,6 +674,14 @@ class ScenarioTab(QWidget):
 
         h_splitter.setStretchFactor(0, 3)  # left (table + ranges)
         h_splitter.setStretchFactor(1, 1)  # right sidebar
+
+        self._h_splitter = h_splitter
+        self._right_sidebar = right_sidebar
+        self._sidebar_width = 100  # default; updated after first real render
+
+        # Set initial split after widget is shown and has a real size
+        QTimer.singleShot(50, lambda: self._h_splitter.setSizes(
+            [self._h_splitter.width() - self._sidebar_width, self._sidebar_width]))
 
         main.addWidget(h_splitter, stretch=1)
 
@@ -1569,6 +1580,19 @@ class ScenarioTab(QWidget):
                 QTreeWidgetItem(root, [f"{w['name']} wins ${net:.2f}"])
 
         self._tree.expandAll()
+        QTimer.singleShot(0, self._lock_sidebar_width)
+
+    def _lock_sidebar_width(self):
+        sizes = self._h_splitter.sizes()
+        if len(sizes) != 2:
+            return
+        # Update saved width only when the sidebar has a real painted size
+        if sizes[1] > 100:
+            self._sidebar_width = sizes[1]
+        # Restore if Qt tried to expand it beyond the saved width
+        if sizes[1] > self._sidebar_width:
+            total = sum(sizes)
+            self._h_splitter.setSizes([total - self._sidebar_width, self._sidebar_width])
 
     @staticmethod
     def _fmt_action(a: Dict) -> str:
