@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
     QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush,
-    QLinearGradient
+    QLinearGradient, QRadialGradient, QPainterPath
 )
 from typing import Dict, Optional, List, Callable, Set, Tuple
 from datetime import datetime
@@ -2258,22 +2258,55 @@ class PokerTableWidget(QWidget):
     def _draw_table(self, painter: QPainter, rect):
         table_rect = rect.adjusted(35, 25, -35, -25)
         corner_r = table_rect.height() * 0.45  # large radius gives pill/stadium shape
+        tcx = table_rect.center().x()
+        tcy = table_rect.center().y()
 
-        # Rail
-        rail = table_rect.adjusted(-8, -8, 8, 8)
-        rail_r = corner_r + 8
+        # ── Rail (wood/leather) ──
+        rail = table_rect.adjusted(-12, -12, 12, 12)
+        rail_r = corner_r + 12
+
+        # Outer shadow ring
+        shadow = rail.adjusted(-3, -3, 3, 3)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(60, 40, 20))
+        painter.setBrush(QColor(0, 0, 0, 120))
+        painter.drawRoundedRect(QRectF(shadow), rail_r + 3, rail_r + 3)
+
+        # Wood rail gradient — light highlight at top, dark in middle, warm at bottom
+        rail_grad = QLinearGradient(rail.left(), rail.top(), rail.left(), rail.bottom())
+        rail_grad.setColorAt(0.0,  QColor(115, 75, 28))
+        rail_grad.setColorAt(0.25, QColor(70,  44, 14))
+        rail_grad.setColorAt(0.75, QColor(55,  34, 10))
+        rail_grad.setColorAt(1.0,  QColor(88,  58, 20))
+        painter.setBrush(rail_grad)
+        painter.setPen(QPen(QColor(25, 15, 4), 1))
         painter.drawRoundedRect(QRectF(rail), rail_r, rail_r)
 
-        # Felt
-        painter.setBrush(QColor(39, 119, 60))
-        painter.drawRoundedRect(QRectF(table_rect), corner_r, corner_r)
+        # Thin bright rim on rail top edge
+        painter.setPen(QPen(QColor(160, 110, 50, 180), 1.5))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(rail.adjusted(1, 1, -1, -1)), rail_r - 1, rail_r - 1)
 
-        # Inner line
-        inner = table_rect.adjusted(4, 4, -4, -4)
-        inner_r = corner_r - 4
-        painter.setPen(QPen(QColor(50, 140, 70), 2))
+        # ── Felt with radial gradient ──
+        felt_path = QPainterPath()
+        felt_path.addRoundedRect(QRectF(table_rect), corner_r, corner_r)
+
+        radius = max(table_rect.width(), table_rect.height()) * 0.6
+        felt_grad = QRadialGradient(tcx, tcy - table_rect.height() * 0.1, radius)
+        felt_grad.setColorAt(0.0, QColor(62, 150, 82))   # bright centre
+        felt_grad.setColorAt(0.5, QColor(42, 122, 62))   # mid green
+        felt_grad.setColorAt(1.0, QColor(20,  75, 38))   # dark edge
+
+        painter.save()
+        painter.setClipPath(felt_path)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(felt_grad)
+        painter.drawRoundedRect(QRectF(table_rect), corner_r, corner_r)
+        painter.restore()
+
+        # ── Decorative inner line ──
+        inner = table_rect.adjusted(10, 10, -10, -10)
+        inner_r = max(corner_r - 10, 0)
+        painter.setPen(QPen(QColor(80, 175, 100, 160), 1.5))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(QRectF(inner), inner_r, inner_r)
 
@@ -2417,20 +2450,20 @@ class PokerTableWidget(QWidget):
         color = self.SUIT_CLR.get(suit, QColor(0, 0, 0))
         painter.setPen(color)
 
-        # Rank
-        rank_size = max(7, int(11 * scale))
+        # Rank — centred in top third
+        rank_size = max(8, int(15 * scale))
         if len(rank) > 1:
-            rank_size = max(6, int(9 * scale))
+            rank_size = max(7, int(13 * scale))
         painter.setFont(QFont("Segoe UI", rank_size, QFont.Weight.Bold))
-        rank_rect = QRectF(x + 1, y + 1, w - 2, h * 0.45)
-        painter.drawText(rank_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, rank)
+        rank_rect = QRectF(x + 1, y + h * 0.12, w - 2, h * 0.28)
+        painter.drawText(rank_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, rank)
 
-        # Suit symbol
-        suit_size = max(9, int(14 * scale))
-        painter.setFont(QFont("Segoe UI", suit_size))
+        # Suit symbol — centred in lower two-thirds
+        suit_size = max(11, int(22 * scale))
+        painter.setFont(QFont("Segoe UI", suit_size, QFont.Weight.Bold))
         sym = self.SUIT_SYM.get(suit, '?')
-        suit_rect = QRectF(x + 1, y + h * 0.35, w - 2, h * 0.55)
-        painter.drawText(suit_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, sym)
+        suit_rect = QRectF(x + 1, y + h * 0.38, w - 2, h * 0.57)
+        painter.drawText(suit_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, sym)
 
     def _draw_card_back(self, painter: QPainter, x, y, scale=1.0):
         w = self.CARD_W * scale
@@ -2537,16 +2570,12 @@ class PokerTableWidget(QWidget):
             av_bg  = QColor(50, 50, 50)
             fg     = QColor(215, 215, 215)
 
-        # ── Main box ──
-        if name == self._active_player:
-            painter.setPen(QPen(QColor(255, 215, 0), 3))
-        else:
-            painter.setPen(QPen(QColor(65, 65, 65), 1))
+        # ── Main box (fill only — border drawn last so it sits on top) ──
+        painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(box_bg)
         painter.drawRoundedRect(box_rect, 7, 7)
 
         # ── Bottom bar (clipped to box rounded shape) ──
-        from PySide6.QtGui import QPainterPath
         clip_path = QPainterPath()
         clip_path.addRoundedRect(box_rect, 7, 7)
         painter.save()
@@ -2666,6 +2695,12 @@ class PokerTableWidget(QWidget):
                 painter.setPen(QPen(QColor(220, 30, 30), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawRoundedRect(QRectF(ex, cards_y, cw, ch), 3, 3)
+
+        # ── Box border (drawn last so it overlays all fills) ──
+        if name == self._active_player:
+            painter.setPen(QPen(QColor(255, 255, 255), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(box_rect, 7, 7)
 
         # Dealer button
         if is_button:
