@@ -13,7 +13,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
-    QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush
+    QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush,
+    QLinearGradient
 )
 from typing import Dict, Optional, List, Callable, Set, Tuple
 from datetime import datetime
@@ -2206,7 +2207,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(4, 4, -4, -4)
+        rect = self.rect().adjusted(55, 45, -55, -45)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)
@@ -2249,7 +2250,10 @@ class PokerTableWidget(QWidget):
         painter.end()
 
     def _draw_background(self, painter: QPainter, rect):
-        painter.fillRect(rect, QColor(50, 50, 50))
+        grad = QLinearGradient(rect.left(), rect.top(), rect.left(), rect.bottom())
+        grad.setColorAt(0.0, QColor(8, 8, 8))      # black at top
+        grad.setColorAt(1.0, QColor(200, 200, 200)) # light grey at bottom
+        painter.fillRect(rect, grad)
 
     def _draw_table(self, painter: QPainter, rect):
         table_rect = rect.adjusted(35, 25, -35, -25)
@@ -2480,106 +2484,188 @@ class PokerTableWidget(QWidget):
         folded = bool(player.get('folded', False))
         participated = bool(player.get('participated', True))
 
-        box_w, box_h = 110, 78
+        # Layout: cards left | avatar right | dark bottom bar
+        box_w, box_h = 100, 92
+        bar_h = 38      # bottom name/stack bar height (fills gap below cards)
+        cw, ch = 26, 50 # card width / height
+        cgap = 3        # gap between the two cards
+        pad = 4         # outer padding
+
         box_x = cx - box_w / 2
         box_y = cy - box_h / 2
-        box_rect = QRectF(box_x, box_y, box_w, box_h)
 
-        # Shift box toward table center so the extra height grows inward
-        rect = self.rect().adjusted(4, 4, -4, -4)
-        tcx, tcy = rect.center().x(), rect.center().y()
-        dx = tcx - cx
-        dy = tcy - cy
+        # Shift box toward table centre so it grows inward
+        wrect = self.rect().adjusted(4, 4, -4, -4)
+        tcx, tcy = wrect.center().x(), wrect.center().y()
+        dx, dy = tcx - cx, tcy - cy
         dist = math.hypot(dx, dy)
         if dist > 1:
             shift = 6
             box_x += dx / dist * shift
             box_y += dy / dist * shift
-            box_rect = QRectF(box_x, box_y, box_w, box_h)
+        box_rect = QRectF(box_x, box_y, box_w, box_h)
 
-        # Compute card positions for hit areas
-        sc = 0.65
-        sw = self.CARD_W * sc
-        sh = self.CARD_H * sc
-        total_card_w = 2 * sw + self.CARD_GAP
-        card_area_x = box_x + (box_w - total_card_w) / 2
-        card_area_y = box_y + 32
+        # Sub-positions (all relative to shifted box_x / box_y)
+        cards_y = box_y + pad
+        card_x0 = box_x + pad
+        card_x1 = card_x0 + cw + cgap
+        avatar_x = card_x1 + cw + cgap
+        avatar_w = box_w - (avatar_x - box_x) - pad
+        bar_y = box_y + box_h - bar_h
+
+        # Card hit areas for mouse picking
         if seat > 0:
-            self._card_hit_areas[(seat, 0)] = QRectF(card_area_x, card_area_y, sw, sh)
-            self._card_hit_areas[(seat, 1)] = QRectF(card_area_x + sw + self.CARD_GAP, card_area_y, sw, sh)
+            self._card_hit_areas[(seat, 0)] = QRectF(card_x0, cards_y, cw, ch)
+            self._card_hit_areas[(seat, 1)] = QRectF(card_x1, cards_y, cw, ch)
 
         hero_name = self._find_hero_name()
 
+        # Colour scheme
         if folded:
-            bg = QColor(80, 80, 80, 180)
-            fg = QColor(160, 160, 160)
+            box_bg = QColor(55, 55, 55, 210)
+            bar_bg = QColor(30, 30, 30, 240)
+            av_bg  = QColor(45, 45, 45)
+            fg     = QColor(120, 120, 120)
         elif name == hero_name:
-            bg = QColor(30, 60, 120, 220)
-            fg = QColor(255, 255, 255)
+            box_bg = QColor(20, 50, 115, 235)
+            bar_bg = QColor(10, 28, 75, 250)
+            av_bg  = QColor(15, 40, 95)
+            fg     = QColor(255, 255, 255)
         else:
-            bg = QColor(40, 40, 40, 200)
-            fg = QColor(230, 230, 230)
+            box_bg = QColor(38, 38, 38, 225)
+            bar_bg = QColor(18, 18, 18, 245)
+            av_bg  = QColor(50, 50, 50)
+            fg     = QColor(215, 215, 215)
 
-        # Active player gets gold highlight border
+        # ── Main box ──
         if name == self._active_player:
             painter.setPen(QPen(QColor(255, 215, 0), 3))
         else:
-            painter.setPen(QPen(QColor(180, 180, 180), 1))
-        painter.setBrush(bg)
-        painter.drawRoundedRect(box_rect, 5, 5)
+            painter.setPen(QPen(QColor(65, 65, 65), 1))
+        painter.setBrush(box_bg)
+        painter.drawRoundedRect(box_rect, 7, 7)
+
+        # ── Bottom bar (clipped to box rounded shape) ──
+        from PySide6.QtGui import QPainterPath
+        clip_path = QPainterPath()
+        clip_path.addRoundedRect(box_rect, 7, 7)
+        painter.save()
+        painter.setClipPath(clip_path)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(bar_bg)
+        painter.drawRect(QRectF(box_x, bar_y, box_w, bar_h))
+        painter.restore()
+
+        # Separator line above bar
+        painter.setPen(QPen(QColor(55, 55, 55), 1))
+        painter.drawLine(QPointF(box_x + 4, bar_y), QPointF(box_x + box_w - 4, bar_y))
 
         # Name
         painter.setPen(fg)
-        painter.setFont(QFont("Segoe UI", 7, QFont.Weight.Bold))
-        display_name = name[:10] + '..' if len(name) > 12 else name
-        name_rect = QRectF(box_x + 2, box_y + 1, box_w - 4, 14)
-        painter.drawText(name_rect, Qt.AlignmentFlag.AlignCenter, display_name)
+        painter.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
+        display_name = name[:13] + '..' if len(name) > 15 else name
+        painter.drawText(QRectF(box_x + 3, bar_y + 5, box_w - 6, 14),
+                         Qt.AlignmentFlag.AlignCenter, display_name)
 
         # Stack
-        painter.setFont(QFont("Segoe UI", 6))
-        stack_rect = QRectF(box_x + 2, box_y + 15, box_w - 4, 12)
-        painter.drawText(stack_rect, Qt.AlignmentFlag.AlignCenter, f"${stack:.2f}")
+        painter.setFont(QFont("Segoe UI", 9))
+        painter.drawText(QRectF(box_x + 3, bar_y + 19, box_w - 6, 14),
+                         Qt.AlignmentFlag.AlignCenter, f"${stack:.2f}")
 
-        # Hole cards
-        sc = 0.65
-        sw = self.CARD_W * sc
-        sh = self.CARD_H * sc
+        # ── Avatar silhouette ──
+        av_rect = QRectF(avatar_x, cards_y, avatar_w, ch)
+        painter.setPen(QPen(QColor(55, 55, 55), 1))
+        painter.setBrush(av_bg)
+        painter.drawRoundedRect(av_rect, 4, 4)
+
+        if not folded:
+            hcx = avatar_x + avatar_w / 2
+            head_r = min(avatar_w * 0.22, ch * 0.26)  # capped so head stays inside box
+            head_cy = cards_y + head_r + 3             # 3px from top of card area
+            # Head
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(190, 150, 115))
+            painter.drawEllipse(QPointF(hcx, head_cy), head_r, head_r)
+            # Torso
+            shirt = QColor(50, 80, 160) if name == hero_name else QColor(140, 50, 50)
+            tw = avatar_w * 0.58
+            th = ch * 0.36
+            painter.setBrush(shirt)
+            painter.drawRoundedRect(
+                QRectF(hcx - tw / 2, head_cy + head_r + 1, tw, th), 3, 3)
+
+        # ── Hole cards ──
         hole_cards = self._parse_cards(hole_str)
-        card_y = box_y + 32
-        total = 2 * sw + self.CARD_GAP
-        card_x = cx - total / 2
+        is_positional = ',' in hole_str
+        parts = hole_str.split(',', 1) if is_positional else []
 
-        if ',' in hole_str:
-            # 2-slot positional format: each part is a card string or empty.
-            # Preserves which slot is missing (e.g. ',Kd' = left empty, right Kd).
-            parts = hole_str.split(',', 1)
-            for i, p in enumerate(parts[:2]):
-                p = p.strip()
-                cx2 = card_x + i * (sw + self.CARD_GAP)
-                if len(p) >= 2:
-                    self._draw_card_face(painter, cx2, card_y, p[:-1], p[-1], scale=sc)
-                elif not folded or self._edit_card == (seat, i):
-                    # Empty edit slot: skip for folded players unless actively editing that slot
-                    self._draw_empty_card_slot(painter, cx2, card_y, sw, sh)
-        elif hole_cards and len(hole_cards) == 1:
-            # Single card known (no positional info) — draw at slot 0
-            rank, suit = hole_cards[0]
-            self._draw_card_face(painter, card_x, card_y, rank, suit, scale=sc)
-            if not folded:
-                self._draw_empty_card_slot(painter, card_x + sw + self.CARD_GAP, card_y, sw, sh)
-        elif participated and not folded:
-            for i in range(2):
-                self._draw_card_back(painter, card_x + i * (sw + self.CARD_GAP), card_y, scale=sc)
+        def _draw_pc(px, rank_s, suit_s):
+            """Draw a face-up player card."""
+            cr = QRectF(px, cards_y, cw, ch)
+            sc = self.SUIT_CLR.get(suit_s, QColor(20, 20, 20))
+            painter.setPen(QPen(QColor(150, 150, 150), 1))
+            painter.setBrush(QColor(255, 255, 255))
+            painter.drawRoundedRect(cr, 3, 3)
+            painter.setPen(sc)
+            # Rank — centred at top, tight to edge
+            painter.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+            painter.drawText(QRectF(px + 1, cards_y + 2, cw - 2, ch * 0.34),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, rank_s)
+            # Suit symbol — fills remaining lower portion
+            sym = self.SUIT_SYM.get(suit_s, '?')
+            painter.setFont(QFont("Segoe UI", 19, QFont.Weight.Bold))
+            painter.drawText(QRectF(px + 1, cards_y + ch * 0.30, cw - 2, ch * 0.68),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, sym)
 
-        # Red border on active edit card slot
+        def _draw_back(px):
+            """Draw a card back."""
+            cr = QRectF(px, cards_y, cw, ch)
+            painter.setPen(QPen(QColor(70, 70, 70), 1))
+            painter.setBrush(QColor(110, 55, 44))
+            painter.drawRoundedRect(cr, 3, 3)
+            inner = cr.adjusted(3, 3, -3, -3)
+            painter.setPen(QPen(QColor(150, 82, 64), 1))
+            painter.setBrush(QColor(130, 65, 52))
+            painter.drawRoundedRect(inner, 2, 2)
+            painter.setPen(QPen(QColor(95, 44, 32), 1))
+            painter.drawLine(QPointF(px + 5, cards_y + 5),
+                             QPointF(px + cw - 5, cards_y + ch - 5))
+            painter.drawLine(QPointF(px + cw - 5, cards_y + 5),
+                             QPointF(px + 5, cards_y + ch - 5))
+
+        for slot in range(2):
+            px = card_x0 if slot == 0 else card_x1
+
+            # Resolve which card string to draw for this slot
+            card_str = ''
+            if is_positional:
+                card_str = parts[slot].strip() if slot < len(parts) else ''
+            elif len(hole_cards) == 2:
+                r, s = hole_cards[slot]
+                card_str = r + s
+            elif len(hole_cards) == 1 and slot == 0:
+                r, s = hole_cards[0]
+                card_str = r + s
+
+            if len(card_str) >= 2:
+                _draw_pc(px, card_str[:-1], card_str[-1])
+            elif is_positional:
+                if not folded or self._edit_card == (seat, slot):
+                    self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
+            elif len(hole_cards) == 1 and slot == 1:
+                if not folded:
+                    self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
+            elif participated and not folded:
+                _draw_back(px)
+
+        # Red border on active edit slot
         if self._edit_card and seat > 0:
             edit_seat, edit_idx = self._edit_card
             if edit_seat == seat:
-                ex = card_x + edit_idx * (sw + self.CARD_GAP)
-                r = self.CARD_R * sc
+                ex = card_x0 if edit_idx == 0 else card_x1
                 painter.setPen(QPen(QColor(220, 30, 30), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawRoundedRect(QRectF(ex, card_y, sw, sh), r, r)
+                painter.drawRoundedRect(QRectF(ex, cards_y, cw, ch), 3, 3)
 
         # Dealer button
         if is_button:

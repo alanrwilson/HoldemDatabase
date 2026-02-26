@@ -893,38 +893,49 @@ class PokerAnalyzerGUI(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         main_layout = QVBoxLayout(central)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(6, 6, 6, 6)
 
-        # --- Connection bar ---
+        # Status bar
+        self._status_label = QLabel("Not connected")
+        self._status_label.setStyleSheet("color: red; font-weight: bold;")
+        self.statusBar().addPermanentWidget(self._status_label)
+
+        # --- Tabs ---
+        self._tabs = QTabWidget()
+
+        # ── Connection tab ──
+        conn_tab = QWidget()
+        conn_outer = QVBoxLayout(conn_tab)
+        conn_outer.setContentsMargins(12, 12, 12, 12)
+
         conn_group = QGroupBox("Database Connection")
-        conn_outer = QVBoxLayout()
-        conn_group.setLayout(conn_outer)
+        conn_form = QVBoxLayout(conn_group)
 
         row1 = QHBoxLayout()
         row1.addWidget(QLabel("Host:"))
         self._host_edit = QLineEdit("localhost")
-        self._host_edit.setMaximumWidth(130)
+        self._host_edit.setMaximumWidth(160)
         row1.addWidget(self._host_edit)
 
         row1.addWidget(QLabel("Port:"))
         self._port_edit = QLineEdit("5432")
-        self._port_edit.setMaximumWidth(60)
+        self._port_edit.setMaximumWidth(70)
         row1.addWidget(self._port_edit)
 
         row1.addWidget(QLabel("Database:"))
         self._dbname_edit = QLineEdit("postgres")
-        self._dbname_edit.setMaximumWidth(130)
+        self._dbname_edit.setMaximumWidth(160)
         row1.addWidget(self._dbname_edit)
 
         row1.addWidget(QLabel("User:"))
         self._user_edit = QLineEdit("postgres")
-        self._user_edit.setMaximumWidth(130)
+        self._user_edit.setMaximumWidth(160)
         row1.addWidget(self._user_edit)
 
         row1.addWidget(QLabel("Password:"))
         self._password_edit = QLineEdit()
         self._password_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self._password_edit.setMaximumWidth(130)
+        self._password_edit.setMaximumWidth(160)
         self._password_edit.returnPressed.connect(self._connect_database)
         row1.addWidget(self._password_edit)
 
@@ -935,22 +946,15 @@ class PokerAnalyzerGUI(QMainWindow):
         conn_btn.clicked.connect(self._connect_database)
         row1.addWidget(conn_btn)
 
-        refresh_btn = QPushButton("Refresh")
+        refresh_btn = QPushButton("Refresh Data")
         refresh_btn.clicked.connect(self._refresh_data)
         row1.addWidget(refresh_btn)
 
         row1.addStretch()
-        conn_outer.addLayout(row1)
+        conn_form.addLayout(row1)
 
-        main_layout.addWidget(conn_group)
-
-        # Status bar
-        self._status_label = QLabel("Not connected")
-        self._status_label.setStyleSheet("color: red; font-weight: bold;")
-        self.statusBar().addPermanentWidget(self._status_label)
-
-        # --- Tabs ---
-        self._tabs = QTabWidget()
+        conn_outer.addWidget(conn_group)
+        conn_outer.addStretch()
 
         self._browser_tab = HandBrowserTab(self._get_connection_string)
         self._tabs.addTab(self._browser_tab, "Hand Browser")
@@ -970,6 +974,8 @@ class PokerAnalyzerGUI(QMainWindow):
         from poker_scenario import ScenarioTab
         self._scenario_tab = ScenarioTab()
         self._tabs.addTab(self._scenario_tab, "Scenario Builder")
+
+        self._tabs.addTab(conn_tab, "Connection")
 
         # Give browser and river tabs access to scenario tab for unified hand viewing
         self._browser_tab._scenario_tab = self._scenario_tab
