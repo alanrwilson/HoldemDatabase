@@ -24,7 +24,7 @@ from poker_database import (
     HandBrowserQuery, RiverAnalysisQuery, OpponentAnalysisQuery
 )
 from poker_widgets import (
-    HandDetailDialog, FilterFrame, DataTable, ProgressDialog
+    FilterFrame, DataTable, ProgressDialog
 )
 
 try:
@@ -557,12 +557,10 @@ class HandBrowserTab(QWidget):
             progress.close_dialog()
             all_ids = self._get_all_hand_ids()
             current_idx = all_ids.index(str(hand_id)) if str(hand_id) in all_ids else 0
-            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
-                                   connection_string_getter=self._get_conn_str,
-                                   hand_ids=all_ids,
-                                   hand_index=current_idx,
-                                   hand_detail_fetcher=self._fetch_hand_details)
-            dlg.exec()
+            self._scenario_tab.load_hand_data(
+                details, self._get_conn_str, all_ids, current_idx,
+                self._fetch_hand_details)
+            self._parent_tabs.setCurrentWidget(self._scenario_tab)
 
         def on_error(msg):
             progress.close_dialog()
@@ -746,12 +744,10 @@ class RiverAnalysisTab(QWidget):
             progress.close_dialog()
             all_ids = self._get_all_hand_ids()
             current_idx = all_ids.index(str(hand_id)) if str(hand_id) in all_ids else 0
-            dlg = HandDetailDialog(self, details, f"Hand Details - {hand_id}",
-                                   connection_string_getter=self._get_conn_str,
-                                   hand_ids=all_ids,
-                                   hand_index=current_idx,
-                                   hand_detail_fetcher=self._fetch_hand_details)
-            dlg.exec()
+            self._scenario_tab.load_hand_data(
+                details, self._get_conn_str, all_ids, current_idx,
+                self._fetch_hand_details)
+            self._parent_tabs.setCurrentWidget(self._scenario_tab)
 
         def on_error(msg):
             progress.close_dialog()
@@ -873,6 +869,22 @@ class PokerAnalyzerGUI(QMainWindow):
 
         self._build_ui()
         self._load_connection_settings()
+        self._auto_connect()
+
+    def _auto_connect(self):
+        """Try to connect using cached settings if a password is saved."""
+        if self._password_edit.text():
+            try:
+                conn_str = self._build_connection_string()
+                db = PokerDatabase(conn_str)
+                success, _ = db.test_connection()
+                if success:
+                    self._connection_string = conn_str
+                    self._db = db
+                    self._status_label.setText("Connected")
+                    self._status_label.setStyleSheet("color: green; font-weight: bold;")
+            except Exception:
+                pass  # silent fail — user can connect manually
 
     def _get_connection_string(self) -> str:
         return self._connection_string
@@ -955,6 +967,16 @@ class PokerAnalyzerGUI(QMainWindow):
         self._patterns_tab = ActionPatternsTab()
         self._tabs.addTab(self._patterns_tab, "Action Patterns")
 
+        from poker_scenario import ScenarioTab
+        self._scenario_tab = ScenarioTab()
+        self._tabs.addTab(self._scenario_tab, "Scenario Builder")
+
+        # Give browser and river tabs access to scenario tab for unified hand viewing
+        self._browser_tab._scenario_tab = self._scenario_tab
+        self._browser_tab._parent_tabs = self._tabs
+        self._river_tab._scenario_tab = self._scenario_tab
+        self._river_tab._parent_tabs = self._tabs
+
         main_layout.addWidget(self._tabs)
 
     # --- Connection settings persistence ---
@@ -1010,7 +1032,6 @@ class PokerAnalyzerGUI(QMainWindow):
                 self._status_label.setText("Connected")
                 self._status_label.setStyleSheet("color: green; font-weight: bold;")
                 self._save_connection_settings()
-                self._refresh_data()
             else:
                 self._status_label.setText("Connection failed")
                 self._status_label.setStyleSheet("color: red; font-weight: bold;")

@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
     QComboBox, QScrollArea, QSplitter, QCheckBox
 )
-from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel
+from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
     QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush
 )
@@ -109,8 +109,19 @@ class HandDetailDialog(QDialog):
         self._hero_engine = HybridRangeEngine(None)
         self._showdown_data_loaded = False
         self._locked_ranges = {}
+        self._current_ranges: Dict[str, Dict[str, float]] = {}  # last computed range per player
         # Increment version to invalidate any in-flight showdown workers
         self._hand_version = getattr(self, '_hand_version', 0) + 1
+
+        # Equity calculation state
+        self._equity_version = getattr(self, '_equity_version', 0) + 1
+        if not hasattr(self, '_equity_workers'):
+            self._equity_workers = []
+        if not hasattr(self, '_equity_timer'):
+            self._equity_timer = QTimer(self)
+            self._equity_timer.setSingleShot(True)
+            self._equity_timer.setInterval(200)
+            self._equity_timer.timeout.connect(self._run_equity_calc)
 
         self._compute_player_info()
 
@@ -880,6 +891,7 @@ class HandDetailDialog(QDialog):
         """Handle opponent change in the dropdown."""
         self._update_range_for_player(name)
         self._update_lock_button_states()
+        self._trigger_equity_calc()
 
     def _refresh_all_ranges(self):
         """Update range displays for both Hero and current opponent."""
@@ -888,6 +900,7 @@ class HandDetailDialog(QDialog):
         if opponent:
             self._update_range_for_player(opponent)
         self._update_lock_button_states()
+        self._trigger_equity_calc()
 
     def _get_current_street(self) -> str:
         """Determine the current street from the action index."""
@@ -933,6 +946,7 @@ class HandDetailDialog(QDialog):
                 if not self._locked_ranges[player_name]:
                     del self._locked_ranges[player_name]
         self._update_range_for_player(player_name)
+        self._trigger_equity_calc()
 
     def _on_cell_toggled(self, player_name: str, row: int, col: int):
         """Handle a cell click on a range grid — toggle hand weight."""
@@ -956,6 +970,7 @@ class HandDetailDialog(QDialog):
             locked[hand] = 1.0
 
         self._update_range_for_player(player_name)
+        self._trigger_equity_calc()
 
     def _compute_range_at_street(self, player_name: str, target_street: str) -> Dict[str, float]:
         """Compute the auto-narrowed range for a player at the END of a given street.
@@ -1124,6 +1139,9 @@ class HandDetailDialog(QDialog):
         if effective_street in locked_for and not street_locked:
             narrower.set_range(locked_for[effective_street])
 
+        # Store the current range for equity calculations
+        self._current_ranges[player_name] = narrower.range
+
         grid_weights = narrower.get_grid_weights()
         stats = narrower.get_range_stats()
         top_hands = narrower.get_top_hands(15)
@@ -1145,6 +1163,103 @@ class HandDetailDialog(QDialog):
                         break
 
         panel.update_range(grid_weights, stats, top_hands, source, highlight)
+
+    # ---- Equity calculation ----
+
+    def _get_current_board(self) -> List[str]:
+        """Return board cards visible at the current action index."""
+        current_street = ''
+        num_actions = len(self._actions)
+        replay_end = min(self._action_index, num_actions - 1)
+        for i in range(replay_end + 1):
+            street = self._actions[i].get('street', '').lower()
+            if street:
+                current_street = street
+        # Showdown: show full board
+        if self._action_index >= num_actions:
+            return list(self._all_board_card_strs)
+        if current_street == 'river':
+            return self._all_board_card_strs[:5]
+        elif current_street == 'turn':
+            return self._all_board_card_strs[:4]
+        elif current_street == 'flop':
+            return self._all_board_card_strs[:3]
+        return []
+
+    def _trigger_equity_calc(self):
+        """Start debounce timer for equity calculation; show '...' immediately."""
+        self._equity_version += 1
+        self._hero_panel.set_equity(None)
+        self._opponent_panel.set_equity(None)
+        # Show placeholder text
+        self._hero_panel._equity_label.setText("Equity: calculating...")
+        self._opponent_panel._equity_label.setText("Equity: calculating...")
+        self._equity_timer.start()
+
+    def _run_equity_calc(self):
+        """Timer callback — launch equity worker with current state."""
+        opponent = self._opponent_panel.current_opponent()
+        if not opponent or opponent not in self._opponent_info:
+            self._hero_panel.set_equity(None)
+            self._opponent_panel.set_equity(None)
+            return
+
+        # Use the ranges already computed by _update_range_for_player
+        hero_range = self._current_ranges.get('Hero', {})
+        villain_range = self._current_ranges.get(opponent, {})
+
+        if not hero_range or not villain_range:
+            self._hero_panel.set_equity(None)
+            self._opponent_panel.set_equity(None)
+            return
+
+        board = self._get_current_board()
+        dead_cards = self._get_hero_dead_cards()
+
+        # Check if hero's exact hole cards are known
+        hero_hand = None
+        hc = self._hero_info.get('hole_cards', '')
+        if hc:
+            parts = [c.strip() for c in hc.split(',') if c.strip()]
+            if len(parts) == 2:
+                hero_hand = (parts[0], parts[1])
+
+        version = self._equity_version
+
+        class _EquityWorker(QThread):
+            resultReady = Signal(float, float, float, int)
+
+            def __init__(self, h_range, v_range, brd, dead, h_hand, ver):
+                super().__init__()
+                self._h_range = h_range
+                self._v_range = v_range
+                self._board = brd
+                self._dead = dead
+                self._h_hand = h_hand
+                self._version = ver
+
+            def run(self):
+                from poker_eval import calculate_equity
+                h, v, t = calculate_equity(
+                    self._h_range, self._v_range, self._board,
+                    dead_cards=self._dead, hero_hand=self._h_hand,
+                    num_trials=10000,
+                )
+                self.resultReady.emit(h, v, t, self._version)
+
+        worker = _EquityWorker(hero_range, villain_range, board, dead_cards,
+                               hero_hand, version)
+        worker.resultReady.connect(self._on_equity_result)
+        self._equity_workers.append(worker)
+        worker.start()
+
+    def _on_equity_result(self, hero_eq: float, villain_eq: float,
+                          tie_pct: float, version: int):
+        """Handle equity result from background worker."""
+        if version != self._equity_version:
+            return  # stale result
+        self._hero_panel.set_equity(hero_eq * 100)
+        self._opponent_panel.set_equity(villain_eq * 100)
 
     def _update_lock_button_states(self):
         """Sync lock button checked states with _locked_ranges for both panels."""
@@ -1635,6 +1750,7 @@ class EditableRangePanel(QWidget):
     playerChanged = Signal(str)
     cellToggled = Signal(int, int)
     streetLockChanged = Signal(str, bool)
+    useRangeChanged = Signal(bool)
 
     def __init__(self, parent=None, mode='opponent'):
         super().__init__(parent)
@@ -1647,28 +1763,44 @@ class EditableRangePanel(QWidget):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(4)
 
-        # Title / selector row
+        # Title / selector row with equity
+        header_row = QHBoxLayout()
+        header_row.setSpacing(6)
+
         if self._mode == 'hero':
             self._title_label = QLabel("Hero")
             self._title_label.setStyleSheet("font-weight: bold; font-size: 11px;")
-            self._title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(self._title_label)
+            header_row.addWidget(self._title_label)
             self._combo = None
         else:
-            header_row = QHBoxLayout()
-            header_row.setSpacing(6)
             title = QLabel("Opponent:")
             title.setStyleSheet("font-weight: bold; font-size: 11px;")
-            header_row.addStretch()
             header_row.addWidget(title)
             self._combo = QComboBox()
             self._combo.setMaximumWidth(140)
             self._combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
             self._combo.currentTextChanged.connect(self._on_player_changed)
             header_row.addWidget(self._combo)
-            header_row.addStretch()
-            layout.addLayout(header_row)
             self._title_label = None
+
+        # Equity label in header (close to name)
+        self._equity_label = QLabel("Equity: --")
+        self._equity_label.setStyleSheet(
+            "font-weight: bold; font-size: 11px; color: #999; margin-left: 8px;"
+        )
+        header_row.addWidget(self._equity_label)
+
+        # "Use range" checkbox — when checked, use estimated range instead of known cards
+        self._use_range_cb = QCheckBox("Use range")
+        self._use_range_cb.setStyleSheet("font-size: 10px; margin-left: 6px;")
+        self._use_range_cb.setToolTip("Use estimated range instead of known hole cards")
+        self._use_range_cb.toggled.connect(self._on_use_range_toggled)
+        self._use_range_cb.setVisible(False)  # shown only when player has known cards
+        header_row.addWidget(self._use_range_cb)
+
+        header_row.addStretch()
+
+        layout.addLayout(header_row)
 
         # Street lock buttons row
         lock_layout = QHBoxLayout()
@@ -1702,6 +1834,8 @@ class EditableRangePanel(QWidget):
         self._stats_label.setFixedHeight(16)
         self._stats_label.setStyleSheet("font-size: 10px; padding: 1px;")
         layout.addWidget(self._stats_label)
+
+        # (Equity label is in header row above)
 
         # Top hands list
         self._top_hands_label = QLabel("")
@@ -1749,7 +1883,18 @@ class EditableRangePanel(QWidget):
         if name:
             self.playerChanged.emit(name)
 
+    def _on_use_range_toggled(self, checked: bool):
+        self.useRangeChanged.emit(checked)
+
     # ---- Public API ----
+
+    def set_has_known_cards(self, has_cards: bool):
+        """Show/hide the 'Use range' checkbox based on whether player has known cards."""
+        self._use_range_cb.setVisible(has_cards)
+
+    def use_range(self) -> bool:
+        """Return True if user wants estimated range instead of known cards."""
+        return self._use_range_cb.isChecked()
 
     def set_player_label(self, text: str):
         """For hero mode: update the title label text."""
@@ -1824,18 +1969,44 @@ class EditableRangePanel(QWidget):
 
         self._source_label.setText(source_label)
 
+    def set_equity(self, pct: Optional[float]):
+        """Set the equity label. None or negative → '--', else show percentage."""
+        if pct is None or pct < 0:
+            self._equity_label.setText("Equity: --")
+            self._equity_label.setStyleSheet(
+                "font-weight: bold; font-size: 11px; color: #999; padding: 1px;"
+            )
+        else:
+            self._equity_label.setText(f"Equity: {pct:.1f}%")
+            if pct > 50:
+                color = "#4CAF50"  # green
+            elif pct < 50:
+                color = "#F44336"  # red
+            else:
+                color = "#999"
+            self._equity_label.setStyleSheet(
+                f"font-weight: bold; font-size: 11px; color: {color}; padding: 1px;"
+            )
+
     def clear_range(self):
         """Clear all range display."""
         empty = [[0.0] * 13 for _ in range(13)]
         self._grid.set_weights(empty)
         self._grid.clear_highlight()
         self._stats_label.setText("Range: -- (-- combos)")
+        self._equity_label.setText("Equity: --")
+        self._equity_label.setStyleSheet(
+            "font-weight: bold; font-size: 11px; color: #999; padding: 1px;"
+        )
         self._top_hands_label.setText("")
         self._source_label.setText("")
 
 
 class PokerTableWidget(QWidget):
     """Visual poker table widget drawn with QPainter."""
+
+    playerCardClicked = Signal(int, int)   # emits (seat_number, card_index 0 or 1)
+    boardCardClicked = Signal(str, int)  # emits (board_key, card_idx_within_street)
 
     CARD_W = 48
     CARD_H = 66
@@ -1857,7 +2028,9 @@ class PokerTableWidget(QWidget):
     def __init__(self, parent=None, hand_data: Dict = None):
         super().__init__(parent)
         self.hand_data = hand_data or {}
-        self.setMinimumSize(400, 280)
+        self._card_hit_areas: Dict[Tuple[int, int], QRectF] = {}  # (seat, card_idx) -> rect
+        self._board_hit_areas: Dict[Tuple[str, int], QRectF] = {}  # (board_key, card_idx) -> rect
+        self.setMinimumSize(200, 120)
         from PySide6.QtWidgets import QSizePolicy
         sp = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sp.setRetainSizeWhenHidden(True)
@@ -1875,6 +2048,8 @@ class PokerTableWidget(QWidget):
             self._seat_map[int(p.get('seat_number', 0))] = p
 
         self._active_player: Optional[str] = None
+        self._edit_card: Optional[Tuple[int, int]] = None  # (seat, card_idx) with red border
+        self._edit_board_card: Optional[Tuple[str, int]] = None  # (board_key, card_idx) with red border
         self._player_bets: Dict[str, float] = {}
         self._player_winnings: Dict[str, float] = {}
         self._display_stacks: Dict[str, float] = {}
@@ -1884,6 +2059,19 @@ class PokerTableWidget(QWidget):
     def sizeHint(self):
         from PySide6.QtCore import QSize
         return QSize(500, 350)
+
+    def mousePressEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        pos = event.position()
+        for (seat, card_idx), hit_rect in self._card_hit_areas.items():
+            if hit_rect.contains(pos.x(), pos.y()):
+                self.playerCardClicked.emit(seat, card_idx)
+                return
+        for (board_key, card_idx), hit_rect in self._board_hit_areas.items():
+            if hit_rect.contains(pos.x(), pos.y()):
+                self.boardCardClicked.emit(board_key, card_idx)
+                return
 
     def set_hand_data(self, hand_data: Dict):
         """Replace hand data and reset all display state."""
@@ -1928,6 +2116,19 @@ class PokerTableWidget(QWidget):
     def set_active_player(self, name: Optional[str]):
         """Set the highlighted active player (None to clear)."""
         self._active_player = name
+        self.update()
+
+    def set_edit_card(self, seat: Optional[int], card_idx: int = 0):
+        """Set which card slot has a red edit border (None to clear)."""
+        if seat is None:
+            self._edit_card = None
+        else:
+            self._edit_card = (seat, card_idx)
+        self.update()
+
+    def set_edit_board_card(self, board_key: Optional[str], card_idx: int = 0):
+        """Set which community card slot has a red edit border (None to clear)."""
+        self._edit_board_card = (board_key, card_idx) if board_key else None
         self.update()
 
     def set_player_bet(self, player_name: str, amount: float):
@@ -2012,11 +2213,12 @@ class PokerTableWidget(QWidget):
         self._draw_pot(painter, rect)
         self._draw_community_cards(painter, rect)
 
+        self._card_hit_areas.clear()
         positions = self._get_seat_positions(rect)
         for seat, (px, py) in positions.items():
             player = self._seat_map.get(seat)
             if player:
-                self._draw_player(painter, px, py, player, seat == self._button_seat)
+                self._draw_player(painter, px, py, player, seat == self._button_seat, seat=seat)
 
         # Draw player bets (chips between player and center)
         table_cx = rect.center().x()
@@ -2140,16 +2342,63 @@ class PokerTableWidget(QWidget):
             self._draw_chip_stack(painter, pot_cx, chips_y, self._main_pot, large=True)
 
     def _draw_community_cards(self, painter: QPainter, rect):
-        if not self._board_cards:
-            return
-        n = len(self._board_cards)
-        total_w = n * self.CARD_W + (n - 1) * self.CARD_GAP
-        sx = rect.center().x() - total_w / 2
-        cy = rect.center().y() - self.CARD_H / 2 + 8
+        self._board_hit_areas.clear()
 
-        for i, (rank, suit) in enumerate(self._board_cards):
+        # Map absolute board position → (street_key, card_idx_within_street)
+        _POS_TO_KEY = [
+            ('board_flop', 0), ('board_flop', 1), ('board_flop', 2),
+            ('board_turn', 0), ('board_river', 0),
+        ]
+
+        board_cx = rect.center().x()
+        board_cy = rect.center().y() - self.CARD_H / 2 + 8
+        edit = self._edit_board_card  # Optional[Tuple[str, int]]
+
+        # Determine absolute position of the edit slot (if any)
+        edit_abs = -1
+        if edit:
+            ek, ei = edit
+            if ek == 'board_flop':
+                edit_abs = ei
+            elif ek == 'board_turn':
+                edit_abs = 3
+            elif ek == 'board_river':
+                edit_abs = 4
+
+        n = len(self._board_cards)
+        num_slots = max(n, edit_abs + 1 if edit_abs >= 0 else 0)
+
+        if num_slots == 0:
+            # Empty board — show a clickable empty flop area
+            empty_w = 3 * self.CARD_W + 2 * self.CARD_GAP
+            self._board_hit_areas[('board_flop', 0)] = QRectF(
+                board_cx - empty_w / 2, board_cy, empty_w, self.CARD_H)
+            return
+
+        total_w = num_slots * self.CARD_W + (num_slots - 1) * self.CARD_GAP
+        sx = board_cx - total_w / 2
+
+        for i in range(num_slots):
+            if i >= len(_POS_TO_KEY):
+                break
+            slot_key = _POS_TO_KEY[i]
             x = sx + i * (self.CARD_W + self.CARD_GAP)
-            self._draw_card_face(painter, x, cy, rank, suit)
+            hit_rect = QRectF(x, board_cy, self.CARD_W, self.CARD_H)
+            self._board_hit_areas[slot_key] = hit_rect
+
+            card = self._board_cards[i] if i < n else None
+            if card is None:
+                self._draw_empty_card_slot(painter, x, board_cy, self.CARD_W, self.CARD_H)
+            else:
+                rank, suit = card
+                self._draw_card_face(painter, x, board_cy, rank, suit)
+
+            # Red border on the active edit slot
+            if edit and slot_key == edit:
+                r = self.CARD_R
+                painter.setPen(QPen(QColor(220, 30, 30), 2.5))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(QRectF(x, board_cy, self.CARD_W, self.CARD_H), r, r)
 
     def _draw_card_face(self, painter: QPainter, x, y, rank, suit, scale=1.0):
         w = self.CARD_W * scale
@@ -2205,7 +2454,26 @@ class PokerTableWidget(QWidget):
             QPointF(x + 6 * scale, y + h - 6 * scale),
         )
 
-    def _draw_player(self, painter: QPainter, cx, cy, player: Dict, is_button: bool):
+    def _draw_empty_card_slot(self, painter: QPainter, x, y, w, h):
+        """Draw a hatched empty card slot indicating a removable/editable card."""
+        r = self.CARD_R * (w / self.CARD_W)
+        card_rect = QRectF(x, y, w, h)
+
+        painter.setPen(QPen(QColor(100, 100, 100), 1))
+        painter.setBrush(QColor(140, 80, 60, 160))
+        painter.drawRoundedRect(card_rect, r, r)
+
+        # Diagonal hatching lines
+        painter.setPen(QPen(QColor(180, 140, 100), 1))
+        step = 5
+        for offset in range(0, int(w + h), step):
+            x1 = x + min(offset, w)
+            y1 = y + max(0, offset - w)
+            x2 = x + max(0, offset - h)
+            y2 = y + min(offset, h)
+            painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+
+    def _draw_player(self, painter: QPainter, cx, cy, player: Dict, is_button: bool, seat: int = 0):
         name = player.get('player_name', '???')
         stack = self._display_stacks.get(name, float(player.get('starting_stack', 0) or 0))
         hole_str = player.get('hole_cards', '') or ''
@@ -2228,6 +2496,17 @@ class PokerTableWidget(QWidget):
             box_x += dx / dist * shift
             box_y += dy / dist * shift
             box_rect = QRectF(box_x, box_y, box_w, box_h)
+
+        # Compute card positions for hit areas
+        sc = 0.65
+        sw = self.CARD_W * sc
+        sh = self.CARD_H * sc
+        total_card_w = 2 * sw + self.CARD_GAP
+        card_area_x = box_x + (box_w - total_card_w) / 2
+        card_area_y = box_y + 32
+        if seat > 0:
+            self._card_hit_areas[(seat, 0)] = QRectF(card_area_x, card_area_y, sw, sh)
+            self._card_hit_areas[(seat, 1)] = QRectF(card_area_x + sw + self.CARD_GAP, card_area_y, sw, sh)
 
         hero_name = self._find_hero_name()
 
@@ -2267,17 +2546,40 @@ class PokerTableWidget(QWidget):
         sh = self.CARD_H * sc
         hole_cards = self._parse_cards(hole_str)
         card_y = box_y + 32
+        total = 2 * sw + self.CARD_GAP
+        card_x = cx - total / 2
 
-        if hole_cards and len(hole_cards) == 2:
-            total = 2 * sw + self.CARD_GAP
-            card_x = cx - total / 2
-            for i, (rank, suit) in enumerate(hole_cards):
-                self._draw_card_face(painter, card_x + i * (sw + self.CARD_GAP), card_y, rank, suit, scale=sc)
+        if ',' in hole_str:
+            # 2-slot positional format: each part is a card string or empty.
+            # Preserves which slot is missing (e.g. ',Kd' = left empty, right Kd).
+            parts = hole_str.split(',', 1)
+            for i, p in enumerate(parts[:2]):
+                p = p.strip()
+                cx2 = card_x + i * (sw + self.CARD_GAP)
+                if len(p) >= 2:
+                    self._draw_card_face(painter, cx2, card_y, p[:-1], p[-1], scale=sc)
+                elif not folded or self._edit_card == (seat, i):
+                    # Empty edit slot: skip for folded players unless actively editing that slot
+                    self._draw_empty_card_slot(painter, cx2, card_y, sw, sh)
+        elif hole_cards and len(hole_cards) == 1:
+            # Single card known (no positional info) — draw at slot 0
+            rank, suit = hole_cards[0]
+            self._draw_card_face(painter, card_x, card_y, rank, suit, scale=sc)
+            if not folded:
+                self._draw_empty_card_slot(painter, card_x + sw + self.CARD_GAP, card_y, sw, sh)
         elif participated and not folded:
-            total = 2 * sw + self.CARD_GAP
-            card_x = cx - total / 2
             for i in range(2):
                 self._draw_card_back(painter, card_x + i * (sw + self.CARD_GAP), card_y, scale=sc)
+
+        # Red border on active edit card slot
+        if self._edit_card and seat > 0:
+            edit_seat, edit_idx = self._edit_card
+            if edit_seat == seat:
+                ex = card_x + edit_idx * (sw + self.CARD_GAP)
+                r = self.CARD_R * sc
+                painter.setPen(QPen(QColor(220, 30, 30), 2.5))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(QRectF(ex, card_y, sw, sh), r, r)
 
         # Dealer button
         if is_button:
