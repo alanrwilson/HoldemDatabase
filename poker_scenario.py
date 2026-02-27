@@ -18,10 +18,10 @@ from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent
 from typing import Dict, List, Optional, Set, Tuple
 
 from poker_ranges import (
-    HAND_GRID, RANKS, SUITS, TheoreticalRanges, RangeNarrower,
-    HybridRangeEngine, cards_to_canonical
+    HAND_GRID, RANKS, SUITS, ALL_CANONICAL, PREFLOP_HAND_RANK,
+    TheoreticalRanges, RangeNarrower, HybridRangeEngine, cards_to_canonical
 )
-from poker_widgets import PokerTableWidget, EditableRangePanel
+from poker_widgets import PokerTableWidget, EditableRangePanel, MiniRangeGrid
 
 
 # ---------------------------------------------------------------------------
@@ -248,6 +248,196 @@ class PlayerEditDialog(QDialog):
 
 
 # ---------------------------------------------------------------------------
+# _parse_card_text
+# ---------------------------------------------------------------------------
+
+def _parse_card_text(text: str):
+    """Parse 'AsKh' → (['As','Kh'], None) or (None, 'error message')."""
+    _RANKS = 'AKQJT98765432'
+    _SUITS = 'shdc'
+    text = text.strip().replace(' ', '')
+    if not text:
+        return [], None
+    cards = []
+    i = 0
+    while i < len(text):
+        if i + 1 >= len(text):
+            return None, f"Incomplete card at char {i + 1}"
+        rank = text[i].upper()
+        suit = text[i + 1].lower()
+        if rank not in _RANKS:
+            return None, f"Invalid rank '{text[i]}'"
+        if suit not in _SUITS:
+            return None, f"Invalid suit '{text[i + 1]}'"
+        cards.append(rank + suit)
+        i += 2
+    return cards, None
+
+
+# ---------------------------------------------------------------------------
+# QuickSetupDialog
+# ---------------------------------------------------------------------------
+
+class QuickSetupDialog(QDialog):
+    """Type hands quickly — e.g. 'AsKh' for Ace-of-spades + King-of-hearts."""
+
+    def __init__(self, player_seats: List[Tuple[int, str]],
+                 card_assignments: Dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Quick Card Setup")
+        self.setMinimumWidth(380)
+
+        self._player_seats = player_seats
+        self._inputs: Dict[str, QLineEdit] = {}
+        self._status: Dict[str, QLabel] = {}
+
+        layout = QVBoxLayout(self)
+
+        # --- Player rows ---
+        for seat, name in player_seats:
+            key = f'player_{seat}'
+            row = QHBoxLayout()
+            lbl = QLabel(name)
+            lbl.setFixedWidth(90)
+            row.addWidget(lbl)
+            le = QLineEdit()
+            le.setPlaceholderText("e.g. AsKh")
+            le.setFixedWidth(120)
+            # Pre-fill from existing assignments (skip None slots)
+            existing = card_assignments.get(key, [])
+            le.setText(''.join(c for c in existing if c))
+            self._inputs[key] = le
+            row.addWidget(le)
+            st = QLabel()
+            st.setFixedWidth(120)
+            self._status[key] = st
+            row.addWidget(st)
+            layout.addLayout(row)
+
+        # --- Separator ---
+        sep = QLabel()
+        sep.setFrameShape(QLabel.Shape.HLine)
+        sep.setStyleSheet("color: #888;")
+        layout.addWidget(sep)
+
+        # --- Board row ---
+        board_key = 'board'
+        row = QHBoxLayout()
+        lbl = QLabel("Board")
+        lbl.setFixedWidth(90)
+        row.addWidget(lbl)
+        le = QLineEdit()
+        le.setPlaceholderText("e.g. AhKdQcJsTs")
+        le.setFixedWidth(120)
+        # Pre-fill board from existing assignments
+        flop = card_assignments.get('board_flop', [])
+        turn = card_assignments.get('board_turn', [])
+        river = card_assignments.get('board_river', [])
+        all_board = [c for c in flop + turn + river if c]
+        le.setText(''.join(all_board))
+        self._inputs[board_key] = le
+        row.addWidget(le)
+        st = QLabel()
+        st.setFixedWidth(120)
+        self._status[board_key] = st
+        row.addWidget(st)
+        layout.addLayout(row)
+
+        # --- Separator ---
+        sep2 = QLabel()
+        sep2.setFrameShape(QLabel.Shape.HLine)
+        sep2.setStyleSheet("color: #888;")
+        layout.addWidget(sep2)
+
+        # --- Buttons ---
+        btn_row = QHBoxLayout()
+        clear_btn = QPushButton("Clear All")
+        clear_btn.clicked.connect(self._clear_all)
+        btn_row.addWidget(clear_btn)
+        btn_row.addStretch()
+        cancel_btn = QPushButton("Cancel")
+        cancel_btn.clicked.connect(self.reject)
+        btn_row.addWidget(cancel_btn)
+        self._ok_btn = QPushButton("OK")
+        self._ok_btn.setDefault(True)
+        self._ok_btn.clicked.connect(self.accept)
+        btn_row.addWidget(self._ok_btn)
+        layout.addLayout(btn_row)
+
+        # Connect validation to all inputs
+        for le in self._inputs.values():
+            le.textChanged.connect(self._validate)
+
+        self._validate()
+
+    # ------------------------------------------------------------------
+
+    def _validate(self):
+        seen: Dict[str, str] = {}  # card → field key that first claimed it
+        has_error = False
+
+        for key, le in self._inputs.items():
+            max_cards = 5 if key == 'board' else 2
+            cards, err = _parse_card_text(le.text())
+            st = self._status[key]
+
+            if err:
+                st.setText(err)
+                st.setStyleSheet("color: red; font-size: 9px;")
+                has_error = True
+                continue
+
+            if len(cards) > max_cards:
+                msg = f"Max {max_cards} cards"
+                st.setText(msg)
+                st.setStyleSheet("color: red; font-size: 9px;")
+                has_error = True
+                continue
+
+            # Check duplicates
+            dup = None
+            for c in cards:
+                if c in seen:
+                    dup = c
+                    break
+                seen[c] = key
+
+            if dup:
+                st.setText(f"Duplicate: {dup}")
+                st.setStyleSheet("color: red; font-size: 9px;")
+                has_error = True
+            elif cards:
+                st.setText("\u2713")
+                st.setStyleSheet("color: green; font-weight: bold;")
+            else:
+                st.setText("")
+                st.setStyleSheet("")
+
+        self._ok_btn.setEnabled(not has_error)
+
+    def _clear_all(self):
+        for le in self._inputs.values():
+            le.clear()
+
+    def get_assignments(self) -> Dict[str, List[str]]:
+        result: Dict[str, List[str]] = {}
+        for key, le in self._inputs.items():
+            cards, _ = _parse_card_text(le.text())
+            if not cards:
+                continue
+            if key == 'board':
+                if len(cards) >= 3:
+                    result['board_flop'] = cards[0:3]
+                if len(cards) >= 4:
+                    result['board_turn'] = [cards[3]]
+                if len(cards) >= 5:
+                    result['board_river'] = [cards[4]]
+            else:
+                result[key] = cards
+        return result
+
+
+# ---------------------------------------------------------------------------
 # ScenarioTab (unified builder + analyzer)
 # ---------------------------------------------------------------------------
 
@@ -299,6 +489,11 @@ class ScenarioTab(QWidget):
         self._hand_detail_fetcher = None
         self._hand_version: int = 0
         self._showdown_workers: list = []
+
+        # Mini grid state
+        self._mini_grids: Dict[str, MiniRangeGrid] = {}
+        self._active_range_player: str = 'Hero'
+        self._mini_col: Optional[QVBoxLayout] = None   # set in _build_ui
 
         self._build_ui()
         self._on_player_count_changed()
@@ -353,6 +548,10 @@ class ScenarioTab(QWidget):
         edit_btn = QPushButton("Edit Players...")
         edit_btn.clicked.connect(self._edit_players)
         setup.addWidget(edit_btn)
+
+        quick_btn = QPushButton("Quick Cards...")
+        quick_btn.clicked.connect(self._open_quick_setup)
+        setup.addWidget(quick_btn)
 
         setup.addStretch()
         main.addLayout(setup)
@@ -638,32 +837,62 @@ class ScenarioTab(QWidget):
         range_row.setContentsMargins(0, 0, 0, 0)
         range_row.setSpacing(4)
 
+        # LEFT: scrollable column of mini grids
+        mini_container = QWidget()
+        mini_container.setFixedWidth(92)
+        self._mini_col = QVBoxLayout(mini_container)
+        self._mini_col.setContentsMargins(2, 2, 2, 2)
+        self._mini_col.setSpacing(4)
+        self._mini_col.setAlignment(Qt.AlignmentFlag.AlignTop)
+        mini_scroll = QScrollArea()
+        mini_scroll.setWidget(mini_container)
+        mini_scroll.setWidgetResizable(True)
+        mini_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        mini_scroll.setFixedWidth(96)
+        mini_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        range_row.addWidget(mini_scroll)
+
+        # RIGHT: hero + opponent panels (only one visible at a time)
         self._hero_panel = EditableRangePanel(mode='hero')
-        self._hero_panel.cellToggled.connect(
-            lambda r, c: self._on_cell_toggled('Hero', r, c))
+        self._hero_panel.cellWeightChanged.connect(
+            lambda r, c, w: self._on_cell_weight_changed('Hero', r, c, w))
         self._hero_panel.streetLockChanged.connect(
             lambda st, locked: self._on_street_lock('Hero', st, locked))
+        self._hero_panel.rangePercentChanged.connect(
+            lambda pct: self._on_range_pct_changed('Hero', pct))
         self._hero_panel.useRangeChanged.connect(
             lambda _: self._on_use_range_changed())
-        range_row.addWidget(self._hero_panel)
 
         self._opponent_panel = EditableRangePanel(mode='opponent')
-        self._opponent_panel.cellToggled.connect(
-            lambda r, c: self._on_cell_toggled(
-                self._opponent_panel.current_opponent(), r, c))
+        self._opponent_panel.cellWeightChanged.connect(
+            lambda r, c, w: self._on_cell_weight_changed(
+                self._opponent_panel.current_opponent(), r, c, w))
         self._opponent_panel.streetLockChanged.connect(
             lambda st, locked: self._on_street_lock(
                 self._opponent_panel.current_opponent(), st, locked))
+        self._opponent_panel.rangePercentChanged.connect(
+            lambda pct: self._on_range_pct_changed(
+                self._opponent_panel.current_opponent(), pct))
         self._opponent_panel.playerChanged.connect(self._on_opponent_selected)
         self._opponent_panel.useRangeChanged.connect(
             lambda _: self._on_use_range_changed())
-        range_row.addWidget(self._opponent_panel)
+        self._opponent_panel.hide()   # hero shown by default
+
+        panel_container = QWidget()
+        panel_layout = QVBoxLayout(panel_container)
+        panel_layout.setContentsMargins(0, 0, 0, 0)
+        panel_layout.addWidget(self._hero_panel)
+        panel_layout.addWidget(self._opponent_panel)
+        range_row.addWidget(panel_container, stretch=1)
 
         range_scroll = QScrollArea()
         range_scroll.setWidget(range_inner)
         range_scroll.setWidgetResizable(True)
         range_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         v_splitter.addWidget(range_scroll)
+
+        # Add Hero mini grid now that _mini_col exists
+        self._add_mini_grid('Hero')
 
         v_splitter.setStretchFactor(0, 50)  # table
         v_splitter.setStretchFactor(1, 0)   # action buttons (fixed)
@@ -751,6 +980,31 @@ class ScenarioTab(QWidget):
             self._refresh_act_player_combo()
             self._rebuild_display()
 
+    def _open_quick_setup(self):
+        count = self._player_count_spin.value()
+        hero_seat = int(self._hero_combo.currentText() or '1')
+        all_seat_nums = list(range(1, count + 1))
+        # Clockwise from hero: hero first, then hero+1, hero+2, ... wrapping
+        try:
+            hi = all_seat_nums.index(hero_seat)
+        except ValueError:
+            hi = 0
+        ordered = all_seat_nums[hi:] + all_seat_nums[:hi]
+        seats = []
+        for s in ordered:
+            d = self._player_data.get(s, {})
+            seats.append((s, d.get('name', f'Player {s}')))
+
+        dlg = QuickSetupDialog(seats, self._card_assignments, parent=self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            new_assignments = dlg.get_assignments()
+            for s in range(1, count + 1):
+                self._card_assignments.pop(f'player_{s}', None)
+            for k in ('board_flop', 'board_turn', 'board_river'):
+                self._card_assignments.pop(k, None)
+            self._card_assignments.update(new_assignments)
+            self._rebuild_display()
+
     # ==================================================================
     # Card assignment
     # ==================================================================
@@ -761,7 +1015,7 @@ class ScenarioTab(QWidget):
         self._target_combo.clear()
         count = self._player_count_spin.value()
         for seat in range(1, count + 1):
-            name = self._player_data[seat]['name']
+            name = self._player_data.get(seat, {}).get('name', f'Player {seat}')
             self._target_combo.addItem(name, f"player_{seat}")
         self._target_combo.addItem("Board - Flop", "board_flop")
         self._target_combo.addItem("Board - Turn", "board_turn")
@@ -1304,11 +1558,6 @@ class ScenarioTab(QWidget):
     def _on_tree_clicked(self, item):
         idx = item.data(0, Qt.ItemDataRole.UserRole)
         if idx is not None:
-            # Auto-select opponent if action belongs to a non-Hero player
-            if 0 <= idx < len(self._actions):
-                player = self._actions[idx].get('player_name', '')
-                if player and player != 'Hero' and player in self._opponent_info:
-                    self._opponent_panel.select_opponent(player)
             self._go_to_action(idx)
 
     def _first_action(self):
@@ -1403,6 +1652,14 @@ class ScenarioTab(QWidget):
 
         self._update_nav_buttons()
         self._highlight_tree_item()
+
+        # Auto-switch range panel to the player of the current action
+        if 0 <= self._action_index < len(self._actions):
+            cur_player = self._actions[self._action_index].get('player_name', '')
+            if cur_player and cur_player in self._mini_grids:
+                self._select_active_range_player(cur_player)
+
+        self._reorder_mini_grids()
         self._refresh_all_ranges()
 
     def _update_nav_buttons(self):
@@ -1452,6 +1709,14 @@ class ScenarioTab(QWidget):
         self._opponent_panel.set_opponents(opponent_names)
         if current_opp in opponent_names:
             self._opponent_panel.select_opponent(current_opp)
+
+        # Add mini grids for new opponents; remove for ones no longer in hand
+        for name in opponent_names:
+            self._add_mini_grid(name)
+        for name in list(self._mini_grids.keys()):
+            if name != 'Hero' and name not in opponent_names:
+                self._remove_mini_grid(name)
+        self._reorder_mini_grids()
 
         # Update hero panel label
         hero_pos = self._hero_info.get('position', '?')
@@ -1760,6 +2025,72 @@ class ScenarioTab(QWidget):
         """Handle toggling the 'Use range' checkbox on either panel."""
         self._refresh_all_ranges()
 
+    # ------------------------------------------------------------------
+    # Mini grid helpers
+    # ------------------------------------------------------------------
+
+    def _add_mini_grid(self, player_name: str):
+        if player_name in self._mini_grids:
+            return
+        mini = MiniRangeGrid(player_name)
+        mini.clicked.connect(lambda name=player_name: self._on_mini_grid_clicked(name))
+        self._mini_grids[player_name] = mini
+        self._mini_col.addWidget(mini)
+        if player_name == self._active_range_player:
+            mini.set_selected(True)
+
+    def _remove_mini_grid(self, player_name: str):
+        mini = self._mini_grids.pop(player_name, None)
+        if mini:
+            self._mini_col.removeWidget(mini)
+            mini.deleteLater()
+        if self._active_range_player == player_name:
+            self._select_active_range_player('Hero')
+
+    def _select_active_range_player(self, name: str):
+        """Switch the visible full-size panel and mini grid highlight (no range update)."""
+        self._active_range_player = name
+        for pname, mini in self._mini_grids.items():
+            mini.set_selected(pname == name)
+        if name == 'Hero':
+            self._hero_panel.show()
+            self._opponent_panel.hide()
+        else:
+            self._hero_panel.hide()
+            self._opponent_panel.show()
+            self._opponent_panel.select_opponent(name)
+            opp_info = self._opponent_info.get(name, {})
+            self._opponent_panel.set_has_known_cards(bool(opp_info.get('hole_cards', '')))
+
+    def _on_mini_grid_clicked(self, name: str):
+        """Handle clicking a mini grid thumbnail: switch panel and refresh ranges."""
+        self._select_active_range_player(name)
+        self._refresh_all_ranges()
+
+    def _get_folded_players(self) -> Set[str]:
+        """Return names of players who have folded up to the current action index."""
+        folded: Set[str] = set()
+        limit = min(self._action_index + 1, len(self._actions))
+        for i in range(limit):
+            action = self._actions[i]
+            if action.get('action_type') == 'fold':
+                folded.add(action.get('player_name', ''))
+        return folded
+
+    def _reorder_mini_grids(self):
+        """Re-order mini grid thumbnails: Hero first, active opponents, folded last."""
+        if not self._mini_col:
+            return
+        folded = self._get_folded_players()
+        for mini in self._mini_grids.values():
+            self._mini_col.removeWidget(mini)
+        active_opps = sorted(n for n in self._mini_grids if n != 'Hero' and n not in folded)
+        folded_opps = sorted(n for n in self._mini_grids if n != 'Hero' and n in folded)
+        for name in ['Hero'] + active_opps + folded_opps:
+            if name in self._mini_grids:
+                self._mini_col.addWidget(self._mini_grids[name])
+
+
     def _on_street_lock(self, player_name: str, street: str, is_locked: bool):
         if is_locked:
             snapshot = self._compute_range_at_street(player_name, street)
@@ -1772,10 +2103,10 @@ class ScenarioTab(QWidget):
         self._update_range_for_player(player_name)
         self._trigger_equity_calc()
 
-    def _on_cell_toggled(self, player_name: str, row: int, col: int):
+    def _on_cell_weight_changed(self, player_name: str, row: int, col: int, weight: float):
         current_street = self._get_current_street()
 
-        # Auto-lock the current street if not already locked
+        # Auto-lock if not already locked
         player_locks = self._locked_ranges.get(player_name, {})
         if current_street not in player_locks:
             snapshot = self._compute_range_at_street(player_name, current_street)
@@ -1783,13 +2114,29 @@ class ScenarioTab(QWidget):
             panel = self._hero_panel if player_name == 'Hero' else self._opponent_panel
             panel.set_street_lock_state(current_street, True)
 
-        # Toggle hand weight
         hand = HAND_GRID[row][col]
+        self._locked_ranges[player_name][current_street][hand] = weight
+
+        self._update_range_for_player(player_name)
+        self._trigger_equity_calc()
+
+    def _on_range_pct_changed(self, player_name: str, pct: float):
+        """Select top-N% of hands by preflop strength and lock the current street."""
+        current_street = self._get_current_street()
+
+        # Auto-lock the current street so edits stick
+        player_locks = self._locked_ranges.get(player_name, {})
+        if current_street not in player_locks:
+            snapshot = self._compute_range_at_street(player_name, current_street)
+            self._locked_ranges.setdefault(player_name, {})[current_street] = snapshot
+            panel = self._hero_panel if player_name == 'Hero' else self._opponent_panel
+            panel.set_street_lock_state(current_street, True)
+
+        n = int(round(len(PREFLOP_HAND_RANK) * pct))
+        selected = set(PREFLOP_HAND_RANK[:n])
         locked = self._locked_ranges[player_name][current_street]
-        if locked.get(hand, 0) > 0:
-            locked[hand] = 0.0
-        else:
-            locked[hand] = 1.0
+        for hand in ALL_CANONICAL:
+            locked[hand] = 1.0 if hand in selected else 0.0
 
         self._update_range_for_player(player_name)
         self._trigger_equity_calc()
@@ -1917,6 +2264,8 @@ class ScenarioTab(QWidget):
                     'Known cards',
                     highlight,
                 )
+                if player_name in self._mini_grids:
+                    self._mini_grids[player_name].set_weights(exact_grid)
                 return
 
         position = info.get('position', 'UTG')
@@ -2005,6 +2354,8 @@ class ScenarioTab(QWidget):
                         break
 
         panel.update_range(grid_weights, stats, top_hands, source, highlight)
+        if player_name in self._mini_grids:
+            self._mini_grids[player_name].set_weights(grid_weights)
 
     def _update_lock_button_states(self):
         """Sync lock button visual states with _locked_ranges."""
@@ -2044,6 +2395,8 @@ class ScenarioTab(QWidget):
         self._opponent_panel.set_equity(None)
         self._hero_panel._equity_label.setText("Equity: calculating...")
         self._opponent_panel._equity_label.setText("Equity: calculating...")
+        for mini in self._mini_grids.values():
+            mini.set_equity(None)
         self._equity_timer.start()
 
     def _run_equity_calc(self):
@@ -2122,6 +2475,12 @@ class ScenarioTab(QWidget):
             return  # stale
         self._hero_panel.set_equity(hero_eq * 100)
         self._opponent_panel.set_equity(villain_eq * 100)
+        # Update mini grid equity overlays
+        if 'Hero' in self._mini_grids:
+            self._mini_grids['Hero'].set_equity(hero_eq * 100)
+        opponent = self._opponent_panel.current_opponent()
+        if opponent and opponent in self._mini_grids:
+            self._mini_grids[opponent].set_equity(villain_eq * 100)
 
     # ==================================================================
     # Load hand from database / hand navigation
@@ -2421,4 +2780,9 @@ class ScenarioTab(QWidget):
         self._street_combo.setCurrentIndex(0)
         self._hero_panel.clear_range()
         self._opponent_panel.clear_range()
+        # Remove all opponent mini grids and reset to Hero
+        for name in list(self._mini_grids.keys()):
+            if name != 'Hero':
+                self._remove_mini_grid(name)
+        self._select_active_range_player('Hero')
         self._on_player_count_changed()

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QTableWidget, QTableWidgetItem, QTextEdit,
     QWidget, QHeaderView, QProgressBar, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
-    QComboBox, QScrollArea, QSplitter, QCheckBox
+    QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider
 )
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
@@ -215,15 +215,15 @@ class HandDetailDialog(QDialog):
         range_layout.setContentsMargins(0, 0, 0, 0)
 
         self._hero_panel = EditableRangePanel(mode='hero')
-        self._hero_panel.cellToggled.connect(
-            lambda r, c: self._on_cell_toggled('Hero', r, c))
+        self._hero_panel.cellWeightChanged.connect(
+            lambda r, c, w: self._on_cell_weight_changed('Hero', r, c, w))
         self._hero_panel.streetLockChanged.connect(
             lambda st, locked: self._on_street_lock('Hero', st, locked))
         range_layout.addWidget(self._hero_panel)
 
         self._opponent_panel = EditableRangePanel(mode='opponent')
-        self._opponent_panel.cellToggled.connect(
-            lambda r, c: self._on_cell_toggled(self._opponent_panel.current_opponent(), r, c))
+        self._opponent_panel.cellWeightChanged.connect(
+            lambda r, c, w: self._on_cell_weight_changed(self._opponent_panel.current_opponent(), r, c, w))
         self._opponent_panel.streetLockChanged.connect(
             lambda st, locked: self._on_street_lock(self._opponent_panel.current_opponent(), st, locked))
         self._opponent_panel.playerChanged.connect(self._on_opponent_selected)
@@ -949,26 +949,20 @@ class HandDetailDialog(QDialog):
         self._update_range_for_player(player_name)
         self._trigger_equity_calc()
 
-    def _on_cell_toggled(self, player_name: str, row: int, col: int):
-        """Handle a cell click on a range grid — toggle hand weight."""
+    def _on_cell_weight_changed(self, player_name: str, row: int, col: int, weight: float):
+        """Handle a weight change from the range grid slider."""
         current_street = self._get_current_street()
 
-        # If street is not locked for this player, auto-lock it first
+        # Auto-lock if not already locked
         player_locks = self._locked_ranges.get(player_name, {})
         if current_street not in player_locks:
             snapshot = self._compute_range_at_street(player_name, current_street)
             self._locked_ranges.setdefault(player_name, {})[current_street] = snapshot
-            # Update lock button visual
             panel = self._hero_panel if player_name == 'Hero' else self._opponent_panel
             panel.set_street_lock_state(current_street, True)
 
-        # Toggle the hand in the locked range
         hand = HAND_GRID[row][col]
-        locked = self._locked_ranges[player_name][current_street]
-        if locked.get(hand, 0) > 0:
-            locked[hand] = 0.0
-        else:
-            locked[hand] = 1.0
+        self._locked_ranges[player_name][current_street][hand] = weight
 
         self._update_range_for_player(player_name)
         self._trigger_equity_calc()
@@ -1613,9 +1607,9 @@ class ProgressDialog(QDialog):
 
 
 class RangeGridWidget(QWidget):
-    """QPainter-based 13x13 hand range grid, styled after the reference image."""
+    """QPainter-based 13x13 hand range grid with drag multi-select."""
 
-    cellClicked = Signal(int, int)
+    selectionChanged = Signal(list)   # list of (row, col) tuples
 
     MIN_CELL = 18
     PREF_CELL = 24
@@ -1623,26 +1617,53 @@ class RangeGridWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
-        self._highlight_cell: Optional[Tuple[int, int]] = None  # gold border
+        self._highlight_cell: Optional[Tuple[int, int]] = None
+        self._selected_cells: Set[Tuple[int, int]] = set()
+        self._drag_start: Optional[Tuple[int, int]] = None
         min_sz = self.MIN_CELL * 13 + 2
         pref_sz = self.PREF_CELL * 13 + 2
         self.setMinimumSize(min_sz, min_sz)
         self.resize(pref_sz, pref_sz)
 
     def _cell_size(self) -> float:
-        """Compute cell size from current widget dimensions (always square)."""
         side = min(self.width(), self.height()) - 2
         return side / 13.0
 
+    def _cell_at(self, pos) -> Optional[Tuple[int, int]]:
+        cs = self._cell_size()
+        col = int((pos.x() - 1) / cs)
+        row = int((pos.y() - 1) / cs)
+        if 0 <= row < 13 and 0 <= col < 13:
+            return (row, col)
+        return None
+
+    def _rect_cells(self, a: Tuple[int, int], b: Tuple[int, int]) -> Set[Tuple[int, int]]:
+        r1, c1 = a; r2, c2 = b
+        return {(r, c) for r in range(min(r1, r2), max(r1, r2) + 1)
+                for c in range(min(c1, c2), max(c1, c2) + 1)}
+
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            pos = event.position()
-            cs = self._cell_size()
-            col = int((pos.x() - 1) / cs)
-            row = int((pos.y() - 1) / cs)
-            if 0 <= row < 13 and 0 <= col < 13:
-                self.cellClicked.emit(row, col)
+            cell = self._cell_at(event.position())
+            if cell:
+                self._drag_start = cell
+                self._selected_cells = {cell}
+                self.update()
         super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._drag_start and (event.buttons() & Qt.MouseButton.LeftButton):
+            cell = self._cell_at(event.position())
+            if cell:
+                self._selected_cells = self._rect_cells(self._drag_start, cell)
+                self.update()
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._drag_start:
+            self._drag_start = None
+            self.selectionChanged.emit(list(self._selected_cells))
+        super().mouseReleaseEvent(event)
 
     def hasHeightForWidth(self):
         return True
@@ -1655,7 +1676,6 @@ class RangeGridWidget(QWidget):
         self.update()
 
     def set_highlight(self, row: int, col: int):
-        """Set a cell to highlight with a gold border (showdown hand)."""
         self._highlight_cell = (row, col)
         self.update()
 
@@ -1663,44 +1683,30 @@ class RangeGridWidget(QWidget):
         self._highlight_cell = None
         self.update()
 
+    def get_selected_cells(self) -> List[Tuple[int, int]]:
+        return list(self._selected_cells)
+
     @staticmethod
     def _weight_to_color(weight: float, row: int, col: int) -> QColor:
-        """Map weight 0-1 to a color. Pairs/suited/offsuit get subtle tints."""
+        """Smooth HSV gradient: red (0%) → yellow (50%) → green (100%)."""
         if weight <= 0.01:
-            return QColor(55, 55, 55)  # dark gray
-
-        # Gradient: green (high) -> yellow -> orange -> red (low)
-        if weight > 0.75:
-            r = int(30 + (1.0 - weight) * 4 * 80)
-            g = int(160 + (weight - 0.75) * 4 * 40)
-            b = 50
-        elif weight > 0.5:
-            r = int(30 + (0.75 - weight) * 4 * 170)
-            g = int(160 - (0.75 - weight) * 4 * 40)
-            b = 30
-        elif weight > 0.25:
-            r = int(200 - (0.5 - weight) * 4 * 20)
-            g = int(120 - (0.5 - weight) * 4 * 80)
-            b = 30
-        else:
-            r = int(180 - (0.25 - weight) * 4 * 60)
-            g = int(40 - (0.25 - weight) * 4 * 20)
-            b = int(30 + (0.25 - weight) * 4 * 20)
-
-        # Subtle tint: pairs slightly brighter, suited slightly bluer
-        if row == col:  # pair
-            g = min(255, g + 15)
-        elif row < col:  # suited (above diagonal)
-            b = min(255, b + 20)
-
-        return QColor(max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b)))
+            return QColor(38, 38, 38)
+        # Hue 0=red, 60=yellow, 120=green — map weight linearly
+        hue = int(weight * 118)
+        sat = 210
+        val = 160 + int(weight * 70)
+        if row == col:       # pairs — slightly brighter, less saturated
+            val = min(255, val + 20)
+            sat = max(150, sat - 25)
+        elif row < col:      # suited — shift toward teal
+            hue = min(165, hue + 14)
+        return QColor.fromHsv(hue, sat, min(255, val))
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
 
-        # Dark background
-        painter.fillRect(self.rect(), QColor(43, 43, 43))
+        painter.fillRect(self.rect(), QColor(28, 28, 28))
 
         cs = self._cell_size()
         font_pt = max(5, int(cs * 0.28))
@@ -1714,17 +1720,22 @@ class RangeGridWidget(QWidget):
                 w = self._weights[i][j]
                 color = self._weight_to_color(w, i, j)
 
-                # Cell background
-                painter.setPen(QPen(QColor(30, 30, 30), 1))
+                painter.setPen(QPen(QColor(20, 20, 20), 1))
                 painter.setBrush(color)
                 painter.drawRect(QRectF(x, y, cs - 1, cs - 1))
 
-                # Hand label
-                painter.setPen(QColor(240, 240, 240) if w > 0.01 else QColor(120, 120, 120))
+                painter.setPen(QColor(240, 240, 240) if w > 0.01 else QColor(100, 100, 100))
                 painter.setFont(label_font)
-                text_rect = QRectF(x, y, cs - 1, cs - 1)
-                painter.drawText(text_rect, Qt.AlignmentFlag.AlignCenter,
-                                 HAND_GRID[i][j])
+                painter.drawText(QRectF(x, y, cs - 1, cs - 1),
+                                 Qt.AlignmentFlag.AlignCenter, HAND_GRID[i][j])
+
+        # Blue selection border
+        for (si, sj) in self._selected_cells:
+            sx = sj * cs + 1
+            sy = si * cs + 1
+            painter.setPen(QPen(QColor(80, 160, 255), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRect(QRectF(sx + 1, sy + 1, cs - 3, cs - 3))
 
         # Gold highlight for showdown hand
         if self._highlight_cell is not None:
@@ -1734,6 +1745,96 @@ class RangeGridWidget(QWidget):
             painter.setPen(QPen(QColor(255, 215, 0), 3))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(QRectF(hx, hy, cs - 1, cs - 1))
+
+        painter.end()
+
+
+class MiniRangeGrid(QWidget):
+    """Small clickable range grid thumbnail for player selection."""
+
+    clicked = Signal()
+    CELL = 6  # 6px per cell → 78px grid
+
+    def __init__(self, player_name: str, parent=None):
+        super().__init__(parent)
+        self._player_name = player_name
+        self._weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
+        self._selected = False
+        self._equity: Optional[float] = None  # 0–100
+        grid_sz = self.CELL * 13 + 2   # 80px
+        self.setFixedSize(grid_sz + 4, grid_sz + 18)  # 84 × 98px (grid + name label)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(player_name)
+
+    def set_weights(self, weights: List[List[float]]):
+        self._weights = [row[:] for row in weights]
+        self.update()
+
+    def set_equity(self, equity: Optional[float]):
+        self._equity = equity
+        self.update()
+
+    def set_selected(self, selected: bool):
+        self._selected = selected
+        self.update()
+
+    def set_player_name(self, name: str):
+        self._player_name = name
+        self.setToolTip(name)
+        self.update()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+        super().mousePressEvent(event)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        w = self.width()
+        label_h = 16
+        cs = (w - 4) / 13.0   # cell size within grid area (2px padding each side)
+
+        # Dark background
+        painter.fillRect(self.rect(), QColor(28, 28, 28))
+
+        # Player name label at top
+        name_font = QFont("Segoe UI", 7)
+        name_font.setBold(self._selected)
+        painter.setFont(name_font)
+        painter.setPen(QColor(80, 160, 255) if self._selected else QColor(180, 180, 180))
+        painter.drawText(QRectF(2, 1, w - 4, label_h - 1),
+                         Qt.AlignmentFlag.AlignCenter,
+                         self._player_name[:10])
+
+        # Mini grid cells
+        for i in range(13):
+            for j in range(13):
+                x = j * cs + 2
+                y = i * cs + label_h
+                color = RangeGridWidget._weight_to_color(self._weights[i][j], i, j)
+                painter.setPen(QPen(QColor(15, 15, 15), 0.5))
+                painter.setBrush(color)
+                painter.drawRect(QRectF(x, y, cs - 0.5, cs - 0.5))
+
+        # Equity overlay — bold yellow text centered on the grid
+        if self._equity is not None:
+            grid_rect = QRectF(2, label_h, w - 4, w - 4)
+            eq_text = f"{self._equity:.1f}%"
+            # Shadow pass (dark, offset 1px)
+            eq_font = QFont("Segoe UI", 10)
+            eq_font.setBold(True)
+            painter.setFont(eq_font)
+            painter.setPen(QColor(0, 0, 0, 180))
+            painter.drawText(grid_rect.translated(1, 1), Qt.AlignmentFlag.AlignCenter, eq_text)
+            # Main pass (gold)
+            painter.setPen(QColor(255, 220, 0))
+            painter.drawText(grid_rect, Qt.AlignmentFlag.AlignCenter, eq_text)
+
+        # Selection border (blue)
+        if self._selected:
+            painter.setPen(QPen(QColor(80, 160, 255), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRect(1, 1, self.width() - 2, self.height() - 2)
 
         painter.end()
 
@@ -1749,7 +1850,8 @@ class EditableRangePanel(QWidget):
     STREET_LABELS = {'preflop': 'PF', 'flop': 'F', 'turn': 'T', 'river': 'R'}
 
     playerChanged = Signal(str)
-    cellToggled = Signal(int, int)
+    cellWeightChanged = Signal(int, int, float)   # row, col, weight 0-1
+    rangePercentChanged = Signal(float)           # 0.0–1.0 top-N% selection
     streetLockChanged = Signal(str, bool)
     useRangeChanged = Signal(bool)
 
@@ -1757,6 +1859,7 @@ class EditableRangePanel(QWidget):
         super().__init__(parent)
         self._mode = mode
         self._lock_buttons: Dict[str, QPushButton] = {}
+        self._current_weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
         self._build_ui()
 
     def _build_ui(self):
@@ -1820,14 +1923,52 @@ class EditableRangePanel(QWidget):
         lock_layout.addStretch()
         layout.addLayout(lock_layout)
 
+        # Range % selector (top X% of hands by preflop strength)
+        range_pct_row = QHBoxLayout()
+        range_pct_row.setSpacing(4)
+        range_pct_lbl = QLabel("Range %:")
+        range_pct_lbl.setStyleSheet("font-size: 10px; font-weight: bold;")
+        range_pct_row.addWidget(range_pct_lbl)
+        self._range_pct_slider = QSlider(Qt.Orientation.Horizontal)
+        self._range_pct_slider.setRange(0, 100)
+        self._range_pct_slider.setValue(100)
+        self._range_pct_slider.setTickInterval(10)
+        self._range_pct_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self._range_pct_slider.valueChanged.connect(self._on_range_pct_changed)
+        range_pct_row.addWidget(self._range_pct_slider, stretch=1)
+        self._range_pct_label = QLabel("100%")
+        self._range_pct_label.setStyleSheet("font-size: 10px;")
+        self._range_pct_label.setMinimumWidth(32)
+        range_pct_row.addWidget(self._range_pct_label)
+        layout.addLayout(range_pct_row)
+
         # Range grid
         self._grid = RangeGridWidget()
-        self._grid.cellClicked.connect(self._on_grid_cell_clicked)
+        self._grid.selectionChanged.connect(self._on_selection_changed)
         grid_container = QHBoxLayout()
         grid_container.addStretch()
         grid_container.addWidget(self._grid)
         grid_container.addStretch()
         layout.addLayout(grid_container, stretch=1)
+
+        # Frequency slider
+        freq_row = QHBoxLayout()
+        freq_row.setSpacing(4)
+        freq_lbl = QLabel("Freq:")
+        freq_lbl.setStyleSheet("font-size: 10px;")
+        freq_row.addWidget(freq_lbl)
+        self._freq_slider = QSlider(Qt.Orientation.Horizontal)
+        self._freq_slider.setRange(0, 100)
+        self._freq_slider.setValue(100)
+        self._freq_slider.setTickInterval(25)
+        self._freq_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self._freq_slider.valueChanged.connect(self._on_freq_changed)
+        freq_row.addWidget(self._freq_slider, stretch=1)
+        self._freq_pct_label = QLabel("100%")
+        self._freq_pct_label.setStyleSheet("font-size: 10px;")
+        self._freq_pct_label.setMinimumWidth(32)
+        freq_row.addWidget(self._freq_pct_label)
+        layout.addLayout(freq_row)
 
         # Stats label
         self._stats_label = QLabel("Range: -- (-- combos)")
@@ -1877,8 +2018,28 @@ class EditableRangePanel(QWidget):
         btn.setStyleSheet(self._lock_button_style(checked))
         self.streetLockChanged.emit(street, checked)
 
-    def _on_grid_cell_clicked(self, row: int, col: int):
-        self.cellToggled.emit(row, col)
+    def _on_selection_changed(self, cells: list):
+        """When selection changes, update slider to show average weight."""
+        if not cells:
+            return
+        weights = [self._current_weights[r][c] for r, c in cells]
+        avg = sum(weights) / len(weights)
+        self._freq_slider.blockSignals(True)
+        self._freq_slider.setValue(int(round(avg * 100)))
+        self._freq_pct_label.setText(f"{int(round(avg * 100))}%")
+        self._freq_slider.blockSignals(False)
+
+    def _on_range_pct_changed(self, value: int):
+        """Update label and emit signal so parent can apply top-N% hand selection."""
+        self._range_pct_label.setText(f"{value}%")
+        self.rangePercentChanged.emit(value / 100.0)
+
+    def _on_freq_changed(self, value: int):
+        """Emit weight change for every currently selected cell."""
+        self._freq_pct_label.setText(f"{value}%")
+        weight = value / 100.0
+        for row, col in self._grid.get_selected_cells():
+            self.cellWeightChanged.emit(row, col, weight)
 
     def _on_player_changed(self, name: str):
         if name:
@@ -1952,6 +2113,7 @@ class EditableRangePanel(QWidget):
                      source_label: str,
                      highlight_cell: Optional[Tuple[int, int]] = None):
         """Update the entire panel with new range data."""
+        self._current_weights = [row[:] for row in grid_weights]
         self._grid.set_weights(grid_weights)
 
         if highlight_cell is not None:
@@ -2189,15 +2351,70 @@ class PokerTableWidget(QWidget):
     def _get_seat_positions(self, rect) -> Dict[int, tuple]:
         cx = rect.center().x()
         cy = rect.center().y()
-        rx = rect.width() * 0.42
-        ry = rect.height() * 0.42
 
-        angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
+        # Mirror _draw_table geometry exactly so seats sit just outside the rail.
+        table_rect = rect.adjusted(35, 25, -35, -25)
+        r = table_rect.height() * 0.45          # corner radius (pill shape)
+        hw = table_rect.width()  / 2 + 12       # rail half-width
+        hh = table_rect.height() / 2 + 12       # rail half-height
+        rr = r + 12                              # rail corner radius
+        seat_pad = 24                            # pixels beyond rail to seat box center
+
+        base_angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
+
+        # Build clockwise seat order with Hero first.
+        hero_seat = None
+        for p in self._players:
+            if p.get('player_name') == 'Hero':
+                hero_seat = int(p.get('seat_number', 0))
+                break
+        all_seats = sorted(base_angles.keys())
+        if hero_seat and hero_seat in all_seats:
+            hi = all_seats.index(hero_seat)
+            all_seats = all_seats[hi:] + all_seats[:hi]
+
+        # Seat ring: offset the rail outline outward by seat_pad.
+        # Corner centres stay the same; straight y shifts and arc radius grows.
+        sr = rr + seat_pad          # seat-ring corner radius
+        sx = hw - rr                # half-extent of each straight portion
+
+        # Full perimeter = 2 long straights + 2 semicircles
+        perim = 4.0 * sx + 2.0 * math.pi * sr
+
+        def _ring_point(t):
+            """Screen (x, y) on the seat ring at clockwise arc distance t
+            starting from the top centre."""
+            t %= perim
+            # ① top-right straight  → right
+            if t < sx:
+                return cx + t, cy - (hh + seat_pad)
+            t -= sx
+            # ② right semicircle (top → bottom, clockwise)
+            arc = math.pi * sr
+            if t < arc:
+                a = math.pi / 2.0 - t / sr   # math angle: 90° at top, −90° at bottom
+                return cx + sx + sr * math.cos(a), cy - sr * math.sin(a)
+            t -= arc
+            # ③ bottom-right straight  → left
+            if t < sx:
+                return cx + sx - t, cy + (hh + seat_pad)
+            t -= sx
+            # ④ bottom-left straight  → left
+            if t < sx:
+                return cx - t, cy + (hh + seat_pad)
+            t -= sx
+            # ⑤ left semicircle (bottom → top, clockwise)
+            if t < arc:
+                a = -math.pi / 2.0 - t / sr
+                return cx - sx + sr * math.cos(a), cy - sr * math.sin(a)
+            t -= arc
+            # ⑥ top-left straight  → right (back to centre)
+            return cx - sx + t, cy - (hh + seat_pad)
+
+        n = len(all_seats)
         positions = {}
-        for seat, deg in angles.items():
-            rad = math.radians(deg)
-            x = cx + rx * math.cos(rad)
-            y = cy - ry * math.sin(rad)
+        for i, seat in enumerate(all_seats):
+            x, y = _ring_point(i * perim / n)
             positions[seat] = (x, y)
         return positions
 
@@ -2207,7 +2424,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(55, 45, -55, -45)
+        rect = self.rect().adjusted(75, 60, -75, -60)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)
