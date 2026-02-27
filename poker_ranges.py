@@ -38,6 +38,43 @@ ALL_CANONICAL: Set[str] = {HAND_GRID[i][j] for i in range(13) for j in range(13)
 
 _all_cards = [f"{r}{s}" for r in RANKS for s in SUITS]
 
+# ---------------------------------------------------------------------------
+# Preflop hand strength ranking (Chen formula) — strongest first
+# ---------------------------------------------------------------------------
+
+_RANK_VAL  = {'A':10,'K':8,'Q':7,'J':6,'T':5,'9':4.5,'8':4,'7':3.5,
+               '6':3,'5':2.5,'4':2,'3':1.5,'2':1}
+_RANK_INT  = {r: (14 - i) for i, r in enumerate(RANKS)}   # A=14 … 2=2
+
+
+def _chen_score(hand: str) -> float:
+    """Return Chen formula score for a canonical hand string."""
+    if len(hand) == 2:                           # pair (e.g. 'AA')
+        return max(5.0, _RANK_VAL[hand[0]] * 2)
+    r1, r2, suited = hand[0], hand[1], hand[2] == 's'
+    score = _RANK_VAL[r1]
+    if suited:
+        score += 2
+    gap = _RANK_INT[r1] - _RANK_INT[r2] - 1    # 0=connector, 1=one-gap …
+    if gap == 0:
+        score += 1
+    elif gap == 2:
+        score -= 1
+    elif gap == 3:
+        score -= 2
+    elif gap >= 4:
+        score -= 4
+    if gap <= 1 and _RANK_INT[r1] <= 11:        # J or lower: bonus point
+        score += 1
+    return score
+
+
+# All 169 hand types ordered from strongest (index 0) to weakest
+PREFLOP_HAND_RANK: List[str] = sorted(
+    ALL_CANONICAL,
+    key=lambda h: (-_chen_score(h), len(h) == 3 and h[2] == 'o', h)
+)
+
 
 def _rank_of(card: str) -> str:
     return card[:-1]
