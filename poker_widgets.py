@@ -1904,12 +1904,7 @@ class EditableRangePanel(QWidget):
 
         header_row.addStretch()
 
-        layout.addLayout(header_row)
-
-        # Street lock buttons row
-        lock_layout = QHBoxLayout()
-        lock_layout.setSpacing(4)
-        lock_layout.addStretch()
+        # Street lock buttons — inline with equity/checkbox
         for street in self.STREET_NAMES:
             btn = QPushButton(self.STREET_LABELS[street])
             btn.setCheckable(True)
@@ -1919,9 +1914,9 @@ class EditableRangePanel(QWidget):
             btn.setStyleSheet(self._lock_button_style(False))
             btn.toggled.connect(lambda checked, s=street: self._on_lock_toggled(s, checked))
             self._lock_buttons[street] = btn
-            lock_layout.addWidget(btn)
-        lock_layout.addStretch()
-        layout.addLayout(lock_layout)
+            header_row.addWidget(btn)
+
+        layout.addLayout(header_row)
 
         # Range % selector (top X% of hands by preflop strength)
         range_pct_row = QHBoxLayout()

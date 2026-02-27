@@ -7,13 +7,13 @@ in the middle, and live range panels with equity calculation at the bottom.
 """
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QAbstractButton,
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
     QTreeWidget, QTreeWidgetItem, QLineEdit, QTableWidget, QTableWidgetItem,
-    QHeaderView, QScrollArea, QSizePolicy, QSlider
+    QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory
 )
-from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread
-from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent
+from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread, QEvent
+from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush
 
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -22,6 +22,98 @@ from poker_ranges import (
     TheoreticalRanges, RangeNarrower, HybridRangeEngine, cards_to_canonical
 )
 from poker_widgets import PokerTableWidget, EditableRangePanel, MiniRangeGrid
+
+
+# ---------------------------------------------------------------------------
+# _NavButton  — custom-painted nav button that bypasses Qt platform styling
+# ---------------------------------------------------------------------------
+
+class _NavButton(QWidget):
+    """Pure QWidget nav button — no QPushButton/QAbstractButton ancestry at all.
+
+    The Windows 11 platform style only hooks into QPushButton/QAbstractButton
+    rendering.  By using a plain QWidget we bypass it entirely.
+    clicked signal is emitted manually on mouse release.
+    """
+
+    clicked = Signal()
+
+    def __init__(self, text: str, parent=None):
+        super().__init__(parent)
+        self._text = text
+        self._hovered = False
+        self._pressed = False
+        self._enabled = True
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
+        self.setMouseTracking(True)
+
+    # --- QWidget API compatibility expected by callers ---
+    def text(self):
+        return self._text
+
+    def isEnabled(self):
+        return self._enabled
+
+    def setEnabled(self, enabled: bool):
+        self._enabled = enabled
+        self.update()
+
+    def setFixedSize(self, w, h):
+        super().setFixedSize(w, h)
+
+    # --- Mouse handling ---
+    def enterEvent(self, event):
+        self._hovered = True
+        self.update()
+
+    def leaveEvent(self, event):
+        self._hovered = False
+        self._pressed = False
+        self.update()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._enabled:
+            self._pressed = True
+            self.update()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._pressed and self._enabled:
+            self._pressed = False
+            self.update()
+            self.clicked.emit()
+        else:
+            self._pressed = False
+            self.update()
+
+    # --- Painting ---
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = self.rect().adjusted(1, 1, -1, -1)
+
+        if not self._enabled:
+            bg, border, fg = QColor('#1e1e1e'), QColor('#3a3a3a'), QColor('#555')
+        elif self._pressed:
+            bg, border, fg = QColor('#1a1a1a'), QColor('#666'), QColor('#ccc')
+        elif self._hovered:
+            bg, border, fg = QColor('#484848'), QColor('#888'), QColor('#fff')
+        else:
+            bg, border, fg = QColor('#2e2e2e'), QColor('#555'), QColor('#e0e0e0')
+
+        # Flood-fill entire rect first so no parent background shows through
+        p.fillRect(self.rect(), bg)
+        # Rounded rect with border
+        p.setPen(QPen(border, 1))
+        p.setBrush(QBrush(bg))
+        p.drawRoundedRect(r, 4, 4)
+
+        p.setPen(fg)
+        p.setFont(QFont('Segoe UI Symbol', 10, QFont.Weight.Bold))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self._text)
+        p.end()
 
 
 # ---------------------------------------------------------------------------
@@ -558,34 +650,36 @@ class ScenarioTab(QWidget):
 
         # --- Hand navigation bar (shown when browsing DB hands) ---
         self._hand_nav_widget = QWidget()
+        self._hand_nav_widget.setStyleSheet("background-color: #e8e8e8;")
         hand_nav = QHBoxLayout(self._hand_nav_widget)
-        hand_nav.setContentsMargins(0, 0, 0, 2)
+        hand_nav.setContentsMargins(4, 2, 4, 2)
         hand_nav.setSpacing(2)
 
-        self._btn_first_hand = QPushButton("|<")
-        self._btn_first_hand.setFixedSize(32, 24)
-        self._btn_first_hand.clicked.connect(self._first_hand)
-        hand_nav.addWidget(self._btn_first_hand)
-
-        self._btn_prev_hand = QPushButton("<")
-        self._btn_prev_hand.setFixedSize(32, 24)
-        self._btn_prev_hand.clicked.connect(self._prev_hand)
-        hand_nav.addWidget(self._btn_prev_hand)
+        for btn_attr, symbol, slot in [
+            ('_btn_first_hand', '\u23ee\ufe0e', self._first_hand),
+            ('_btn_prev_hand',  '\u23ea\ufe0e', self._prev_hand),
+        ]:
+            b = _NavButton(symbol)
+            b.setFixedSize(36, 26)
+            b.clicked.connect(slot)
+            setattr(self, btn_attr, b)
+            hand_nav.addWidget(b)
 
         self._hand_nav_label = QLabel()
         self._hand_nav_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._hand_nav_label.setStyleSheet("font-weight: bold; font-size: 10px;")
+        self._hand_nav_label.setStyleSheet(
+            "font-weight: bold; font-size: 11px; color: #111; background: transparent;")
         hand_nav.addWidget(self._hand_nav_label, stretch=1)
 
-        self._btn_next_hand = QPushButton(">")
-        self._btn_next_hand.setFixedSize(32, 24)
-        self._btn_next_hand.clicked.connect(self._next_hand)
-        hand_nav.addWidget(self._btn_next_hand)
-
-        self._btn_last_hand = QPushButton(">|")
-        self._btn_last_hand.setFixedSize(32, 24)
-        self._btn_last_hand.clicked.connect(self._last_hand)
-        hand_nav.addWidget(self._btn_last_hand)
+        for btn_attr, symbol, slot in [
+            ('_btn_next_hand', '\u23e9\ufe0e', self._next_hand),
+            ('_btn_last_hand', '\u23ed\ufe0e', self._last_hand),
+        ]:
+            b = _NavButton(symbol)
+            b.setFixedSize(36, 26)
+            b.clicked.connect(slot)
+            setattr(self, btn_attr, b)
+            hand_nav.addWidget(b)
 
         new_btn = QPushButton("New Scenario")
         new_btn.clicked.connect(self._new_scenario)
@@ -620,37 +714,39 @@ class ScenarioTab(QWidget):
         tree_content = self._tree_frame.content_layout()
 
         # Navigation controls
-        nav_layout = QHBoxLayout()
-        nav_layout.setContentsMargins(0, 0, 0, 0)
+        nav_bar = QWidget()
+        nav_bar.setStyleSheet("background-color: #e8e8e8;")
+        nav_layout = QHBoxLayout(nav_bar)
+        nav_layout.setContentsMargins(4, 2, 4, 2)
         nav_layout.setSpacing(2)
 
-        self._btn_first = QPushButton("|<")
-        self._btn_first.setFixedSize(32, 24)
-        self._btn_first.clicked.connect(self._first_action)
-        nav_layout.addWidget(self._btn_first)
-
-        self._btn_prev = QPushButton("<")
-        self._btn_prev.setFixedSize(32, 24)
-        self._btn_prev.clicked.connect(self._prev_action)
-        nav_layout.addWidget(self._btn_prev)
+        for btn_attr, symbol, slot in [
+            ('_btn_first', '\u23ee\ufe0e', self._first_action),
+            ('_btn_prev',  '\u23ea\ufe0e', self._prev_action),
+        ]:
+            b = _NavButton(symbol)
+            b.setFixedSize(36, 26)
+            b.clicked.connect(slot)
+            setattr(self, btn_attr, b)
+            nav_layout.addWidget(b)
 
         self._action_label = QLabel("Initial deal")
         self._action_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._action_label.setStyleSheet(
-            "font-weight: bold; font-size: 9px; padding: 2px;")
+            "font-weight: bold; font-size: 10px; color: #111; background: transparent; padding: 2px;")
         nav_layout.addWidget(self._action_label, stretch=1)
 
-        self._btn_next = QPushButton(">")
-        self._btn_next.setFixedSize(32, 24)
-        self._btn_next.clicked.connect(self._next_action)
-        nav_layout.addWidget(self._btn_next)
+        for btn_attr, symbol, slot in [
+            ('_btn_next', '\u23e9\ufe0e', self._next_action),
+            ('_btn_last', '\u23ed\ufe0e', self._last_action),
+        ]:
+            b = _NavButton(symbol)
+            b.setFixedSize(36, 26)
+            b.clicked.connect(slot)
+            setattr(self, btn_attr, b)
+            nav_layout.addWidget(b)
 
-        self._btn_last = QPushButton(">|")
-        self._btn_last.setFixedSize(32, 24)
-        self._btn_last.clicked.connect(self._last_action)
-        nav_layout.addWidget(self._btn_last)
-
-        tree_content.addLayout(nav_layout)
+        tree_content.addWidget(nav_bar)
 
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
@@ -1593,7 +1689,7 @@ class ScenarioTab(QWidget):
         if target_index < 0:
             # Show all currently-assigned board cards (with edit placeholder if active)
             self._table_widget.set_board_cards(self._get_display_board(5))
-            self._action_label.setText("Initial deal")
+            self._action_label.setText(f"0 / {len(self._actions)}")
             self._update_nav_buttons()
             self._highlight_tree_item()
             self._refresh_all_ranges()
@@ -1642,10 +1738,7 @@ class ScenarioTab(QWidget):
         last_action = self._actions[replay_end]
         self._table_widget.set_active_player(
             last_action.get('player_name', ''))
-        self._action_label.setText(
-            f"({replay_end + 1}/{num_actions}) "
-            f"{self._fmt_action(last_action)}"
-        )
+        self._action_label.setText(f"{replay_end + 1} / {num_actions}")
 
         for name, stack in player_stacks.items():
             self._table_widget.set_player_stack(name, stack)
