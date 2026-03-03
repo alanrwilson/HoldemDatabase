@@ -23,7 +23,7 @@ import math
 
 from poker_ranges import (
     HAND_GRID, HAND_COMBOS, RANKS, cards_to_canonical, get_available_combos,
-    TheoreticalRanges, RangeNarrower, HybridRangeEngine
+    TheoreticalRanges, RangeNarrower, HybridRangeEngine, calc_range_distribution
 )
 
 
@@ -1609,7 +1609,8 @@ class ProgressDialog(QDialog):
 class RangeGridWidget(QWidget):
     """QPainter-based 13x13 hand range grid with drag multi-select."""
 
-    selectionChanged = Signal(list)   # list of (row, col) tuples
+    selectionChanged = Signal(list)            # list of (row, col) — slider sync
+    cellDirectlyChanged = Signal(list, float)  # (cells, weight) — click/drag toggle
 
     MIN_CELL = 18
     PREF_CELL = 24
@@ -1620,6 +1621,7 @@ class RangeGridWidget(QWidget):
         self._highlight_cell: Optional[Tuple[int, int]] = None
         self._selected_cells: Set[Tuple[int, int]] = set()
         self._drag_start: Optional[Tuple[int, int]] = None
+        self._drag_mode: float = 1.0   # weight to apply during this drag
         min_sz = self.MIN_CELL * 13 + 2
         pref_sz = self.PREF_CELL * 13 + 2
         self.setMinimumSize(min_sz, min_sz)
@@ -1646,8 +1648,13 @@ class RangeGridWidget(QWidget):
         if event.button() == Qt.MouseButton.LeftButton:
             cell = self._cell_at(event.position())
             if cell:
+                row, col = cell
+                # Toggle: exclude if already in range, include if not
+                self._drag_mode = 0.0 if self._weights[row][col] > 0.5 else 1.0
                 self._drag_start = cell
                 self._selected_cells = {cell}
+                # Apply immediately for live visual feedback
+                self._weights[row][col] = self._drag_mode
                 self.update()
         super().mousePressEvent(event)
 
@@ -1655,14 +1662,30 @@ class RangeGridWidget(QWidget):
         if self._drag_start and (event.buttons() & Qt.MouseButton.LeftButton):
             cell = self._cell_at(event.position())
             if cell:
-                self._selected_cells = self._rect_cells(self._drag_start, cell)
-                self.update()
+                new_sel = self._rect_cells(self._drag_start, cell)
+                if new_sel != self._selected_cells:
+                    # Apply weight to newly entered cells immediately for live feedback
+                    new_cells = new_sel - self._selected_cells
+                    if new_cells:
+                        for r, c in new_cells:
+                            self._weights[r][c] = self._drag_mode
+                        self.cellDirectlyChanged.emit(list(new_cells), self._drag_mode)
+                    self._selected_cells = new_sel
+                    self.update()
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self._drag_start:
+            start = self._drag_start
             self._drag_start = None
-            self.selectionChanged.emit(list(self._selected_cells))
+            cells = list(self._selected_cells)
+            # The start cell was never emitted during mouseMoveEvent (only newly entered
+            # cells are emitted there), so emit it now.
+            r0, c0 = start
+            self._weights[r0][c0] = self._drag_mode
+            self.cellDirectlyChanged.emit([start], self._drag_mode)
+            self.selectionChanged.emit(cells)
+            self.update()
         super().mouseReleaseEvent(event)
 
     def hasHeightForWidth(self):
@@ -1673,6 +1696,11 @@ class RangeGridWidget(QWidget):
 
     def set_weights(self, weights: List[List[float]]):
         self._weights = weights
+        self.update()
+
+    def update_cell_weight(self, row: int, col: int, weight: float):
+        """Update a single cell's weight and repaint."""
+        self._weights[row][col] = weight
         self.update()
 
     def set_highlight(self, row: int, col: int):
@@ -1839,6 +1867,147 @@ class MiniRangeGrid(QWidget):
         painter.end()
 
 
+class _BarLabel(QWidget):
+    """Thin horizontal bar whose fill is proportional to a percentage value."""
+
+    def __init__(self, color: QColor, parent=None):
+        super().__init__(parent)
+        self._color = color
+        self._pct   = 0.0
+        self.setFixedSize(80, 12)
+
+    def set_pct(self, pct: float):
+        self._pct = max(0.0, min(100.0, pct))
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        r = self.rect()
+        painter.fillRect(r, QColor(40, 40, 40))
+        fill_w = int(r.width() * self._pct / 100.0)
+        if fill_w > 0:
+            painter.fillRect(0, 0, fill_w, r.height(), self._color)
+        painter.end()
+
+
+class HandDistWidget(QWidget):
+    """Scrollable panel displaying hand-type distribution as percentage bars."""
+
+    MADE_CATS = [
+        ('straight',    'Straight'),
+        ('flush',       'Flush'),
+        ('trips',       'Trips/Set'),
+        ('two_pair',    'Two Pair'),
+        ('overpair',    'Overpair'),
+        ('top_pair',    'Top Pair'),
+        ('mid_pair',    'Mid Pair'),
+        ('bottom_pair', 'Bot Pair'),
+        ('underpair',   'Underpair'),
+        ('no_pair',     'No Pair'),
+    ]
+    DRAW_CATS = [
+        ('flush_draw',  'Flush Draw'),
+        ('oesd',        'OESD'),
+        ('gutshot',     'Gutshot'),
+        ('backdoor_fd', 'Bckdr FD'),
+        ('overcards',   'Overcards'),
+    ]
+    COMBO_CATS = [
+        ('fd_pair',      'FD + Pair'),
+        ('fd_oesd',      'FD + OESD'),
+        ('fd_gutshot',   'FD + Gutshot'),
+        ('oesd_pair',    'OESD + Pair'),
+        ('gutshot_pair', 'Gutshot + Pair'),
+    ]
+
+    _COLOR_MADE  = QColor(60,  120, 200)
+    _COLOR_DRAW  = QColor(60,  180,  80)
+    _COLOR_COMBO = QColor(160,  80, 200)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._rows: Dict[str, Tuple['_BarLabel', QLabel]] = {}
+        self._no_board_label: Optional[QLabel] = None
+        self._build_ui()
+
+    def _build_ui(self):
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setFrameStyle(0)
+        outer.addWidget(scroll)
+
+        content_widget = QWidget()
+        cl = QVBoxLayout(content_widget)
+        cl.setContentsMargins(2, 2, 2, 4)
+        cl.setSpacing(1)
+        scroll.setWidget(content_widget)
+
+        self._no_board_label = QLabel("No board")
+        self._no_board_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._no_board_label.setStyleSheet(
+            "font-size: 9px; color: #888; font-style: italic;"
+        )
+        cl.addWidget(self._no_board_label)
+
+        for section_name, color, cats in [
+            ('Made Hands', self._COLOR_MADE,  self.MADE_CATS),
+            ('Draws',      self._COLOR_DRAW,  self.DRAW_CATS),
+            ('Combos',     self._COLOR_COMBO, self.COMBO_CATS),
+        ]:
+            hex_c = f"#{color.red():02x}{color.green():02x}{color.blue():02x}"
+            hdr = QLabel(section_name)
+            hdr.setStyleSheet(
+                f"font-weight: bold; font-size: 9px; color: {hex_c}; margin-top: 3px;"
+            )
+            cl.addWidget(hdr)
+
+            for key, label_text in cats:
+                row_w = QWidget()
+                row_l = QHBoxLayout(row_w)
+                row_l.setContentsMargins(0, 0, 0, 0)
+                row_l.setSpacing(3)
+
+                name_lbl = QLabel(label_text)
+                name_lbl.setFixedWidth(72)
+                name_lbl.setStyleSheet("font-size: 9px;")
+                row_l.addWidget(name_lbl)
+
+                bar = _BarLabel(color)
+                row_l.addWidget(bar)
+
+                pct_lbl = QLabel("0%")
+                pct_lbl.setFixedWidth(36)
+                pct_lbl.setAlignment(
+                    Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+                )
+                pct_lbl.setStyleSheet("font-size: 9px;")
+                row_l.addWidget(pct_lbl)
+
+                cl.addWidget(row_w)
+                self._rows[key] = (bar, pct_lbl)
+
+        cl.addStretch()
+
+    def update_distribution(self, dist: Dict[str, float], has_board: bool):
+        """Update the bar display.  dist maps hand-type key → % (0–100)."""
+        if not has_board:
+            self._no_board_label.setVisible(True)
+            for bar, pct_lbl in self._rows.values():
+                bar.set_pct(0.0)
+                pct_lbl.setText("0%")
+            return
+        self._no_board_label.setVisible(False)
+        for key, (bar, pct_lbl) in self._rows.items():
+            pct = dist.get(key, 0.0)
+            bar.set_pct(pct)
+            pct_lbl.setText(f"{pct:.1f}%")
+
+
 class EditableRangePanel(QWidget):
     """Panel showing a hand range with street lock buttons and click-to-edit.
 
@@ -1860,6 +2029,7 @@ class EditableRangePanel(QWidget):
         self._mode = mode
         self._lock_buttons: Dict[str, QPushButton] = {}
         self._current_weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
+        self._board_cards: List[str] = []
         self._build_ui()
 
     def _build_ui(self):
@@ -1918,52 +2088,70 @@ class EditableRangePanel(QWidget):
 
         layout.addLayout(header_row)
 
-        # Range % selector (top X% of hands by preflop strength)
-        range_pct_row = QHBoxLayout()
-        range_pct_row.setSpacing(4)
-        range_pct_lbl = QLabel("Range %:")
-        range_pct_lbl.setStyleSheet("font-size: 10px; font-weight: bold;")
-        range_pct_row.addWidget(range_pct_lbl)
-        self._range_pct_slider = QSlider(Qt.Orientation.Horizontal)
-        self._range_pct_slider.setRange(0, 100)
-        self._range_pct_slider.setValue(100)
-        self._range_pct_slider.setTickInterval(10)
-        self._range_pct_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
-        self._range_pct_slider.valueChanged.connect(self._on_range_pct_changed)
-        range_pct_row.addWidget(self._range_pct_slider, stretch=1)
-        self._range_pct_label = QLabel("100%")
-        self._range_pct_label.setStyleSheet("font-size: 10px;")
-        self._range_pct_label.setMinimumWidth(32)
-        range_pct_row.addWidget(self._range_pct_label)
-        layout.addLayout(range_pct_row)
+        # Main content: grid on left, vertical sliders on right
+        content = QHBoxLayout()
+        content.setSpacing(8)
+        content.setContentsMargins(0, 0, 0, 0)
 
-        # Range grid
+        # Range grid (left-aligned, no centering stretches)
         self._grid = RangeGridWidget()
         self._grid.selectionChanged.connect(self._on_selection_changed)
-        grid_container = QHBoxLayout()
-        grid_container.addStretch()
-        grid_container.addWidget(self._grid)
-        grid_container.addStretch()
-        layout.addLayout(grid_container, stretch=1)
+        self._grid.cellDirectlyChanged.connect(self._on_direct_change)
+        content.addWidget(self._grid)
 
-        # Frequency slider
-        freq_row = QHBoxLayout()
-        freq_row.setSpacing(4)
-        freq_lbl = QLabel("Freq:")
-        freq_lbl.setStyleSheet("font-size: 10px;")
-        freq_row.addWidget(freq_lbl)
-        self._freq_slider = QSlider(Qt.Orientation.Horizontal)
-        self._freq_slider.setRange(0, 100)
-        self._freq_slider.setValue(100)
-        self._freq_slider.setTickInterval(25)
-        self._freq_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
-        self._freq_slider.valueChanged.connect(self._on_freq_changed)
-        freq_row.addWidget(self._freq_slider, stretch=1)
-        self._freq_pct_label = QLabel("100%")
-        self._freq_pct_label.setStyleSheet("font-size: 10px;")
-        self._freq_pct_label.setMinimumWidth(32)
-        freq_row.addWidget(self._freq_pct_label)
-        layout.addLayout(freq_row)
+        # Vertical sliders column
+        sliders_col = QHBoxLayout()
+        sliders_col.setSpacing(6)
+        sliders_col.setContentsMargins(0, 0, 0, 0)
+
+        for attr, lbl_text, tick_interval, on_change in [
+            ('_range_pct_slider', 'Range\n%', 10, self._on_range_pct_changed),
+            ('_freq_slider',      'Freq',     25, self._on_freq_changed),
+        ]:
+            col = QVBoxLayout()
+            col.setSpacing(2)
+            col.setContentsMargins(0, 0, 0, 0)
+
+            lbl = QLabel(lbl_text)
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl.setStyleSheet("font-size: 9px; font-weight: bold;")
+            col.addWidget(lbl)
+
+            val_lbl = QLabel("100%")
+            val_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            val_lbl.setStyleSheet("font-size: 9px; min-width: 28px;")
+            col.addWidget(val_lbl)
+            # store value label reference
+            val_attr = '_range_pct_label' if attr == '_range_pct_slider' else '_freq_pct_label'
+            setattr(self, val_attr, val_lbl)
+
+            col.addStretch()   # absorbs space above, anchoring slider to bottom
+
+            slider = QSlider(Qt.Orientation.Vertical)
+            slider.setRange(0, 100)
+            slider.setValue(100)
+            slider.setTickInterval(tick_interval)
+            slider.setTickPosition(QSlider.TickPosition.TicksRight)
+            slider.setMinimumWidth(28)
+            slider.setFixedHeight(220)
+            slider.valueChanged.connect(on_change)
+            setattr(self, attr, slider)
+            col.addWidget(slider)
+
+            sliders_col.addLayout(col)
+
+        # Range % slider: 0 at top, 100 at bottom (inverted appearance)
+        self._range_pct_slider.setInvertedAppearance(True)
+
+        content.addLayout(sliders_col)
+
+        self._hand_dist = HandDistWidget()
+        self._hand_dist.setFixedWidth(210)
+        content.addWidget(self._hand_dist)
+
+        content.addStretch()   # push grid+sliders to the left
+
+        layout.addLayout(content, stretch=1)
 
         # Stats label
         self._stats_label = QLabel("Range: -- (-- combos)")
@@ -2023,6 +2211,15 @@ class EditableRangePanel(QWidget):
         self._freq_slider.setValue(int(round(avg * 100)))
         self._freq_pct_label.setText(f"{int(round(avg * 100))}%")
         self._freq_slider.blockSignals(False)
+
+    def _on_direct_change(self, cells: list, weight: float):
+        """Handle direct click/drag weight toggle from the grid."""
+        for row, col in cells:
+            self._current_weights[row][col] = weight
+            self.cellWeightChanged.emit(row, col, weight)
+        # Sync slider to reflect new state of selection
+        self._on_selection_changed(list(self._grid.get_selected_cells()))
+        self._update_dist()
 
     def _on_range_pct_changed(self, value: int):
         """Update label and emit signal so parent can apply top-N% hand selection."""
@@ -2126,6 +2323,16 @@ class EditableRangePanel(QWidget):
         self._top_hands_label.setText("  ".join(lines))
 
         self._source_label.setText(source_label)
+        self._update_dist()
+
+    def set_board_cards(self, cards: List[str]):
+        """Push new board cards and refresh the distribution panel."""
+        self._board_cards = list(cards)
+        self._update_dist()
+
+    def _update_dist(self):
+        dist = calc_range_distribution(self._current_weights, self._board_cards)
+        self._hand_dist.update_distribution(dist, bool(self._board_cards))
 
     def set_equity(self, pct: Optional[float]):
         """Set the equity label. None or negative → '--', else show percentage."""
@@ -2165,6 +2372,7 @@ class PokerTableWidget(QWidget):
 
     playerCardClicked = Signal(int, int)   # emits (seat_number, card_index 0 or 1)
     boardCardClicked = Signal(str, int)  # emits (board_key, card_idx_within_street)
+    playerBoxClicked = Signal(int)         # emits seat_number (bottom bar clicked)
 
     CARD_W = 48
     CARD_H = 66
@@ -2188,6 +2396,7 @@ class PokerTableWidget(QWidget):
         self.hand_data = hand_data or {}
         self._card_hit_areas: Dict[Tuple[int, int], QRectF] = {}  # (seat, card_idx) -> rect
         self._board_hit_areas: Dict[Tuple[str, int], QRectF] = {}  # (board_key, card_idx) -> rect
+        self._player_box_hit_areas: Dict[int, QRectF] = {}         # seat -> bottom bar rect
         self.setMinimumSize(200, 120)
         from PySide6.QtWidgets import QSizePolicy
         sp = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -2229,6 +2438,10 @@ class PokerTableWidget(QWidget):
         for (board_key, card_idx), hit_rect in self._board_hit_areas.items():
             if hit_rect.contains(pos.x(), pos.y()):
                 self.boardCardClicked.emit(board_key, card_idx)
+                return
+        for seat, hit_rect in self._player_box_hit_areas.items():
+            if hit_rect.contains(pos.x(), pos.y()):
+                self.playerBoxClicked.emit(seat)
                 return
 
     def set_hand_data(self, hand_data: Dict):
@@ -2427,6 +2640,7 @@ class PokerTableWidget(QWidget):
         self._draw_community_cards(painter, rect)
 
         self._card_hit_areas.clear()
+        self._player_box_hit_areas.clear()
         positions = self._get_seat_positions(rect)
         for seat, (px, py) in positions.items():
             player = self._seat_map.get(seat)
@@ -2762,6 +2976,8 @@ class PokerTableWidget(QWidget):
         if seat > 0:
             self._card_hit_areas[(seat, 0)] = QRectF(card_x0, cards_y, cw, ch)
             self._card_hit_areas[(seat, 1)] = QRectF(card_x1, cards_y, cw, ch)
+            # Bottom bar: click to navigate to this player's range grid
+            self._player_box_hit_areas[seat] = QRectF(box_x, bar_y, box_w, bar_h)
 
         hero_name = self._find_hero_name()
 

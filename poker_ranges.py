@@ -7,6 +7,7 @@ observed actions, and a hybrid engine that blends theory with empirical
 showdown data.  No GUI or database imports — pure logic.
 """
 
+from collections import defaultdict
 from itertools import combinations
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -396,6 +397,189 @@ def hand_connects_with_board(hand_cards: Tuple[str, str],
             break
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# Hand classification and range distribution
+# ---------------------------------------------------------------------------
+
+def classify_holding(hole1: str, hole2: str, board: List[str]) -> Tuple[str, List[str]]:
+    """Classify a 2-card holding against the current board.
+
+    Returns (made_category, [draw_categories]).
+
+    made_category (highest applicable):
+      'straight', 'flush', 'trips', 'two_pair', 'overpair', 'top_pair',
+      'mid_pair', 'bottom_pair', 'underpair', 'no_pair'.
+
+    draw_categories (only when board has 3–4 cards, multiple may apply):
+      'flush_draw', 'oesd', 'gutshot', 'backdoor_fd', 'overcards'.
+    """
+    h_ranks = [RANK_ORDER[_rank_of(hole1)], RANK_ORDER[_rank_of(hole2)]]
+    h_suits = [_suit_of(hole1), _suit_of(hole2)]
+    b_ranks = [RANK_ORDER[_rank_of(c)] for c in board]
+    b_suits  = [_suit_of(c) for c in board]
+    n_board  = len(board)
+
+    all_ranks = h_ranks + b_ranks
+    all_suits = h_suits + b_suits
+
+    # Rank / suit tallies across hole + board cards
+    rank_counts: Dict[int, int] = {}
+    for r in all_ranks:
+        rank_counts[r] = rank_counts.get(r, 0) + 1
+
+    suit_counts: Dict[str, int] = {}
+    for s in all_suits:
+        suit_counts[s] = suit_counts.get(s, 0) + 1
+
+    # ---- Made hand detection ----
+
+    is_flush = any(v >= 5 for v in suit_counts.values())
+
+    # Straight: 5 distinct ranks spanning exactly 4 positions.
+    # RANK_ORDER: A=0 (high) … 2=12.  Add low-ace (13) for wheel detection.
+    unique_sorted = sorted(set(all_ranks))
+    if 0 in unique_sorted:
+        unique_sorted = unique_sorted + [13]
+    is_straight = False
+    for i in range(len(unique_sorted)):
+        base = unique_sorted[i]
+        window = [r for r in unique_sorted if base <= r <= base + 4]
+        if len(window) >= 5:
+            is_straight = True
+            break
+
+    trip_ranks   = [r for r, cnt in rank_counts.items() if cnt >= 3]
+    paired_ranks = [r for r, cnt in rank_counts.items() if cnt >= 2]
+    is_trips       = bool(trip_ranks)
+    is_two_pair    = len(paired_ranks) >= 2 and not is_trips
+    is_pocket_pair = h_ranks[0] == h_ranks[1]
+
+    if not board:
+        made = 'overpair' if is_pocket_pair else 'no_pair'
+    elif is_straight:
+        made = 'straight'
+    elif is_flush:
+        made = 'flush'
+    elif is_trips:
+        made = 'trips'
+    elif is_two_pair:
+        made = 'two_pair'
+    elif is_pocket_pair:
+        pp = h_ranks[0]
+        if pp < min(b_ranks):          # pair rank better than all board → overpair
+            made = 'overpair'
+        elif pp > max(b_ranks):        # pair rank worse than all board → underpair
+            made = 'underpair'
+        else:
+            made = 'no_pair'           # pocket pair sandwiched between board cards
+    else:
+        h_pairs_on_board = [hr for hr in h_ranks if hr in b_ranks]
+        if not h_pairs_on_board:
+            made = 'no_pair'
+        else:
+            # lower RANK_ORDER = higher card; pick the better-ranked paired hole card
+            pr        = min(h_pairs_on_board)
+            board_min = min(b_ranks)   # highest board rank
+            board_max = max(b_ranks)   # lowest board rank
+            if pr == board_min:
+                made = 'top_pair'
+            elif pr == board_max:
+                made = 'bottom_pair'
+            else:
+                made = 'mid_pair'
+
+    # ---- Draw detection (only with 3–4 board cards) ----
+    draws: List[str] = []
+
+    if 3 <= n_board <= 4:
+        max_suit_cnt = max(suit_counts.values())
+        if max_suit_cnt == 4:
+            draws.append('flush_draw')
+        elif n_board == 3 and max_suit_cnt == 3:
+            draws.append('backdoor_fd')
+
+        # Straight draws
+        rs = sorted(set(all_ranks))
+        if 0 in rs:
+            rs = rs + [13]
+        has_oesd    = False
+        has_gutshot = False
+        for i in range(len(rs)):
+            base   = rs[i]
+            w_vals = sorted(r for r in rs if base <= r <= base + 4)
+            n_w    = len(w_vals)
+            if n_w >= 4 and not is_straight:
+                span = w_vals[-1] - w_vals[0]
+                if span == 3 and n_w == 4:
+                    has_oesd = True
+                elif span == 4 and n_w == 4:
+                    has_gutshot = True
+
+        if has_oesd:
+            draws.append('oesd')
+        elif has_gutshot:
+            draws.append('gutshot')
+
+        # Overcards: both hole cards better than all board, no pair/straight/flush made
+        if (b_ranks
+                and made == 'no_pair'
+                and not is_pocket_pair
+                and h_ranks[0] < min(b_ranks)
+                and h_ranks[1] < min(b_ranks)):
+            draws.append('overcards')
+
+    return made, draws
+
+
+def calc_range_distribution(weights_2d: List[List[float]],
+                             board_cards: List[str]) -> Dict[str, float]:
+    """Compute hand-type distribution for a weighted range vs. a board.
+
+    weights_2d: 13×13 grid matching HAND_GRID (0.0 = not in range, 1.0 = full).
+    board_cards: list of card strings like ['8h', 'Jd', 'Kd'].
+    Returns dict mapping hand-type key → percentage of weighted combos (0–100).
+    """
+    board_set   = set(board_cards)
+    totals: Dict[str, float] = defaultdict(float)
+    grand_total = 0.0
+
+    _pair_made = frozenset((
+        'top_pair', 'mid_pair', 'bottom_pair',
+        'overpair', 'underpair', 'two_pair', 'trips',
+    ))
+
+    for row in range(13):
+        for col in range(13):
+            w = weights_2d[row][col]
+            if w == 0.0:
+                continue
+            canonical = HAND_GRID[row][col]
+            combos = get_available_combos(canonical, board_set)
+            for c1, c2 in combos:
+                made, draw_cats = classify_holding(c1, c2, board_cards)
+                totals[made] += w
+                for d in draw_cats:
+                    totals[d] += w
+                # Combo categories (made pair + draw simultaneously)
+                pair_made = made in _pair_made
+                if 'flush_draw' in draw_cats:
+                    if pair_made:
+                        totals['fd_pair'] += w
+                    if 'oesd' in draw_cats:
+                        totals['fd_oesd'] += w
+                    if 'gutshot' in draw_cats:
+                        totals['fd_gutshot'] += w
+                if 'oesd' in draw_cats and pair_made:
+                    totals['oesd_pair'] += w
+                if 'gutshot' in draw_cats and pair_made:
+                    totals['gutshot_pair'] += w
+                grand_total += w
+
+    if grand_total > 0:
+        return {k: v / grand_total * 100 for k, v in totals.items()}
+    return {}
 
 
 # ---------------------------------------------------------------------------

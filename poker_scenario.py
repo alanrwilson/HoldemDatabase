@@ -599,8 +599,10 @@ class ScenarioTab(QWidget):
         main.setContentsMargins(4, 4, 4, 4)
         main.setSpacing(4)
 
-        # --- Setup bar ---
-        setup = QHBoxLayout()
+        # --- Setup bar (hidden when viewing a DB hand; shown after Copy Scenario) ---
+        self._setup_bar = QWidget()
+        setup = QHBoxLayout(self._setup_bar)
+        setup.setContentsMargins(0, 0, 0, 0)
         setup.setSpacing(6)
 
         setup.addWidget(QLabel("Players:"))
@@ -646,7 +648,7 @@ class ScenarioTab(QWidget):
         setup.addWidget(quick_btn)
 
         setup.addStretch()
-        main.addLayout(setup)
+        main.addWidget(self._setup_bar)
 
         # --- Hand navigation bar (shown when browsing DB hands) ---
         self._hand_nav_widget = QWidget()
@@ -681,12 +683,9 @@ class ScenarioTab(QWidget):
             setattr(self, btn_attr, b)
             hand_nav.addWidget(b)
 
-        new_btn = QPushButton("New Scenario")
-        new_btn.clicked.connect(self._new_scenario)
-        hand_nav.addWidget(new_btn)
 
         self._hand_nav_widget.hide()
-        main.addWidget(self._hand_nav_widget)
+        # (inserted into tree_content below, just above the action nav bar)
 
         # --- Hidden state combos (still needed for action logic) ---
         self._street_combo = QComboBox()
@@ -710,8 +709,11 @@ class ScenarioTab(QWidget):
         right_sidebar = QSplitter(Qt.Orientation.Vertical)
 
         # -- Action Tree frame --
-        self._tree_frame = CollapsibleFrame("Action Tree")
-        tree_content = self._tree_frame.content_layout()
+        self._tree_frame = QWidget()
+        tree_frame_layout = QVBoxLayout(self._tree_frame)
+        tree_frame_layout.setContentsMargins(2, 2, 2, 2)
+        tree_frame_layout.setSpacing(2)
+        tree_content = tree_frame_layout
 
         # Navigation controls
         nav_bar = QWidget()
@@ -730,7 +732,7 @@ class ScenarioTab(QWidget):
             setattr(self, btn_attr, b)
             nav_layout.addWidget(b)
 
-        self._action_label = QLabel("Initial deal")
+        self._action_label = QLabel("Move 0 of 0")
         self._action_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._action_label.setStyleSheet(
             "font-weight: bold; font-size: 10px; color: #111; background: transparent; padding: 2px;")
@@ -756,7 +758,14 @@ class ScenarioTab(QWidget):
         self._tree.itemClicked.connect(self._on_tree_clicked)
         tree_content.addWidget(self._tree, stretch=1)
 
-        right_sidebar.addWidget(self._tree_frame)
+        # Wrap hand nav above the collapsible frame so it sits above the "Action Tree" label
+        tree_container = QWidget()
+        tree_container_layout = QVBoxLayout(tree_container)
+        tree_container_layout.setContentsMargins(0, 0, 0, 0)
+        tree_container_layout.setSpacing(0)
+        tree_container_layout.addWidget(self._hand_nav_widget)
+        tree_container_layout.addWidget(self._tree_frame, stretch=1)
+        right_sidebar.addWidget(tree_container)
 
         # -- Scenario buttons --
         scenario_btn_widget = QWidget()
@@ -790,10 +799,10 @@ class ScenarioTab(QWidget):
         undo_btn.clicked.connect(self._undo_action)
         row2.addWidget(undo_btn)
 
-        auto_btn = QPushButton("Auto Blinds")
-        auto_btn.setStyleSheet(dark_btn_style)
-        auto_btn.clicked.connect(self._auto_fill_blinds)
-        row2.addWidget(auto_btn)
+        new_scenario_btn = QPushButton("New Scenario")
+        new_scenario_btn.setStyleSheet(dark_btn_style)
+        new_scenario_btn.clicked.connect(self._new_scenario)
+        row2.addWidget(new_scenario_btn)
 
         reset_btn = QPushButton("Reset")
         reset_btn.setStyleSheet(dark_btn_style)
@@ -842,11 +851,12 @@ class ScenarioTab(QWidget):
         self._table_widget = PokerTableWidget(self)
         self._table_widget.playerCardClicked.connect(self._on_table_card_clicked)
         self._table_widget.boardCardClicked.connect(self._on_board_card_clicked)
+        self._table_widget.playerBoxClicked.connect(self._on_player_box_clicked)
         v_splitter.addWidget(self._table_widget)
 
         # -- Action Buttons Panel (below table) --
-        action_panel = QWidget()
-        action_outer = QHBoxLayout(action_panel)
+        self._action_panel = QWidget()
+        action_outer = QHBoxLayout(self._action_panel)
         action_outer.setContentsMargins(4, 2, 4, 2)
         action_outer.setSpacing(6)
 
@@ -924,8 +934,9 @@ class ScenarioTab(QWidget):
 
         action_outer.addLayout(sizing_col, stretch=1)
 
-        action_panel.setFixedHeight(58)
-        v_splitter.addWidget(action_panel)
+        self._action_panel.setFixedHeight(58)
+        self._action_panel.hide()   # hidden until copy/new scenario
+        v_splitter.addWidget(self._action_panel)
 
         # -- Range Analysis (in scroll area so splitter can shrink it) --
         range_inner = QWidget()
@@ -1126,8 +1137,7 @@ class ScenarioTab(QWidget):
         old = self._act_player_combo.currentText()
         self._act_player_combo.blockSignals(True)
         self._act_player_combo.clear()
-        count = self._player_count_spin.value()
-        for seat in range(1, count + 1):
+        for seat in sorted(self._player_data.keys()):
             self._act_player_combo.addItem(self._player_data[seat]['name'])
         idx = self._act_player_combo.findText(old)
         if idx >= 0:
@@ -1180,6 +1190,14 @@ class ScenarioTab(QWidget):
             self._target_combo.setCurrentIndex(idx)
 
         self._rebuild_display()
+
+    def _on_player_box_clicked(self, seat: int):
+        """Click on a player's name/stack bar → switch range panel to that player."""
+        d = self._player_data.get(seat, {})
+        name = d.get('name', f'Player {seat}')
+        if name in self._mini_grids or name == 'Hero':
+            self._select_active_range_player(name)
+            self._refresh_all_ranges()
 
     def _current_target_key(self) -> Optional[str]:
         idx = self._target_combo.currentIndex()
@@ -1689,10 +1707,15 @@ class ScenarioTab(QWidget):
         if target_index < 0:
             # Show all currently-assigned board cards (with edit placeholder if active)
             self._table_widget.set_board_cards(self._get_display_board(5))
-            self._action_label.setText(f"0 / {len(self._actions)}")
+            self._action_label.setText(f"Move 0 of {len(self._actions)}")
+            self._select_active_range_player('Hero')
             self._update_nav_buttons()
             self._highlight_tree_item()
             self._refresh_all_ranges()
+            board = [c for key in ('board_flop', 'board_turn', 'board_river')
+                     for c in self._card_assignments.get(key, []) if c]
+            self._hero_panel.set_board_cards(board)
+            self._opponent_panel.set_board_cards(board)
             return
 
         main_pot = 0.0
@@ -1738,7 +1761,7 @@ class ScenarioTab(QWidget):
         last_action = self._actions[replay_end]
         self._table_widget.set_active_player(
             last_action.get('player_name', ''))
-        self._action_label.setText(f"{replay_end + 1} / {num_actions}")
+        self._action_label.setText(f"Move {replay_end + 1} of {num_actions}")
 
         for name, stack in player_stacks.items():
             self._table_widget.set_player_stack(name, stack)
@@ -1754,6 +1777,11 @@ class ScenarioTab(QWidget):
 
         self._reorder_mini_grids()
         self._refresh_all_ranges()
+
+        board = [c for key in ('board_flop', 'board_turn', 'board_river')
+                 for c in self._card_assignments.get(key, []) if c]
+        self._hero_panel.set_board_cards(board)
+        self._opponent_panel.set_board_cards(board)
 
     def _update_nav_buttons(self):
         at_start = self._action_index == -1
@@ -2595,6 +2623,9 @@ class ScenarioTab(QWidget):
         self._hand_detail_fetcher = hand_detail_fetcher
         self._hand_version += 1
 
+        # Hide the setup bar while viewing a DB hand
+        self._setup_bar.hide()
+
         # Clear current state
         self._table_widget.set_edit_card(None)
         self._table_widget.set_edit_board_card(None)
@@ -2712,7 +2743,7 @@ class ScenarioTab(QWidget):
             self._load_showdown_data()
 
     def _update_hand_nav(self):
-        """Show/hide hand navigation bar and update label + button states."""
+        """Show/hide hand navigation bar, action panel, and update button states."""
         if self._hand_ids and len(self._hand_ids) > 1:
             self._hand_nav_widget.show()
             total = len(self._hand_ids)
@@ -2724,6 +2755,9 @@ class ScenarioTab(QWidget):
             self._btn_last_hand.setEnabled(self._hand_index < total - 1)
         else:
             self._hand_nav_widget.hide()
+
+        # Action buttons only available in standalone (copy/new) scenario mode
+        self._action_panel.setVisible(self._get_conn_str is None)
 
     def _navigate_to_hand(self, new_index: int):
         """Load a different hand from the hand list."""
@@ -2762,7 +2796,7 @@ class ScenarioTab(QWidget):
         self._hand_index = 0
         self._hand_detail_fetcher = None
         self._get_conn_str = None
-        self._hand_nav_widget.hide()
+        self._update_hand_nav()
         self._reset()
 
     def _load_showdown_data(self):
@@ -2835,7 +2869,8 @@ class ScenarioTab(QWidget):
         self._hand_index = 0
         self._hand_detail_fetcher = None
         self._get_conn_str = None
-        self._hand_nav_widget.hide()
+        self._setup_bar.show()
+        self._update_hand_nav()
         self._rebuild_display()
 
     def _go_to_hands(self):
