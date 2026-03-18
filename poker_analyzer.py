@@ -6,6 +6,7 @@ Comprehensive poker statistics and analysis tool (PySide6)
 """
 
 import sys
+import json
 import logging
 from typing import Dict, List, Optional
 from datetime import datetime
@@ -15,9 +16,11 @@ from PySide6.QtWidgets import (
     QFormLayout, QGridLayout, QGroupBox, QLabel, QPushButton,
     QLineEdit, QRadioButton, QButtonGroup, QTabWidget,
     QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
-    QAbstractItemView, QStatusBar, QCheckBox
+    QAbstractItemView, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
+    QTextEdit, QStyledItemDelegate
 )
 from PySide6.QtCore import Qt, QThread, Signal, QSettings
+from PySide6.QtGui import QFont, QColor, QPen
 
 from poker_database import (
     PokerDatabase, PokerStatsQuery, HeroAnalysisQuery,
@@ -296,6 +299,102 @@ class HeroAnalysisTab(QWidget):
         canvas.draw()
 
 
+class _HRule(QWidget):
+    """1-physical-pixel horizontal rule using a cosmetic pen — DPI-safe."""
+    def __init__(self, color='#bbbbbb', parent=None):
+        super().__init__(parent)
+        self._color = QColor(color)
+        self.setFixedHeight(1)
+
+    def paintEvent(self, event):
+        from PySide6.QtGui import QPainter, QPen
+        p = QPainter(self)
+        pen = QPen(self._color)
+        pen.setCosmetic(True)
+        pen.setWidth(1)
+        p.setPen(pen)
+        p.drawLine(0, 0, self.width() - 1, 0)
+
+
+class _TopBorderDelegate(QStyledItemDelegate):
+    """Draws a 1px top border on every cell in the row it's installed on."""
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        painter.save()
+        painter.setPen(QPen(QColor('#bbbbbb'), 1))
+        painter.drawLine(option.rect.topLeft(), option.rect.topRight())
+        painter.restore()
+
+
+class RawDataDialog(QDialog):
+    """Shows raw database rows for a single hand: hand info, players, actions."""
+
+    def __init__(self, hand_details: Dict, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(f"Raw Data — Hand {hand_details.get('hand_info', {}).get('hand_id', '')}")
+        self.resize(900, 600)
+        self.setModal(True)
+
+        layout = QVBoxLayout(self)
+        tabs = QTabWidget()
+        layout.addWidget(tabs)
+
+        info = hand_details.get('hand_info', {})
+        players = hand_details.get('players', [])
+        actions = hand_details.get('actions', [])
+
+        tabs.addTab(self._make_kv_table(info), "Hand Info")
+        tabs.addTab(self._make_row_table(players), "Players")
+        tabs.addTab(self._make_row_table(actions), "Actions")
+        tabs.addTab(self._make_raw_text(hand_details), "Raw Text")
+
+        close_btn = QPushButton("Close")
+        close_btn.clicked.connect(self.accept)
+        layout.addWidget(close_btn)
+
+    def _make_kv_table(self, data: Dict) -> QWidget:
+        """Two-column table: Field | Value."""
+        w = QTableWidget(len(data), 2)
+        w.setHorizontalHeaderLabels(["Field", "Value"])
+        w.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        w.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        w.verticalHeader().setVisible(False)
+        for row, (k, v) in enumerate(data.items()):
+            w.setItem(row, 0, QTableWidgetItem(str(k)))
+            w.setItem(row, 1, QTableWidgetItem(str(v) if v is not None else ''))
+        w.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        w.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        return w
+
+    def _make_raw_text(self, hand_details: Dict) -> QWidget:
+        """Plain text dump of the full hand_details dict."""
+        text = json.dumps(hand_details, indent=2, default=str)
+        w = QTextEdit()
+        w.setReadOnly(True)
+        w.setFont(QFont("Courier New", 9))
+        w.setPlainText(text)
+        return w
+
+    def _make_row_table(self, rows: List[Dict]) -> QWidget:
+        """Multi-column table: one row per record."""
+        if not rows:
+            lbl = QLabel("No data")
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            return lbl
+        cols = list(rows[0].keys())
+        w = QTableWidget(len(rows), len(cols))
+        w.setHorizontalHeaderLabels(cols)
+        w.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        w.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        w.verticalHeader().setVisible(False)
+        for row_idx, row in enumerate(rows):
+            for col_idx, col in enumerate(cols):
+                val = row.get(col)
+                w.setItem(row_idx, col_idx, QTableWidgetItem(str(val) if val is not None else ''))
+        w.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        return w
+
+
 class HandBrowserTab(QWidget):
     """Hand browser tab with filters and data table."""
 
@@ -310,7 +409,7 @@ class HandBrowserTab(QWidget):
         self._worker: Optional[QueryWorker] = None
         self._detail_worker: Optional[QueryWorker] = None
         self._page = 0
-        self._page_size = 100
+        self._page_size = 20
         self._total_hands = 0
         self._current_filters: dict = {}
         self._sort_key = 'date'
@@ -323,65 +422,114 @@ class HandBrowserTab(QWidget):
         # Filters
         self._filter_frame = FilterFrame(title="Hand Filters")
         self._filter_frame.filtersApplied.connect(self._apply_filters)
+        self._filter_frame.show_export_button(True)
+        self._filter_frame.exportRequested.connect(self._export_csv)
         layout.addWidget(self._filter_frame)
 
-        # Buttons
-        btn_row = QHBoxLayout()
-        refresh_btn = QPushButton("Refresh")
-        refresh_btn.clicked.connect(self._refresh)
-        btn_row.addWidget(refresh_btn)
-
-        export_btn = QPushButton("Export CSV")
-        export_btn.clicked.connect(self._export_csv)
-        btn_row.addWidget(export_btn)
-
-        details_btn = QPushButton("Show Details")
-        details_btn.clicked.connect(self._show_details)
-        btn_row.addWidget(details_btn)
-
-        btn_row.addStretch()
-        layout.addLayout(btn_row)
+        _nav_style = (
+            "QPushButton {"
+            "  background-color: #2e2e2e; color: #e0e0e0;"
+            "  border: 1px solid #555; border-radius: 4px;"
+            "  padding: 4px 10px; font-family: 'Segoe UI'; font-weight: bold;"
+            "}"
+            "QPushButton:hover { background-color: #484848; border-color: #888; color: #fff; }"
+            "QPushButton:pressed { background-color: #1a1a1a; border-color: #666; color: #ccc; }"
+            "QPushButton:disabled { background-color: #1e1e1e; border-color: #3a3a3a; color: #555; }"
+        )
 
         # Pagination row
-        page_row = QHBoxLayout()
-        page_row.addStretch()
+        page_bar = QWidget()
+        page_bar.setStyleSheet("background-color: #e8e8e8;")
+        page_row = QHBoxLayout(page_bar)
+        page_row.setContentsMargins(4, 2, 4, 2)
 
-        self._first_btn = QPushButton("|< First")
+        self._first_btn = QPushButton("|<")
         self._first_btn.clicked.connect(self._first_page)
         self._first_btn.setEnabled(False)
+        self._first_btn.setStyleSheet(_nav_style)
         page_row.addWidget(self._first_btn)
 
-        self._prev_btn = QPushButton("<< Prev")
+        self._prev_btn = QPushButton("<<")
         self._prev_btn.clicked.connect(self._prev_page)
         self._prev_btn.setEnabled(False)
+        self._prev_btn.setStyleSheet(_nav_style)
         page_row.addWidget(self._prev_btn)
+
+        page_row.addStretch()
 
         self._page_label = QLabel("Page 1")
         self._page_label.setStyleSheet("font-weight: bold; margin: 0 10px;")
         page_row.addWidget(self._page_label)
 
-        self._next_btn = QPushButton("Next >>")
+        page_row.addStretch()
+
+        self._next_btn = QPushButton(">>")
         self._next_btn.clicked.connect(self._next_page)
         self._next_btn.setEnabled(False)
+        self._next_btn.setStyleSheet(_nav_style)
         page_row.addWidget(self._next_btn)
 
-        self._last_btn = QPushButton("Last >|")
+        self._last_btn = QPushButton(">|")
         self._last_btn.clicked.connect(self._last_page)
         self._last_btn.setEnabled(False)
+        self._last_btn.setStyleSheet(_nav_style)
         page_row.addWidget(self._last_btn)
 
-        page_row.addStretch()
-        layout.addLayout(page_row)
+        layout.addWidget(page_bar)
 
         # Data table
-        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type"]
+        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Final Hand", "Raw Data"]
         self._table = DataTable(columns=cols)
         self._table.view.setSortingEnabled(False)
         self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
+        self._table.view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._table.view.setShowGrid(False)
+        self._table.view.setAlternatingRowColors(True)
+        self._table.view.setStyleSheet(
+            "QTableView { background-color: #ebebeb; alternate-background-color: #ffffff; }"
+        )
+        self._table.view.horizontalHeader().setStyleSheet(
+            "QHeaderView::section { background-color: #ffffff; border: none; border-bottom: 1px solid #bbb; }"
+        )
         self._table.view.horizontalHeader().setSectionsClickable(True)
         self._table.view.horizontalHeader().sectionClicked.connect(self._on_sort_clicked)
         self._table.view.doubleClicked.connect(self._show_details)
         layout.addWidget(self._table)
+
+        # Fixed summary view — sits below the scrollable table, never scrolls
+        from PySide6.QtGui import QStandardItemModel as _SIM
+
+        self._summary_model = _SIM(1, len(cols))
+        self._summary_view = QTableView()
+        self._summary_view.setModel(self._summary_model)
+        self._summary_view.horizontalHeader().setVisible(False)
+        self._summary_view.verticalHeader().setVisible(False)
+        self._summary_view.setShowGrid(False)
+        self._summary_view.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._summary_view.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self._summary_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._summary_view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._summary_view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._summary_view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._summary_view.setFrameShape(QFrame.Shape.NoFrame)
+        self._summary_view.setStyleSheet(
+            "QTableView { background-color: palette(button); border: none; }"
+            "QTableView::item { font-weight: bold; }"
+        )
+        row_h = self._summary_view.verticalHeader().defaultSectionSize()
+        summary_container = QWidget()
+        summary_container.setObjectName("summaryContainer")
+        summary_container.setFixedHeight(row_h + 2)
+        summary_container.setStyleSheet(
+            "#summaryContainer { border: 1px solid #bbbbbb; }"
+        )
+        sc_layout = QVBoxLayout(summary_container)
+        sc_layout.setContentsMargins(1, 1, 1, 1)
+        sc_layout.setSpacing(0)
+        sc_layout.addWidget(self._summary_view)
+        layout.addWidget(summary_container)
+
+        self._summary_data: dict = {}
 
     # -- public API --
 
@@ -389,6 +537,7 @@ class HandBrowserTab(QWidget):
         """Populate the table from a list of hand dicts."""
         if not hands_data:
             self._table.load_data([])
+            self._append_summary_row()
             self._update_pagination_buttons(0)
             return
 
@@ -406,10 +555,51 @@ class HandBrowserTab(QWidget):
                 'Pot Size': f"${float(row.get('pot_size') or 0):.2f}",
                 'Players': str(row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
+                'Final Hand': row.get('final_hand') or '',
             })
         row_offset = self._page * self._page_size
         self._table.load_data(display_rows, hand_ids=hand_ids, row_offset=row_offset)
+        self._add_raw_data_buttons(hand_ids)
         self._update_pagination_buttons(len(hands_data))
+
+    def _add_raw_data_buttons(self, hand_ids: List[str]):
+        """Inject a Raw Data button widget into the last column for every visible row."""
+        col_idx = self._table.columns.index("Raw Data")
+        for row_idx in range(self._table._proxy.rowCount()):
+            hand_id = hand_ids[row_idx] if row_idx < len(hand_ids) else None
+            if not hand_id:
+                continue
+            btn = QPushButton("Raw Data")
+            btn.setFixedHeight(22)
+            btn.clicked.connect(lambda checked=False, h=hand_id: self._show_raw_data(h))
+            proxy_idx = self._table._proxy.index(row_idx, col_idx)
+            self._table.view.setIndexWidget(proxy_idx, btn)
+        self._table.view.setColumnWidth(col_idx, 90)
+
+    def _show_raw_data(self, hand_id: str):
+        """Fetch and display raw DB data for hand_id in RawDataDialog."""
+        conn = self._get_conn_str()
+        if not conn:
+            return
+        progress = ProgressDialog(self, "Loading Raw Data...")
+        progress.show()
+        bq = HandBrowserQuery(conn)
+        worker = QueryWorker(bq.get_hand_details, hand_id)
+
+        def on_result(details):
+            progress.close_dialog()
+            dlg = RawDataDialog(details, parent=self)
+            dlg.exec()
+
+        def on_error(msg):
+            progress.close_dialog()
+            QMessageBox.critical(self, "Error", msg)
+
+        worker.resultReady.connect(on_result)
+        worker.error.connect(on_error)
+        worker.start()
+        # Keep a reference so the worker isn't GC'd
+        self._raw_worker = worker
 
     # -- private slots --
 
@@ -487,7 +677,8 @@ class HandBrowserTab(QWidget):
             hands = bq.get_hands_list(limit=self._page_size, offset=offset, filters=filters,
                                       sort_key=sort_key, sort_order=sort_order)
             total = bq.get_hands_count(filters=filters)
-            return {'hands': hands, 'total': total}
+            summary = bq.get_hands_summary(filters=filters)
+            return {'hands': hands, 'total': total, 'summary': summary}
 
         self._worker = QueryWorker(fetch)
 
@@ -495,6 +686,7 @@ class HandBrowserTab(QWidget):
             progress.close_dialog()
             self._total_hands = result['total']
             self.load_hands(result['hands'])
+            self._update_summary(result['summary'])
 
         def on_error(msg):
             progress.close_dialog()
@@ -511,6 +703,41 @@ class HandBrowserTab(QWidget):
         self._prev_btn.setEnabled(self._page > 0)
         self._next_btn.setEnabled(result_count >= self._page_size)
         self._last_btn.setEnabled(result_count >= self._page_size)
+
+    def _update_summary(self, summary: dict):
+        self._summary_data = summary
+        self._append_summary_row()
+
+    def _append_summary_row(self):
+        """Populate the fixed summary view below the table."""
+        if not self._summary_data:
+            return
+        s = self._summary_data
+        total  = s.get('total_hands', 0)
+        net    = s.get('total_net', 0.0)
+        avg    = s.get('avg_net', 0.0)
+        wins   = s.get('winning_hands', 0)
+        losses = s.get('losing_hands', 0)
+
+        net_color = QColor('#2a9d2a') if net >= 0 else QColor('#cc2222')
+        avg_color = QColor('#2a9d2a') if avg >= 0 else QColor('#cc2222')
+
+        cell_values = {c: ("", None) for c in self._table.columns}
+        cell_values['Date']     = (f"{total:,} hands", None)
+        cell_values['Players']  = (f"W:{wins:,}  L:{losses:,}", None)
+        cell_values['Result']   = (f"${net:+,.2f}", net_color)
+        cell_values['Pot Size'] = (f"avg ${avg:+,.2f}", avg_color)
+
+        from PySide6.QtGui import QStandardItem
+        for c_idx, col in enumerate(self._table.columns):
+            text, fg = cell_values[col]
+            item = QStandardItem(text)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            item.setForeground(fg if fg else QColor('#333333'))
+            font = item.font()
+            font.setBold(True)
+            item.setFont(font)
+            self._summary_model.setItem(0, c_idx, item)
 
     def _export_csv(self):
         filename, _ = QFileDialog.getSaveFileName(

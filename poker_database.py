@@ -291,6 +291,13 @@ class HandBrowserQuery(PokerDatabase):
                 "EXISTS (SELECT 1 FROM hand_players hp3 "
                 "WHERE hp3.hand_id = h.hand_id AND hp3.player_name != 'Hero' "
                 "AND hp3.hole_cards IS NOT NULL AND hp3.hole_cards != '')")
+        if filters.get('final_hand_populated'):
+            conditions.append("hp.final_hand IS NOT NULL AND hp.final_hand != ''")
+        if filters.get('hero_saw_flop'):
+            conditions.append(
+                "NOT EXISTS (SELECT 1 FROM hand_actions ha "
+                "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
+                "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
         return conditions, params
 
     def get_hands_list(self, limit: int = 100, offset: int = 0,
@@ -316,6 +323,7 @@ class HandBrowserQuery(PokerDatabase):
             hp.net_result,
             h.pot_size,
             h.total_players,
+            hp.final_hand,
             CASE
                 WHEN hp.net_result > 0 THEN 'WIN'
                 WHEN hp.net_result < 0 THEN 'LOSS'
@@ -329,6 +337,35 @@ class HandBrowserQuery(PokerDatabase):
         """
 
         return self.execute_query(query, tuple(params))
+
+    def get_hands_summary(self, filters: Optional[Dict] = None) -> Dict:
+        """Get total count and net result for all hands matching filters."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+
+        query = f"""
+        SELECT
+            COUNT(*) as total_hands,
+            ROUND(COALESCE(SUM(hp.net_result), 0), 2) as total_net,
+            ROUND(COALESCE(AVG(hp.net_result), 0), 2) as avg_net,
+            COUNT(CASE WHEN COALESCE(hp.net_result, 0) > 0 THEN 1 END) as winning_hands,
+            COUNT(CASE WHEN COALESCE(hp.net_result, 0) < 0 THEN 1 END) as losing_hands
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {where_clause}
+        """
+        rows = self.execute_query(query, tuple(params))
+        if not rows:
+            return {'total_hands': 0, 'total_net': 0.0, 'avg_net': 0.0,
+                    'winning_hands': 0, 'losing_hands': 0}
+        r = rows[0]
+        return {
+            'total_hands': int(r.get('total_hands') or 0),
+            'total_net': float(r.get('total_net') or 0),
+            'avg_net': float(r.get('avg_net') or 0),
+            'winning_hands': int(r.get('winning_hands') or 0),
+            'losing_hands': int(r.get('losing_hands') or 0),
+        }
 
     def get_hands_count(self, filters: Optional[Dict] = None) -> int:
         """Get total count of hands matching filters."""

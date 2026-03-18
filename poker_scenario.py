@@ -46,8 +46,7 @@ class _NavButton(QWidget):
         self._enabled = True
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
-        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setMouseTracking(True)
 
     # --- QWidget API compatibility expected by callers ---
@@ -103,8 +102,6 @@ class _NavButton(QWidget):
         else:
             bg, border, fg = QColor('#2e2e2e'), QColor('#555'), QColor('#e0e0e0')
 
-        # Flood-fill entire rect first so no parent background shows through
-        p.fillRect(self.rect(), bg)
         # Rounded rect with border
         p.setPen(QPen(border, 1))
         p.setBrush(QBrush(bg))
@@ -581,12 +578,17 @@ class ScenarioTab(QWidget):
         self._hand_detail_fetcher = None
         self._hand_version: int = 0
         self._showdown_workers: list = []
+        self._current_hand_id: Optional[str] = None
+        self._current_hand_ts = None  # datetime or None
 
         # Mini grid state
         self._mini_grids: Dict[str, MiniRangeGrid] = {}
         self._active_range_player: str = 'Hero'
         self._mini_col: Optional[QVBoxLayout] = None   # set in _build_ui
 
+        self.setStyleSheet(
+            "QPushButton { border-radius: 4px; padding: 4px 10px; }"
+        )
         self._build_ui()
         self._on_player_count_changed()
 
@@ -775,7 +777,7 @@ class ScenarioTab(QWidget):
 
         dark_btn_style = (
             "QPushButton { background: #3a3a3a; color: #ddd; border: 1px solid #555;"
-            " border-radius: 3px; padding: 5px 12px; font-size: 10px; }"
+            " border-radius: 4px; padding: 5px 12px; font-size: 10px; }"
             "QPushButton:hover { background: #4a4a4a; }"
         )
 
@@ -966,7 +968,9 @@ class ScenarioTab(QWidget):
         self._hero_panel.streetLockChanged.connect(
             lambda st, locked: self._on_street_lock('Hero', st, locked))
         self._hero_panel.rangePercentChanged.connect(
-            lambda pct: self._on_range_pct_changed('Hero', pct))
+            lambda lo, hi: self._on_range_pct_changed('Hero', lo, hi))
+        self._hero_panel.rangeWeightsSet.connect(
+            lambda wts: self._on_range_weights_set('Hero', wts))
         self._hero_panel.useRangeChanged.connect(
             lambda _: self._on_use_range_changed())
 
@@ -978,8 +982,11 @@ class ScenarioTab(QWidget):
             lambda st, locked: self._on_street_lock(
                 self._opponent_panel.current_opponent(), st, locked))
         self._opponent_panel.rangePercentChanged.connect(
-            lambda pct: self._on_range_pct_changed(
-                self._opponent_panel.current_opponent(), pct))
+            lambda lo, hi: self._on_range_pct_changed(
+                self._opponent_panel.current_opponent(), lo, hi))
+        self._opponent_panel.rangeWeightsSet.connect(
+            lambda wts: self._on_range_weights_set(
+                self._opponent_panel.current_opponent(), wts))
         self._opponent_panel.playerChanged.connect(self._on_opponent_selected)
         self._opponent_panel.useRangeChanged.connect(
             lambda _: self._on_use_range_changed())
@@ -1884,15 +1891,26 @@ class ScenarioTab(QWidget):
         hero_cards = self._card_assignments.get(f'player_{hero_seat}', [])
         hero_fmt = self._fmt_cards(hero_cards) if hero_cards else ''
 
-        root_text = "Scenario"
+        parts = []
+        if self._current_hand_id:
+            parts.append(f"Hand #{self._current_hand_id}")
+        if self._current_hand_ts:
+            try:
+                ts_str = self._current_hand_ts.strftime('%Y-%m-%d %H:%M')
+            except Exception:
+                ts_str = str(self._current_hand_ts)
+            parts.append(ts_str)
         if hero_fmt:
-            root_text += f" ({hero_fmt})"
+            parts.append(f"({hero_fmt})")
+        root_text = "  ".join(parts) if parts else "Scenario"
         root = QTreeWidgetItem(self._tree, [root_text])
 
         game_node = QTreeWidgetItem(root,
                                     [f"Hold'em NL ${sb:.2f}/${bb:.2f}"])
         for seat in range(1, count + 1):
-            d = self._player_data[seat]
+            d = self._player_data.get(seat)
+            if d is None:
+                continue
             QTreeWidgetItem(game_node,
                             [f"Seat {seat}: {d['name']} ${d['stack']:.2f}"])
 
@@ -1958,7 +1976,7 @@ class ScenarioTab(QWidget):
                                 [f"{d['name']} shows {d['final_hand']}."])
             for w in winners:
                 net = float(w.get('net_result', 0) or 0)
-                QTreeWidgetItem(sd_node, [f"{w['name']} wins ${net:.2f}"])
+                QTreeWidgetItem(root, [f"{w['name']} wins ${net:.2f}"])
         elif winners:
             # No showdown but there are winners (e.g. everyone folded)
             for w in winners:
@@ -2028,7 +2046,9 @@ class ScenarioTab(QWidget):
 
         players = []
         for seat in range(1, count + 1):
-            d = self._player_data[seat]
+            d = self._player_data.get(seat)
+            if d is None:
+                continue
             # Build positional 2-slot string so the table widget knows which slot is empty.
             # e.g. [None, 'Kd'] → ',Kd'  (left empty, right Kd)
             raw = self._card_assignments.get(f'player_{seat}', [])
@@ -2241,8 +2261,31 @@ class ScenarioTab(QWidget):
         self._update_range_for_player(player_name)
         self._trigger_equity_calc()
 
-    def _on_range_pct_changed(self, player_name: str, pct: float):
-        """Select top-N% of hands by preflop strength and lock the current street."""
+    def _on_range_weights_set(self, player_name: str, weights_2d: list):
+        """Handle bulk range set from shortcut buttons or range text edit."""
+        if not player_name:
+            return
+        current_street = self._get_current_street()
+
+        # Auto-lock if not already locked
+        player_locks = self._locked_ranges.get(player_name, {})
+        if current_street not in player_locks:
+            snapshot = self._compute_range_at_street(player_name, current_street)
+            self._locked_ranges.setdefault(player_name, {})[current_street] = snapshot
+            panel = self._hero_panel if player_name == 'Hero' else self._opponent_panel
+            panel.set_street_lock_state(current_street, True)
+
+        locked = self._locked_ranges[player_name][current_street]
+        for row in range(13):
+            for col in range(13):
+                hand = HAND_GRID[row][col]
+                locked[hand] = weights_2d[row][col]
+
+        self._update_range_for_player(player_name)
+        self._trigger_equity_calc()
+
+    def _on_range_pct_changed(self, player_name: str, lo: float, hi: float):
+        """Select hands in the [lo, hi] strength band and lock the current street."""
         current_street = self._get_current_street()
 
         # Auto-lock the current street so edits stick
@@ -2253,8 +2296,10 @@ class ScenarioTab(QWidget):
             panel = self._hero_panel if player_name == 'Hero' else self._opponent_panel
             panel.set_street_lock_state(current_street, True)
 
-        n = int(round(len(PREFLOP_HAND_RANK) * pct))
-        selected = set(PREFLOP_HAND_RANK[:n])
+        total = len(PREFLOP_HAND_RANK)
+        n_lo = int(round(total * lo))
+        n_hi = int(round(total * hi))
+        selected = set(PREFLOP_HAND_RANK[n_lo:n_hi])
         locked = self._locked_ranges[player_name][current_street]
         for hand in ALL_CANONICAL:
             locked[hand] = 1.0 if hand in selected else 0.0
@@ -2642,7 +2687,11 @@ class ScenarioTab(QWidget):
         players = hand_data.get('players', [])
         actions = hand_data.get('actions', [])
 
-        count = len(players) or 6
+        self._current_hand_id = str(hand_info.get('hand_id', '')) or None
+        self._current_hand_ts = hand_info.get('game_timestamp')
+
+        seat_numbers = [int(p.get('seat_number', 0)) for p in players if p.get('seat_number')]
+        count = max(seat_numbers) if seat_numbers else 6
         sb = float(hand_info.get('small_blind', 0.25) or 0.25)
         bb = float(hand_info.get('big_blind', 0.50) or 0.50)
         button = int(hand_info.get('button_seat', 1) or 1)
@@ -2796,6 +2845,8 @@ class ScenarioTab(QWidget):
         self._hand_index = 0
         self._hand_detail_fetcher = None
         self._get_conn_str = None
+        self._current_hand_id = None
+        self._current_hand_ts = None
         self._update_hand_nav()
         self._reset()
 
