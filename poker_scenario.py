@@ -1723,11 +1723,15 @@ class ScenarioTab(QWidget):
                      for c in self._card_assignments.get(key, []) if c]
             self._hero_panel.set_board_cards(board)
             self._opponent_panel.set_board_cards(board)
+            self._hero_panel.set_pot_odds(0, 0)
+            self._opponent_panel.set_pot_odds(0, 0)
             return
 
         main_pot = 0.0
         player_bets: Dict[str, float] = {}
         current_street = ''
+        pre_action_main_pot = 0.0
+        pre_action_bets: Dict[str, float] = {}
 
         replay_end = min(target_index, num_actions - 1)
 
@@ -1749,6 +1753,11 @@ class ScenarioTab(QWidget):
                     self._table_widget.set_board_cards(self._get_display_board(4))
                 elif street == 'river':
                     self._table_widget.set_board_cards(self._get_display_board(5))
+
+            # Save state before processing the current action for pot odds
+            if i == replay_end:
+                pre_action_main_pot = main_pot
+                pre_action_bets = dict(player_bets)
 
             # Process action
             if action_type == 'fold':
@@ -1789,6 +1798,16 @@ class ScenarioTab(QWidget):
                  for c in self._card_assignments.get(key, []) if c]
         self._hero_panel.set_board_cards(board)
         self._opponent_panel.set_board_cards(board)
+
+        # Pot odds: amount the current player had to call before this action
+        cur_action = self._actions[replay_end]
+        cur_player = cur_action.get('player_name', '')
+        max_bet = max(pre_action_bets.values()) if pre_action_bets else 0.0
+        player_already_in = pre_action_bets.get(cur_player, 0.0)
+        call_amount = max(0.0, max_bet - player_already_in)
+        pre_pot = pre_action_main_pot + sum(pre_action_bets.values())
+        self._hero_panel.set_pot_odds(call_amount, pre_pot)
+        self._opponent_panel.set_pot_odds(call_amount, pre_pot)
 
     def _update_nav_buttons(self):
         at_start = self._action_index == -1

@@ -2228,6 +2228,13 @@ class EditableRangePanel(QWidget):
         )
         header_row.addWidget(self._equity_label)
 
+        # Pot odds label — shown next to equity when there's a call to make
+        self._pot_odds_label = QLabel("")
+        self._pot_odds_label.setStyleSheet(
+            "font-weight: bold; font-size: 11px; color: #222222; margin-left: 10px;"
+        )
+        header_row.addWidget(self._pot_odds_label)
+
         # "Use range" checkbox — when checked, use estimated range instead of known cards
         self._use_range_cb = QCheckBox("Use range")
         self._use_range_cb.setStyleSheet("font-size: 10px; margin-left: 6px;")
@@ -2601,6 +2608,16 @@ class EditableRangePanel(QWidget):
             self._equity_label.setStyleSheet(
                 f"font-weight: bold; font-size: 11px; color: {color}; padding: 1px;"
             )
+
+    def set_pot_odds(self, call_amount: float, pot: float):
+        """Show pot odds next to equity. call_amount=0 hides the label."""
+        if call_amount <= 0:
+            self._pot_odds_label.setText("")
+        else:
+            total = pot + call_amount
+            pct = 100.0 * call_amount / total if total > 0 else 0
+            ratio = pot / call_amount if call_amount > 0 else 0
+            self._pot_odds_label.setText(f"Pot odds: {ratio:.1f}:1  ({pct:.0f}%)")
 
     def clear_range(self):
         """Clear all range display."""
