@@ -14,7 +14,7 @@ from datetime import datetime
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QFormLayout, QGridLayout, QGroupBox, QLabel, QPushButton,
-    QLineEdit, QRadioButton, QButtonGroup, QTabWidget,
+    QLineEdit, QRadioButton, QButtonGroup, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
     QTextEdit, QStyledItemDelegate
@@ -683,6 +683,7 @@ class HandBrowserTab(QWidget):
     def _add_raw_data_buttons(self, hand_ids: List[str]):
         """Inject a Raw Data button widget into the last column for every visible row."""
         col_idx = self._table.columns.index("Raw Data")
+        self._raw_buttons = []  # keep Python refs so PySide6 won't GC click connections
         for row_idx in range(self._table._proxy.rowCount()):
             hand_id = hand_ids[row_idx] if row_idx < len(hand_ids) else None
             if not hand_id:
@@ -690,6 +691,7 @@ class HandBrowserTab(QWidget):
             btn = QPushButton("Raw Data")
             btn.setFixedHeight(22)
             btn.clicked.connect(lambda checked=False, h=hand_id: self._show_raw_data(h))
+            self._raw_buttons.append(btn)
             proxy_idx = self._table._proxy.index(row_idx, col_idx)
             self._table.view.setIndexWidget(proxy_idx, btn)
         self._table.view.setColumnWidth(col_idx, 90)
@@ -699,25 +701,10 @@ class HandBrowserTab(QWidget):
         conn = self._get_conn_str()
         if not conn:
             return
-        progress = ProgressDialog(self, "Loading Raw Data...")
-        progress.show()
         bq = HandBrowserQuery(conn)
-        worker = QueryWorker(bq.get_hand_details, hand_id)
-
-        def on_result(details):
-            progress.close_dialog()
-            dlg = RawDataDialog(details, parent=self)
-            dlg.exec()
-
-        def on_error(msg):
-            progress.close_dialog()
-            QMessageBox.critical(self, "Error", msg)
-
-        worker.resultReady.connect(on_result)
-        worker.error.connect(on_error)
-        worker.start()
-        # Keep a reference so the worker isn't GC'd
-        self._raw_worker = worker
+        details = bq.get_hand_details(hand_id)
+        dlg = RawDataDialog(details, parent=self)
+        dlg.exec()
 
     # -- private slots --
 
@@ -810,6 +797,9 @@ class HandBrowserTab(QWidget):
             progress.close_dialog()
             QMessageBox.critical(self, "Error", msg)
 
+        if not hasattr(self, '_pending_queries'):
+            self._pending_queries = []
+        self._pending_queries.append((self._worker, on_result, on_error))
         self._worker.resultReady.connect(on_result)
         self._worker.error.connect(on_error)
         self._worker.start()
@@ -911,6 +901,9 @@ class HandBrowserTab(QWidget):
             progress.close_dialog()
             QMessageBox.critical(self, "Error", msg)
 
+        if not hasattr(self, '_pending_details'):
+            self._pending_details = []
+        self._pending_details.append((self._detail_worker, on_result, on_error))
         self._detail_worker.resultReady.connect(on_result)
         self._detail_worker.error.connect(on_error)
         self._detail_worker.start()
@@ -1098,6 +1091,9 @@ class RiverAnalysisTab(QWidget):
             progress.close_dialog()
             QMessageBox.critical(self, "Error", msg)
 
+        if not hasattr(self, '_pending_details'):
+            self._pending_details = []
+        self._pending_details.append((self._detail_worker, on_result, on_error))
         self._detail_worker.resultReady.connect(on_result)
         self._detail_worker.error.connect(on_error)
         self._detail_worker.start()
@@ -1194,6 +1190,72 @@ class ActionPatternsTab(QWidget):
 
 
 # ---------------------------------------------------------------------------
+# Navigation bar
+# ---------------------------------------------------------------------------
+
+class _NavBar(QWidget):
+    """Dark horizontal navigation bar replacing QTabWidget header."""
+
+    _BG = '#1e1e2e'
+    _BTN_STYLE = """
+        QPushButton {
+            color: #aaaaaa;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 0px 20px;
+            border: none;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            height: 40px;
+        }
+        QPushButton:hover {
+            color: #ffffff;
+            background: rgba(255,255,255,18);
+        }
+        QPushButton:checked {
+            color: #ffffff;
+            border-bottom: 3px solid #ffffff;
+        }
+    """
+
+    def __init__(self, labels: list, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(40)
+        self.setAutoFillBackground(True)
+        pal = self.palette()
+        pal.setColor(self.backgroundRole(), QColor(self._BG))
+        self.setPalette(pal)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(6, 0, 6, 0)
+        layout.setSpacing(0)
+
+        self._buttons: List[QPushButton] = []
+        for label in labels:
+            btn = QPushButton(label)
+            btn.setFlat(True)
+            btn.setCheckable(True)
+            btn.setAutoExclusive(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setStyleSheet(self._BTN_STYLE)
+            layout.addWidget(btn)
+            self._buttons.append(btn)
+
+        layout.addStretch()
+        if self._buttons:
+            self._buttons[0].setChecked(True)
+
+    def set_active(self, index: int):
+        if 0 <= index < len(self._buttons):
+            self._buttons[index].setChecked(True)
+
+    def connect_stack(self, stack: QStackedWidget):
+        for i, btn in enumerate(self._buttons):
+            btn.clicked.connect(lambda _, idx=i: stack.setCurrentIndex(idx))
+        stack.currentChanged.connect(self.set_active)
+
+
+# ---------------------------------------------------------------------------
 # Main window
 # ---------------------------------------------------------------------------
 
@@ -1239,15 +1301,13 @@ class PokerAnalyzerGUI(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         main_layout = QVBoxLayout(central)
-        main_layout.setContentsMargins(6, 6, 6, 6)
+        main_layout.setContentsMargins(6, 0, 6, 6)
+        main_layout.setSpacing(0)
 
         # Status bar
         self._status_label = QLabel("Not connected")
         self._status_label.setStyleSheet("color: red; font-weight: bold;")
         self.statusBar().addPermanentWidget(self._status_label)
-
-        # --- Tabs ---
-        self._tabs = QTabWidget()
 
         # ── Connection tab ──
         conn_tab = QWidget()
@@ -1288,13 +1348,13 @@ class PokerAnalyzerGUI(QMainWindow):
         self._save_password_cb = QCheckBox("Save Password")
         row1.addWidget(self._save_password_cb)
 
-        conn_btn = QPushButton("Connect")
-        conn_btn.clicked.connect(self._connect_database)
-        row1.addWidget(conn_btn)
+        self._conn_btn = QPushButton("Connect")
+        self._conn_btn.clicked.connect(self._connect_database)
+        row1.addWidget(self._conn_btn)
 
-        refresh_btn = QPushButton("Refresh Data")
-        refresh_btn.clicked.connect(self._refresh_data)
-        row1.addWidget(refresh_btn)
+        self._refresh_btn = QPushButton("Refresh Data")
+        self._refresh_btn.clicked.connect(self._refresh_data)
+        row1.addWidget(self._refresh_btn)
 
         row1.addStretch()
         conn_form.addLayout(row1)
@@ -1302,34 +1362,43 @@ class PokerAnalyzerGUI(QMainWindow):
         conn_outer.addWidget(conn_group)
         conn_outer.addStretch()
 
+        # ── Content pages ──
         self._browser_tab = HandBrowserTab(self._get_connection_string)
-        self._tabs.addTab(self._browser_tab, "Hand Browser")
-
         self._overview_tab = OverviewTab()
-        self._tabs.addTab(self._overview_tab, "Overview")
-
         self._hero_tab = HeroAnalysisTab()
-        self._tabs.addTab(self._hero_tab, "Hero Analysis")
-
         self._river_tab = RiverAnalysisTab(self._get_connection_string)
-        self._tabs.addTab(self._river_tab, "River Analysis")
-
         self._patterns_tab = ActionPatternsTab()
-        self._tabs.addTab(self._patterns_tab, "Action Patterns")
 
         from poker_scenario import ScenarioTab
         self._scenario_tab = ScenarioTab()
-        self._tabs.addTab(self._scenario_tab, "Scenario Builder")
 
-        self._tabs.addTab(conn_tab, "Connection")
+        # ── Nav bar + stacked widget ──
+        nav_labels = ["Hand Browser", "Overview", "Hero Analysis",
+                      "River Analysis", "Action Patterns", "Scenario Builder", "Connection"]
+        self._nav_bar = _NavBar(nav_labels)
+
+        self._stack = QStackedWidget()
+        self._stack.addWidget(self._browser_tab)
+        self._stack.addWidget(self._overview_tab)
+        self._stack.addWidget(self._hero_tab)
+        self._stack.addWidget(self._river_tab)
+        self._stack.addWidget(self._patterns_tab)
+        self._stack.addWidget(self._scenario_tab)
+        self._stack.addWidget(conn_tab)
+
+        self._nav_bar.connect_stack(self._stack)
+
+        # Alias so scenario tab's setCurrentWidget calls still work
+        self._tabs = self._stack
 
         # Give browser and river tabs access to scenario tab for unified hand viewing
         self._browser_tab._scenario_tab = self._scenario_tab
-        self._browser_tab._parent_tabs = self._tabs
+        self._browser_tab._parent_tabs = self._stack
         self._river_tab._scenario_tab = self._scenario_tab
-        self._river_tab._parent_tabs = self._tabs
+        self._river_tab._parent_tabs = self._stack
 
-        main_layout.addWidget(self._tabs)
+        main_layout.addWidget(self._nav_bar)
+        main_layout.addWidget(self._stack)
 
     # --- Connection settings persistence ---
 
@@ -1400,9 +1469,14 @@ class PokerAnalyzerGUI(QMainWindow):
             QMessageBox.warning(self, "Warning", "Please connect to database first.")
             return
 
+        if self._load_worker and self._load_worker.isRunning():
+            return
+
         # Show progress
         self._progress = ProgressDialog(self, "Loading Data...")
         self._progress.show()
+        self._progress.raise_()
+        self._progress.activateWindow()
 
         self._load_worker = DataLoadWorker(self._connection_string)
         self._load_worker.dataLoaded.connect(self._on_data_loaded)
