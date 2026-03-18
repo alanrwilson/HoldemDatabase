@@ -67,6 +67,9 @@ class DataLoadWorker(QThread):
                 'starting_hands': hero_q.get_starting_hands_performance(),
                 'profit_over_time': hero_q.get_profit_over_time(),
                 'action_patterns': hero_q.get_action_patterns_by_street(),
+                'position_breakdown': hero_q.get_position_breakdown(),
+                'sessions': hero_q.get_session_summary(),
+                'opponent_stats': hero_q.get_opponent_stats(),
                 'river_summary': river_q.get_river_summary(),
             }
             self.dataLoaded.emit(data)
@@ -236,6 +239,51 @@ class HeroAnalysisTab(QWidget):
 
         layout.addWidget(hands_group)
 
+        # Position breakdown
+        pos_group = QGroupBox("P&L by Position")
+        pos_layout = QVBoxLayout()
+        pos_group.setLayout(pos_layout)
+        pos_cols = ["Position", "Hands", "Wins", "Win Rate", "Total Profit", "Avg Profit"]
+        self._position_table = QTableWidget(0, len(pos_cols))
+        self._position_table.setHorizontalHeaderLabels(pos_cols)
+        self._position_table.horizontalHeader().setStretchLastSection(True)
+        self._position_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._position_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._position_table.setShowGrid(False)
+        self._position_table.setAlternatingRowColors(True)
+        pos_layout.addWidget(self._position_table)
+        layout.addWidget(pos_group)
+
+        # Session summary
+        sess_group = QGroupBox("Session Summary")
+        sess_layout = QVBoxLayout()
+        sess_group.setLayout(sess_layout)
+        sess_cols = ["Session Start", "Session End", "Hands", "Wins", "Total Profit", "Avg Profit"]
+        self._session_table = QTableWidget(0, len(sess_cols))
+        self._session_table.setHorizontalHeaderLabels(sess_cols)
+        self._session_table.horizontalHeader().setStretchLastSection(True)
+        self._session_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._session_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._session_table.setShowGrid(False)
+        self._session_table.setAlternatingRowColors(True)
+        sess_layout.addWidget(self._session_table)
+        layout.addWidget(sess_group)
+
+        # Opponent stats
+        opp_group = QGroupBox("Opponent Stats (5+ hands together)")
+        opp_layout = QVBoxLayout()
+        opp_group.setLayout(opp_layout)
+        opp_cols = ["Opponent", "Hands Together", "Hero Wins", "Win Rate", "Hero P&L", "Avg P&L"]
+        self._opp_table = QTableWidget(0, len(opp_cols))
+        self._opp_table.setHorizontalHeaderLabels(opp_cols)
+        self._opp_table.horizontalHeader().setStretchLastSection(True)
+        self._opp_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._opp_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._opp_table.setShowGrid(False)
+        self._opp_table.setAlternatingRowColors(True)
+        opp_layout.addWidget(self._opp_table)
+        layout.addWidget(opp_group)
+
         # Profit chart
         if MATPLOTLIB_AVAILABLE:
             chart_group = QGroupBox("Profit Over Time")
@@ -269,6 +317,75 @@ class HeroAnalysisTab(QWidget):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self._hands_table.setItem(r, c, item)
+
+    def update_position_data(self, pos_data: list):
+        self._position_table.setRowCount(0)
+        for row in pos_data:
+            r = self._position_table.rowCount()
+            self._position_table.insertRow(r)
+            profit = float(row.get('total_profit') or 0)
+            avg = float(row.get('avg_profit') or 0)
+            vals = [
+                str(row.get('position', '')),
+                str(row.get('hands', '')),
+                str(row.get('wins', '')),
+                f"{float(row.get('win_rate') or 0):.1f}%",
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._position_table.setItem(r, c, item)
+
+    def update_session_data(self, sessions: list):
+        self._session_table.setRowCount(0)
+        for row in sessions:
+            r = self._session_table.rowCount()
+            self._session_table.insertRow(r)
+            profit = float(row.get('total_profit') or 0)
+            avg = float(row.get('avg_profit') or 0)
+            start = row.get('session_start')
+            end = row.get('session_end')
+            start_str = start.strftime('%Y-%m-%d %H:%M') if start else ''
+            end_str = end.strftime('%H:%M') if end else ''
+            vals = [
+                start_str, end_str,
+                str(row.get('hands', '')),
+                str(row.get('wins', '')),
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._session_table.setItem(r, c, item)
+
+    def update_opponent_data(self, opp_data: list):
+        self._opp_table.setRowCount(0)
+        for row in opp_data:
+            r = self._opp_table.rowCount()
+            self._opp_table.insertRow(r)
+            profit = float(row.get('hero_profit_vs') or 0)
+            avg = float(row.get('hero_avg_vs') or 0)
+            vals = [
+                str(row.get('opponent', '')),
+                str(row.get('hands_together', '')),
+                str(row.get('hero_wins', '')),
+                f"{float(row.get('hero_win_rate') or 0):.1f}%",
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._opp_table.setItem(r, c, item)
 
     def update_profit_chart(self, profit_data: list):
         """Create / replace the profit-over-time chart."""
@@ -400,7 +517,7 @@ class HandBrowserTab(QWidget):
 
     SORT_KEYS = {
         0: 'date', 1: 'hole_cards', 2: 'board', 3: 'result',
-        4: 'pot_size', 5: 'players', 6: 'type',
+        4: 'pot_size', 5: 'players', 6: 'type', 7: 'position',
     }
 
     def __init__(self, connection_string_getter, parent=None):
@@ -478,7 +595,7 @@ class HandBrowserTab(QWidget):
         layout.addWidget(page_bar)
 
         # Data table
-        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Final Hand", "Raw Data"]
+        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Final Hand", "Raw Data"]
         self._table = DataTable(columns=cols)
         self._table.view.setSortingEnabled(False)
         self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
@@ -555,6 +672,7 @@ class HandBrowserTab(QWidget):
                 'Pot Size': f"${float(row.get('pot_size') or 0):.2f}",
                 'Players': str(row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
+                'Position': row.get('hero_position') or '',
                 'Final Hand': row.get('final_hand') or '',
             })
         row_offset = self._page * self._page_size
@@ -1110,6 +1228,7 @@ class PokerAnalyzerGUI(QMainWindow):
                     self._db = db
                     self._status_label.setText("Connected")
                     self._status_label.setStyleSheet("color: green; font-weight: bold;")
+                    self._refresh_data()
             except Exception:
                 pass  # silent fail — user can connect manually
 
@@ -1265,6 +1384,7 @@ class PokerAnalyzerGUI(QMainWindow):
                 self._status_label.setText("Connected")
                 self._status_label.setStyleSheet("color: green; font-weight: bold;")
                 self._save_connection_settings()
+                self._refresh_data()
             else:
                 self._status_label.setText("Connection failed")
                 self._status_label.setStyleSheet("color: red; font-weight: bold;")
@@ -1294,13 +1414,27 @@ class PokerAnalyzerGUI(QMainWindow):
             self._progress.close_dialog()
             self._progress = None
 
-        self._overview_tab.update_data(data['overview_stats'], data['street_stats'])
-        self._hero_tab.update_data(data['hero_summary'], data['starting_hands'])
-        self._hero_tab.update_profit_chart(data['profit_over_time'])
-        self._browser_tab._filter_frame.apply_filters()
-        self._river_tab.update_summary(data['river_summary'])
-        self._river_tab.load_initial()
-        self._patterns_tab.update_data(data['action_patterns'])
+        import logging
+        log = logging.getLogger(__name__)
+
+        steps = [
+            ('overview',   lambda: self._overview_tab.update_data(data['overview_stats'], data['street_stats'])),
+            ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'], data['starting_hands'])),
+            ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
+            ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
+            ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
+            ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
+            ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
+            ('river_init', lambda: self._river_tab.load_initial()),
+            ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'])),
+        ]
+        for name, fn in steps:
+            try:
+                fn()
+            except Exception as e:
+                log.error(f"_on_data_loaded [{name}] failed: {e}", exc_info=True)
+                QMessageBox.warning(self, "Load Warning", f"Error loading '{name}' data:\n{e}")
 
     def _on_load_error(self, message: str):
         if self._progress:
@@ -1311,6 +1445,7 @@ class PokerAnalyzerGUI(QMainWindow):
 
 def main():
     """Main function to start the analyzer."""
+    logging.basicConfig(level=logging.ERROR, format='%(asctime)s - %(levelname)s - %(message)s')
     app = QApplication(sys.argv)
     window = PokerAnalyzerGUI()
     window.show()

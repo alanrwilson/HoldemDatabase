@@ -32,7 +32,10 @@ class PokerDatabase:
         try:
             with psycopg2.connect(self.connection_string) as conn:
                 with conn.cursor() as cur:
-                    cur.execute(query, params)
+                    if params:
+                        cur.execute(query, params)
+                    else:
+                        cur.execute(query)
                     columns = [desc[0] for desc in cur.description]
                     return [dict(zip(columns, row)) for row in cur.fetchall()]
         except Exception as e:
@@ -244,6 +247,109 @@ class HeroAnalysisQuery(PokerDatabase):
         return self.execute_query(query)
 
 
+    def get_position_breakdown(self) -> List[Dict]:
+        """Get Hero's P&L broken down by position."""
+        query = """
+        WITH positioned AS (
+            SELECT
+                hp.net_result,
+                CASE (hp.seat_number - h.button_seat + h.total_players) % h.total_players
+                    WHEN 0 THEN 'BTN'
+                    WHEN 1 THEN 'SB'
+                    WHEN 2 THEN 'BB'
+                    WHEN 3 THEN 'UTG'
+                    WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
+                    WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
+                    WHEN 6 THEN 'LJ'
+                    WHEN 7 THEN 'CO'
+                    ELSE 'UTG'
+                END AS position,
+                MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players) AS pos_steps
+            FROM hand_players hp
+            JOIN hands h ON h.hand_id = hp.hand_id
+            WHERE hp.player_name = 'Hero'
+        )
+        SELECT
+            position,
+            COUNT(*) AS hands,
+            COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END) AS wins,
+            ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
+            ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
+                  / NULLIF(COUNT(*), 0), 1) AS win_rate
+        FROM positioned
+        GROUP BY position
+        ORDER BY MIN(pos_steps)
+        """
+        return self.execute_query(query)
+
+    def get_session_summary(self, session_gap_hours: int = 4) -> List[Dict]:
+        """Group hands into sessions and summarise P&L per session."""
+        query = f"""
+        WITH hero_ordered AS (
+            SELECT hand_id, game_timestamp, hero_net_result
+            FROM hero_hands
+            ORDER BY game_timestamp
+        ),
+        with_prev AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                LAG(game_timestamp) OVER (ORDER BY game_timestamp) AS prev_ts
+            FROM hero_ordered
+        ),
+        session_starts AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                CASE
+                    WHEN prev_ts IS NULL
+                      OR game_timestamp - prev_ts > INTERVAL '{session_gap_hours} hours'
+                    THEN 1 ELSE 0
+                END AS is_new_session
+            FROM with_prev
+        ),
+        with_session_id AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                SUM(is_new_session) OVER (
+                    ORDER BY game_timestamp
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                ) AS session_id
+            FROM session_starts
+        )
+        SELECT
+            session_id,
+            MIN(game_timestamp) AS session_start,
+            MAX(game_timestamp) AS session_end,
+            COUNT(*) AS hands,
+            COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) AS wins,
+            ROUND(SUM(COALESCE(hero_net_result, 0)), 2) AS total_profit,
+            ROUND(AVG(COALESCE(hero_net_result, 0)), 2) AS avg_profit
+        FROM with_session_id
+        GROUP BY session_id
+        ORDER BY session_start DESC
+        """
+        return self.execute_query(query)
+
+    def get_opponent_stats(self, min_hands: int = 5) -> List[Dict]:
+        """Get Hero's P&L stats against each opponent (min_hands together)."""
+        query = """
+        SELECT
+            hp_opp.player_name AS opponent,
+            COUNT(DISTINCT hp_opp.hand_id) AS hands_together,
+            COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END) AS hero_wins,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END)
+                  / NULLIF(COUNT(*), 0), 1) AS hero_win_rate,
+            ROUND(SUM(COALESCE(hp_hero.net_result, 0)), 2) AS hero_profit_vs,
+            ROUND(AVG(COALESCE(hp_hero.net_result, 0)), 2) AS hero_avg_vs
+        FROM hand_players hp_opp
+        JOIN hand_players hp_hero
+            ON hp_hero.hand_id = hp_opp.hand_id
+           AND hp_hero.player_name = 'Hero'
+        WHERE hp_opp.player_name != 'Hero'
+        GROUP BY hp_opp.player_name
+        HAVING COUNT(DISTINCT hp_opp.hand_id) >= %s
+        ORDER BY hands_together DESC
+        """
+        return self.execute_query(query, (min_hands,))
+
+
 class HandBrowserQuery(PokerDatabase):
     """Queries for browsing individual hands."""
 
@@ -255,7 +361,22 @@ class HandBrowserQuery(PokerDatabase):
         'pot_size': 'h.pot_size',
         'players': 'h.total_players',
         'type': 'result_type',
+        'position': 'hero_position',
     }
+
+    _POSITION_EXPR = """
+        CASE MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players)
+            WHEN 0 THEN 'BTN'
+            WHEN 1 THEN 'SB'
+            WHEN 2 THEN 'BB'
+            WHEN 3 THEN 'UTG'
+            WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
+            WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
+            WHEN 6 THEN 'LJ'
+            WHEN 7 THEN 'CO'
+            ELSE 'UTG'
+        END
+    """
 
     @staticmethod
     def _build_filter_conditions(filters: Optional[Dict] = None):
@@ -298,6 +419,30 @@ class HandBrowserQuery(PokerDatabase):
                 "NOT EXISTS (SELECT 1 FROM hand_actions ha "
                 "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
                 "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
+        cat = filters.get('hand_category', '')
+        if cat and cat != 'Any':
+            r1 = "SUBSTRING(hp.hole_cards, 1, 1)"
+            s1 = "SUBSTRING(hp.hole_cards, 2, 1)"
+            r2 = "SUBSTRING(hp.hole_cards, 4, 1)"
+            s2 = "SUBSTRING(hp.hole_cards, 5, 1)"
+            broadway = "ANY(ARRAY['T','J','Q','K','A'])"
+            rank_order = "STRPOS('23456789TJQKA', {r})"
+            if cat == 'Pairs':
+                conditions.append(f"{r1} = {r2} AND hp.hole_cards IS NOT NULL")
+            elif cat == 'Suited Connectors':
+                conditions.append(
+                    f"{s1} = {s2} AND {r1} != {r2} AND "
+                    f"ABS(STRPOS('23456789TJQKA', {r1}) - STRPOS('23456789TJQKA', {r2})) = 1")
+            elif cat == 'Suited Aces':
+                conditions.append(
+                    f"{s1} = {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
+            elif cat == 'Broadway':
+                conditions.append(
+                    f"{r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
+            elif cat == 'Suited':
+                conditions.append(f"{s1} = {s2} AND {r1} != {r2}")
+            elif cat == 'Offsuit':
+                conditions.append(f"{s1} != {s2} AND {r1} != {r2}")
         return conditions, params
 
     def get_hands_list(self, limit: int = 100, offset: int = 0,
@@ -324,6 +469,7 @@ class HandBrowserQuery(PokerDatabase):
             h.pot_size,
             h.total_players,
             hp.final_hand,
+            {self._POSITION_EXPR} AS hero_position,
             CASE
                 WHEN hp.net_result > 0 THEN 'WIN'
                 WHEN hp.net_result < 0 THEN 'LOSS'

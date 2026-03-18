@@ -116,6 +116,115 @@ def get_available_combos(hand_name: str, dead_cards: Set[str]) -> List[Tuple[str
     ]
 
 
+# Reverse lookup: canonical hand name → (row, col) in HAND_GRID
+HAND_GRID_INDEX: Dict[str, Tuple[int, int]] = {
+    HAND_GRID[i][j]: (i, j) for i in range(13) for j in range(13)
+}
+
+
+def range_to_str(weights_2d: List[List[float]]) -> str:
+    """Convert a 13×13 weight grid to compact range string notation.
+
+    Returns a comma-separated string like 'AA-TT,AKs-AJs,AKo'.
+    Only cells with weight > 0 are included.
+    """
+    def _runs(indices: List[int]) -> List[Tuple[int, int]]:
+        if not indices:
+            return []
+        runs: List[Tuple[int, int]] = []
+        s = e = indices[0]
+        for idx in indices[1:]:
+            if idx == e + 1:
+                e = idx
+            else:
+                runs.append((s, e))
+                s = e = idx
+        runs.append((s, e))
+        return runs
+
+    parts: List[str] = []
+
+    # Pairs (diagonal: i == j)
+    pair_idxs = [i for i in range(13) if weights_2d[i][i] > 0]
+    for s, e in _runs(pair_idxs):
+        if s == e:
+            parts.append(RANKS[s] * 2)
+        else:
+            parts.append(f"{RANKS[s]*2}-{RANKS[e]*2}")
+
+    # Suited hands (i < j), grouped by high-rank row i
+    for i in range(13):
+        j_idxs = [j for j in range(i + 1, 13) if weights_2d[i][j] > 0]
+        for s, e in _runs(j_idxs):
+            if s == e:
+                parts.append(f"{RANKS[i]}{RANKS[s]}s")
+            else:
+                parts.append(f"{RANKS[i]}{RANKS[s]}s-{RANKS[i]}{RANKS[e]}s")
+
+    # Offsuit hands (i > j), grouped by high-rank col j
+    for j in range(13):
+        i_idxs = [i for i in range(j + 1, 13) if weights_2d[i][j] > 0]
+        for s, e in _runs(i_idxs):
+            if s == e:
+                parts.append(f"{RANKS[j]}{RANKS[s]}o")
+            else:
+                parts.append(f"{RANKS[j]}{RANKS[s]}o-{RANKS[j]}{RANKS[e]}o")
+
+    return ','.join(parts)
+
+
+def _apply_single_token(weights: List[List[float]], hand: str, weight: float = 1.0):
+    pos = HAND_GRID_INDEX.get(hand)
+    if pos:
+        weights[pos[0]][pos[1]] = weight
+
+
+def _apply_range_token(weights: List[List[float]], left: str, right: str, weight: float = 1.0):
+    """Apply a range token like 'AKs-A2s', 'AA-22', or 'AKo-A2o'."""
+    if not right:
+        _apply_single_token(weights, left, weight)
+        return
+
+    # Pair range e.g. "AA-22"
+    if len(left) == 2 and left[0] == left[1] and len(right) == 2 and right[0] == right[1]:
+        i1, i2 = RANK_ORDER.get(left[0], -1), RANK_ORDER.get(right[0], -1)
+        if i1 >= 0 and i2 >= 0:
+            for i in range(min(i1, i2), max(i1, i2) + 1):
+                weights[i][i] = weight
+        return
+
+    # Suited or offsuit range e.g. "AKs-A2s" or "AKo-A2o"
+    if len(left) == 3 and len(right) == 3 and left[2] == right[2]:
+        suit_char = left[2]
+        if left[0] != right[0]:
+            return  # different high ranks not supported
+        high_i = RANK_ORDER.get(left[0], -1)
+        k1 = RANK_ORDER.get(left[1], -1)
+        k2 = RANK_ORDER.get(right[1], -1)
+        if high_i < 0 or k1 < 0 or k2 < 0:
+            return
+        for k in range(min(k1, k2), max(k1, k2) + 1):
+            if suit_char == 's' and high_i < k:
+                weights[high_i][k] = weight
+            elif suit_char == 'o' and k > high_i:
+                weights[k][high_i] = weight
+
+
+def str_to_weights(range_str: str) -> List[List[float]]:
+    """Parse a range string (e.g. 'AA-TT,AKs,AKo-AJo') into a 13×13 weight grid."""
+    weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
+    for token in range_str.replace(' ', '').split(','):
+        token = token.strip().strip('-')
+        if not token:
+            continue
+        if '-' in token:
+            parts = token.split('-', 1)
+            _apply_range_token(weights, parts[0], parts[1])
+        else:
+            _apply_single_token(weights, token)
+    return weights
+
+
 # ---------------------------------------------------------------------------
 # Theoretical pre-flop ranges by position (6-max)
 # ---------------------------------------------------------------------------

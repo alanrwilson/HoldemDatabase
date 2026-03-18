@@ -1362,6 +1362,12 @@ class FilterFrame(QGroupBox):
         self._saw_flop_cb = QCheckBox("Hero Saw Flop")
         grid.addWidget(self._saw_flop_cb, 3, 2, 1, 2)
 
+        grid.addWidget(QLabel("Hand Category:"), 4, 0)
+        self._hand_cat_combo = QComboBox()
+        self._hand_cat_combo.addItems(
+            ["Any", "Pairs", "Suited Connectors", "Suited Aces", "Broadway", "Suited", "Offsuit"])
+        grid.addWidget(self._hand_cat_combo, 4, 1, 1, 3)
+
         # Buttons
         btn_layout = QHBoxLayout()
         apply_btn = QPushButton("Apply Filters")
@@ -1410,6 +1416,7 @@ class FilterFrame(QGroupBox):
         self._opp_cards_cb.setChecked(False)
         self._final_hand_cb.setChecked(False)
         self._saw_flop_cb.setChecked(False)
+        self._hand_cat_combo.setCurrentIndex(0)
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1444,6 +1451,10 @@ class FilterFrame(QGroupBox):
 
         if self._saw_flop_cb.isChecked():
             filters['hero_saw_flop'] = True
+
+        cat = self._hand_cat_combo.currentText()
+        if cat and cat != 'Any':
+            filters['hand_category'] = cat
 
         return filters
 

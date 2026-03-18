@@ -1807,6 +1807,7 @@ class ScenarioTab(QWidget):
             if idx == self._action_index:
                 item.setFont(0, bold_font)
                 item.setBackground(0, QColor(255, 215, 0, 80))
+                self._tree.setCurrentItem(item)
                 self._tree.scrollToItem(item)
             else:
                 item.setFont(0, normal_font)
@@ -1919,6 +1920,25 @@ class ScenarioTab(QWidget):
         street_order: list = []
         action_idx = 0
 
+        # Track running pot at start of each street for labels
+        running_pot = 0.0
+        street_start_pot: Dict[str, float] = {}
+        bets_in_street: Dict[str, float] = {}
+        prev_st = None
+        for a in self._actions:
+            is_blind = a['action_type'] in ('post_sb', 'post_bb')
+            st = 'blinds' if is_blind else a['street']
+            if st != prev_st:
+                if prev_st is not None:
+                    running_pot += sum(bets_in_street.values())
+                    bets_in_street.clear()
+                street_start_pot[st] = running_pot
+                prev_st = st
+            if a['action_type'] in ('bet', 'call', 'raise', 'post_sb', 'post_bb'):
+                amt = float(a.get('amount', 0) or 0)
+                name = a['player_name']
+                bets_in_street[name] = bets_in_street.get(name, 0) + amt
+
         for a in self._actions:
             if a['action_type'] in ('post_sb', 'post_bb'):
                 blind_actions.append((a, action_idx))
@@ -1931,7 +1951,9 @@ class ScenarioTab(QWidget):
             action_idx += 1
 
         if blind_actions:
-            bnode = QTreeWidgetItem(root, ["Blinds"])
+            blinds_pot = street_start_pot.get('blinds', 0)
+            blinds_label = f"Blinds (${blinds_pot:.2f})" if blinds_pot > 0 else "Blinds"
+            bnode = QTreeWidgetItem(root, [blinds_label])
             for a, idx in blind_actions:
                 item = QTreeWidgetItem(bnode, [self._fmt_action(a)])
                 item.setData(0, Qt.ItemDataRole.UserRole, idx)
@@ -1942,15 +1964,18 @@ class ScenarioTab(QWidget):
         board_river = self._card_assignments.get('board_river', [])
 
         for st in street_order:
-            title = st.title()
+            pot = street_start_pot.get(st, 0)
+            pot_str = f" ${pot:.2f}" if pot > 0 else ""
             if st == 'flop' and len(board_flop) == 3:
-                title = f"Flop ({self._fmt_cards(board_flop)})"
+                title = f"Flop{pot_str} ({self._fmt_cards(board_flop)})"
             elif st == 'turn' and board_turn:
                 all_board = board_flop + board_turn
-                title = f"Turn ({self._fmt_cards(all_board)})"
+                title = f"Turn{pot_str} ({self._fmt_cards(all_board)})"
             elif st == 'river' and board_river:
                 all_board = board_flop + board_turn + board_river
-                title = f"River ({self._fmt_cards(all_board)})"
+                title = f"River{pot_str} ({self._fmt_cards(all_board)})"
+            else:
+                title = f"{st.title()}{pot_str}"
             snode = QTreeWidgetItem(root, [title])
             for a, idx in street_actions[st]:
                 item = QTreeWidgetItem(snode, [self._fmt_action(a)])
