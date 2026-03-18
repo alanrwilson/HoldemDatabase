@@ -1214,7 +1214,6 @@ class _NavBar(QWidget):
         }
         QPushButton:checked {
             color: #ffffff;
-            border-bottom: 3px solid #ffffff;
         }
     """
 
