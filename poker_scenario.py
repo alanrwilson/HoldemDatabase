@@ -6,11 +6,13 @@ Action buttons along the top, visual poker table + action tree + card picker
 in the middle, and live range panels with equity calculation at the bottom.
 """
 
+import json
+
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QAbstractButton,
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
     QTreeWidget, QTreeWidgetItem, QLineEdit, QTableWidget, QTableWidgetItem,
-    QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory
+    QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog
 )
 from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread, QEvent
 from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush
@@ -123,6 +125,8 @@ class CollapsibleFrame(QWidget):
     Works well inside a QSplitter — when collapsed, shrinks to just the header.
     """
 
+    toggled = Signal(bool)  # emits True when collapsed, False when expanded
+
     def __init__(self, title: str, parent=None, collapsed: bool = False):
         super().__init__(parent)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
@@ -168,6 +172,7 @@ class CollapsibleFrame(QWidget):
         else:
             self.setMaximumHeight(16777215)  # QWIDGETSIZE_MAX
             self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        self.toggled.emit(self._collapsed)
 
 
 # ---------------------------------------------------------------------------
@@ -581,6 +586,10 @@ class ScenarioTab(QWidget):
         self._current_hand_id: Optional[str] = None
         self._current_hand_ts = None  # datetime or None
 
+        # Edit mode state
+        self._in_edit_mode: bool = False
+        self._edit_snapshot: Optional[Dict] = None  # saved hand data for cancel
+
         # Mini grid state
         self._mini_grids: Dict[str, MiniRangeGrid] = {}
         self._active_range_player: str = 'Hero'
@@ -686,8 +695,7 @@ class ScenarioTab(QWidget):
             hand_nav.addWidget(b)
 
 
-        self._hand_nav_widget.hide()
-        # (inserted into tree_content below, just above the action nav bar)
+        # visibility managed via _hand_nav_wrapper (set up in _build_ui)
 
         # --- Hidden state combos (still needed for action logic) ---
         self._street_combo = QComboBox()
@@ -711,15 +719,23 @@ class ScenarioTab(QWidget):
         right_sidebar = QSplitter(Qt.Orientation.Vertical)
 
         # -- Action Tree frame --
-        self._tree_frame = QWidget()
-        tree_frame_layout = QVBoxLayout(self._tree_frame)
-        tree_frame_layout.setContentsMargins(2, 2, 2, 2)
-        tree_frame_layout.setSpacing(2)
-        tree_content = tree_frame_layout
+        _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
 
-        # Navigation controls
+        # -- Hand navigation panel (own border, hidden until DB hand loaded) --
+        self._hand_nav_wrapper = QWidget()
+        self._hand_nav_wrapper.setObjectName("handNavPanel")
+        self._hand_nav_wrapper.setStyleSheet(_panel_style.format(name="handNavPanel"))
+        hnw_layout = QVBoxLayout(self._hand_nav_wrapper)
+        hnw_layout.setContentsMargins(2, 2, 2, 2)
+        hnw_layout.setSpacing(0)
+        hnw_layout.addWidget(self._hand_nav_widget)
+        self._hand_nav_wrapper.hide()
+        right_sidebar.addWidget(self._hand_nav_wrapper)
+
+        # -- Move navigation panel (own border, always visible) --
         nav_bar = QWidget()
-        nav_bar.setStyleSheet("background-color: #e8e8e8;")
+        nav_bar.setObjectName("moveNavPanel")
+        nav_bar.setStyleSheet(_panel_style.format(name="moveNavPanel"))
         nav_layout = QHBoxLayout(nav_bar)
         nav_layout.setContentsMargins(4, 2, 4, 2)
         nav_layout.setSpacing(2)
@@ -750,29 +766,33 @@ class ScenarioTab(QWidget):
             setattr(self, btn_attr, b)
             nav_layout.addWidget(b)
 
-        tree_content.addWidget(nav_bar)
+        right_sidebar.addWidget(nav_bar)
 
+        # -- Action tree panel (own border, expands) --
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
         self._tree.setIndentation(16)
         self._tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self._tree.itemClicked.connect(self._on_tree_clicked)
-        tree_content.addWidget(self._tree, stretch=1)
 
-        # Wrap hand nav above the collapsible frame so it sits above the "Action Tree" label
-        tree_container = QWidget()
-        tree_container_layout = QVBoxLayout(tree_container)
-        tree_container_layout.setContentsMargins(0, 0, 0, 0)
-        tree_container_layout.setSpacing(0)
-        tree_container_layout.addWidget(self._hand_nav_widget)
-        tree_container_layout.addWidget(self._tree_frame, stretch=1)
-        right_sidebar.addWidget(tree_container)
+        tree_wrapper = QWidget()
+        tree_wrapper.setObjectName("treePanel")
+        tree_wrapper.setStyleSheet(_panel_style.format(name="treePanel"))
+        tw_layout = QVBoxLayout(tree_wrapper)
+        tw_layout.setContentsMargins(0, 0, 0, 0)
+        tw_layout.setSpacing(0)
+        tw_layout.addWidget(self._tree)
+        right_sidebar.addWidget(tree_wrapper)
 
         # -- Scenario buttons --
         scenario_btn_widget = QWidget()
+        scenario_btn_widget.setObjectName("scenarioBtnPanel")
+        scenario_btn_widget.setStyleSheet(
+            "QWidget#scenarioBtnPanel { border: 1px solid #bbb; border-radius: 4px; }"
+        )
         scenario_btn_layout = QVBoxLayout(scenario_btn_widget)
-        scenario_btn_layout.setContentsMargins(4, 2, 4, 2)
+        scenario_btn_layout.setContentsMargins(4, 4, 4, 4)
         scenario_btn_layout.setSpacing(4)
 
         dark_btn_style = (
@@ -783,33 +803,38 @@ class ScenarioTab(QWidget):
 
         row1 = QHBoxLayout()
         row1.setSpacing(4)
-        copy_btn = QPushButton("Copy scenario")
+        load_json_btn = QPushButton("Load JSON")
+        load_json_btn.setStyleSheet(dark_btn_style)
+        load_json_btn.clicked.connect(self._load_json_scenario)
+        row1.addWidget(load_json_btn)
+
+        show_json_btn = QPushButton("Show JSON")
+        show_json_btn.setStyleSheet(dark_btn_style)
+        show_json_btn.clicked.connect(self._show_json_dialog)
+        row1.addWidget(show_json_btn)
+
+        copy_btn = QPushButton("Copy")
         copy_btn.setStyleSheet(dark_btn_style)
         copy_btn.clicked.connect(self._copy_scenario)
         row1.addWidget(copy_btn)
-
-        go_hands_btn = QPushButton("Go to hands")
-        go_hands_btn.setStyleSheet(dark_btn_style)
-        go_hands_btn.clicked.connect(self._go_to_hands)
-        row1.addWidget(go_hands_btn)
         scenario_btn_layout.addLayout(row1)
 
         row2 = QHBoxLayout()
         row2.setSpacing(4)
-        undo_btn = QPushButton("Undo")
-        undo_btn.setStyleSheet(dark_btn_style)
-        undo_btn.clicked.connect(self._undo_action)
-        row2.addWidget(undo_btn)
-
-        new_scenario_btn = QPushButton("New Scenario")
+        new_scenario_btn = QPushButton("New")
         new_scenario_btn.setStyleSheet(dark_btn_style)
         new_scenario_btn.clicked.connect(self._new_scenario)
         row2.addWidget(new_scenario_btn)
 
-        reset_btn = QPushButton("Reset")
-        reset_btn.setStyleSheet(dark_btn_style)
-        reset_btn.clicked.connect(self._reset)
-        row2.addWidget(reset_btn)
+        go_hands_btn = QPushButton("Go to Hands")
+        go_hands_btn.setStyleSheet(dark_btn_style)
+        go_hands_btn.clicked.connect(self._go_to_hands)
+        row2.addWidget(go_hands_btn)
+
+        self._edit_btn = QPushButton("Edit Scenario")
+        self._edit_btn.setStyleSheet(dark_btn_style)
+        self._edit_btn.clicked.connect(self._toggle_edit_scenario)
+        row2.addWidget(self._edit_btn)
         scenario_btn_layout.addLayout(row2)
 
         right_sidebar.addWidget(scenario_btn_widget)
@@ -818,7 +843,9 @@ class ScenarioTab(QWidget):
         self._card_frame = CollapsibleFrame("Card Selection")
         card_content = self._card_frame.content_layout()
 
-        card_row = QHBoxLayout()
+        self._assign_row_widget = QWidget()
+        card_row = QHBoxLayout(self._assign_row_widget)
+        card_row.setContentsMargins(0, 0, 0, 0)
         card_row.addWidget(QLabel("Assign:"))
         self._target_combo = QComboBox()
         self._target_combo.currentIndexChanged.connect(self._on_target_changed)
@@ -830,7 +857,7 @@ class ScenarioTab(QWidget):
         clear_cards_btn.setFixedWidth(50)
         clear_cards_btn.clicked.connect(self._clear_current_target)
         card_row.addWidget(clear_cards_btn)
-        card_content.addLayout(card_row)
+        card_content.addWidget(self._assign_row_widget)
 
         self._card_picker = CardPickerWidget()
         self._card_picker.cardToggled.connect(self._on_card_toggled)
@@ -841,10 +868,58 @@ class ScenarioTab(QWidget):
         card_scroll.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         card_content.addWidget(card_scroll, stretch=1)
 
-        right_sidebar.addWidget(self._card_frame)
+        self._card_frame_wrapper = QWidget()
+        self._card_frame_wrapper.setObjectName("cardFramePanel")
+        self._card_frame_wrapper.setStyleSheet(
+            "QWidget#cardFramePanel { border: 1px solid #bbb; border-radius: 4px; }"
+        )
+        cfw_layout = QVBoxLayout(self._card_frame_wrapper)
+        cfw_layout.setContentsMargins(2, 2, 2, 2)
+        cfw_layout.setSpacing(0)
+        cfw_layout.addWidget(self._card_frame)
+        self._card_frame.toggled.connect(
+            lambda collapsed: self._card_frame_wrapper.setMaximumHeight(
+                self._card_frame.maximumHeight() + 4 if collapsed else 16777215
+            )
+        )
+        right_sidebar.addWidget(self._card_frame_wrapper)
 
-        right_sidebar.setStretchFactor(0, 1)  # tree expands
-        right_sidebar.setStretchFactor(1, 0)  # card picker natural size
+        # -- Notes frame (shown when a JSON scenario with notes is loaded) --
+        from PySide6.QtWidgets import QTextEdit
+        self._notes_frame = CollapsibleFrame("Notes")
+        notes_content = self._notes_frame.content_layout()
+        self._notes_text = QTextEdit()
+        self._notes_text.setReadOnly(True)
+        self._notes_text.setMinimumHeight(80)
+        self._notes_text.setMaximumHeight(160)
+        self._notes_text.setStyleSheet(
+            "font-size: 11px; background: #f8f8f0; border: none;"
+        )
+        notes_content.addWidget(self._notes_text)
+
+        self._notes_wrapper = QWidget()
+        self._notes_wrapper.setObjectName("notesPanel")
+        self._notes_wrapper.setStyleSheet(
+            "QWidget#notesPanel { border: 1px solid #bbb; border-radius: 4px; }"
+        )
+        nw_layout = QVBoxLayout(self._notes_wrapper)
+        nw_layout.setContentsMargins(2, 2, 2, 2)
+        nw_layout.setSpacing(0)
+        nw_layout.addWidget(self._notes_frame)
+        self._notes_frame.toggled.connect(
+            lambda collapsed: self._notes_wrapper.setMaximumHeight(
+                self._notes_frame.maximumHeight() + 4 if collapsed else 16777215
+            )
+        )
+        self._notes_wrapper.hide()
+        right_sidebar.addWidget(self._notes_wrapper)
+
+        right_sidebar.setStretchFactor(0, 0)  # hand nav (hidden until multi-hand)
+        right_sidebar.setStretchFactor(1, 0)  # move nav bar
+        right_sidebar.setStretchFactor(2, 1)  # action tree expands
+        right_sidebar.setStretchFactor(3, 0)  # scenario buttons
+        right_sidebar.setStretchFactor(4, 0)  # card picker
+        right_sidebar.setStretchFactor(5, 0)  # notes
 
         # ====== LEFT SIDE: table frame (top) + ranges frame (bottom) ======
         v_splitter = QSplitter(Qt.Orientation.Vertical)
@@ -1586,11 +1661,112 @@ class ScenarioTab(QWidget):
         self._advance_player()
         self._rebuild_display()
 
-    def _undo_action(self):
-        if self._actions:
-            self._actions.pop()
-            self._action_index = len(self._actions) - 1
-            self._rebuild_display()
+    def _load_json_scenario(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Load Scenario JSON", "", "JSON Files (*.json);;All Files (*)")
+        if not path:
+            return
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+        except Exception as e:
+            QMessageBox.warning(self, "Load Error", f"Could not read JSON:\n{e}")
+            return
+
+        def _strip_dollar(val):
+            if isinstance(val, str):
+                return val.lstrip('$').strip()
+            return val
+
+        for p in data.get('players', []):
+            p['starting_stack'] = _strip_dollar(p.get('starting_stack', ''))
+            p['ending_stack'] = _strip_dollar(p.get('ending_stack', ''))
+            p['net_result'] = _strip_dollar(p.get('net_result', ''))
+
+        hand_info = data.get('hand_info', {})
+        for key in ('small_blind', 'big_blind', 'pot_size', 'rake'):
+            hand_info[key] = _strip_dollar(hand_info.get(key, ''))
+
+        for a in data.get('actions', []):
+            a['amount'] = _strip_dollar(a.get('amount', '0'))
+
+        self.load_hand_data(data, connection_string_getter=None)
+
+        # Display notes if present
+        notes = data.get('notes', [])
+        if notes:
+            self._notes_text.setPlainText('\n'.join(f'• {n}' for n in notes))
+            self._notes_wrapper.show()
+            self._notes_frame.show()
+        else:
+            self._notes_text.clear()
+            self._notes_wrapper.hide()
+
+    def _show_json_dialog(self):
+        """Show the current scenario state as formatted JSON in a popup dialog."""
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton, QHBoxLayout, QApplication
+
+        # Build JSON from current state
+        board_cards = []
+        for key in ('board_flop', 'board_turn', 'board_river'):
+            board_cards.extend(c for c in self._card_assignments.get(key, []) if c)
+
+        hand_info = {
+            'hand_id': self._current_hand_id,
+            'game_timestamp': str(self._current_hand_ts) if self._current_hand_ts else None,
+            'button_seat': int(self._button_combo.currentText()) if self._button_combo.currentText() else 1,
+            'total_players': self._player_count_spin.value(),
+            'small_blind': self._sb_spin.value(),
+            'big_blind': self._bb_spin.value(),
+            'board_cards': ','.join(board_cards) if board_cards else '',
+        }
+
+        players = []
+        for seat in range(1, self._player_count_spin.value() + 1):
+            pdata = self._player_data.get(seat, {})
+            cards = [c for c in self._card_assignments.get(f'player_{seat}', []) if c]
+            players.append({
+                'seat_number': seat,
+                'player_name': pdata.get('name', f'Player {seat}'),
+                'starting_stack': pdata.get('stack', 100),
+                'hole_cards': ','.join(cards),
+                'net_result': pdata.get('net_result', None),
+                'final_hand': pdata.get('final_hand', ''),
+            })
+
+        actions = []
+        for a in self._actions:
+            actions.append({
+                'player_name': a.get('player_name', ''),
+                'action_type': a.get('action_type', ''),
+                'amount': a.get('amount', 0),
+                'street': a.get('street', 'preflop'),
+            })
+
+        data = {'hand_info': hand_info, 'players': players, 'actions': actions}
+        json_str = json.dumps(data, indent=2, default=str)
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Scenario JSON")
+        dlg.resize(600, 500)
+        layout = QVBoxLayout(dlg)
+
+        text = QTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText(json_str)
+        text.setStyleSheet("font-family: monospace; font-size: 11px;")
+        layout.addWidget(text)
+
+        btn_row = QHBoxLayout()
+        copy_btn = QPushButton("Copy to Clipboard")
+        copy_btn.clicked.connect(lambda: QApplication.clipboard().setText(json_str))
+        btn_row.addWidget(copy_btn)
+        close_btn = QPushButton("Close")
+        close_btn.clicked.connect(dlg.accept)
+        btn_row.addWidget(close_btn)
+        layout.addLayout(btn_row)
+
+        dlg.exec()
 
     def _next_street(self):
         idx = self._street_combo.currentIndex()
@@ -2706,11 +2882,24 @@ class ScenarioTab(QWidget):
         This populates all fields (players, cards, actions, blinds) from
         the hand_data dict, then rebuilds the display with full analysis.
         """
+        import copy
         self._get_conn_str = connection_string_getter
         self._hand_ids = hand_ids or []
         self._hand_index = hand_index
         self._hand_detail_fetcher = hand_detail_fetcher
         self._hand_version += 1
+
+        # Save snapshot for cancel-edit and reset edit state
+        self._edit_snapshot = {
+            'hand_data': copy.deepcopy(hand_data),
+            'conn_getter': connection_string_getter,
+            'hand_ids': list(hand_ids or []),
+            'hand_index': hand_index,
+            'fetcher': hand_detail_fetcher,
+        }
+        self._in_edit_mode = False
+        if hasattr(self, '_edit_btn'):
+            self._edit_btn.setText("Edit Scenario")
 
         # Hide the setup bar while viewing a DB hand
         self._setup_bar.hide()
@@ -2724,6 +2913,8 @@ class ScenarioTab(QWidget):
         self._locked_ranges.clear()
         self._current_ranges.clear()
         self._opponent_engines.clear()
+        self._notes_text.clear()
+        self._notes_wrapper.hide()
         self._action_index = -1
 
         # Parse hand_info
@@ -2763,8 +2954,13 @@ class ScenarioTab(QWidget):
         for p in players:
             seat = int(p.get('seat_number', 0))
             name = p.get('player_name', f'Player {seat}')
-            stack = float(p.get('starting_stack', 100) or 100)
-            net_result = float(p.get('net_result', 0) or 0)
+            def _to_float(val, default):
+                try:
+                    return float(val) if val else default
+                except (TypeError, ValueError):
+                    return default
+            stack = _to_float(p.get('starting_stack'), 100)
+            net_result = _to_float(p.get('net_result'), 0)
             final_hand = p.get('final_hand', '') or ''
             self._player_data[seat] = {
                 'name': name, 'stack': stack,
@@ -2838,7 +3034,7 @@ class ScenarioTab(QWidget):
     def _update_hand_nav(self):
         """Show/hide hand navigation bar, action panel, and update button states."""
         if self._hand_ids and len(self._hand_ids) > 1:
-            self._hand_nav_widget.show()
+            self._hand_nav_wrapper.show()
             total = len(self._hand_ids)
             current = self._hand_index + 1
             self._hand_nav_label.setText(f"Hand {current} of {total}")
@@ -2847,10 +3043,11 @@ class ScenarioTab(QWidget):
             self._btn_next_hand.setEnabled(self._hand_index < total - 1)
             self._btn_last_hand.setEnabled(self._hand_index < total - 1)
         else:
-            self._hand_nav_widget.hide()
+            self._hand_nav_wrapper.hide()
 
-        # Action buttons only available in standalone (copy/new) scenario mode
-        self._action_panel.setVisible(self._get_conn_str is None)
+        # Action buttons and assign row only available in edit mode
+        self._action_panel.setVisible(self._in_edit_mode)
+        self._assign_row_widget.setVisible(self._in_edit_mode)
 
     def _navigate_to_hand(self, new_index: int):
         """Load a different hand from the hand list."""
@@ -2891,6 +3088,9 @@ class ScenarioTab(QWidget):
         self._get_conn_str = None
         self._current_hand_id = None
         self._current_hand_ts = None
+        self._edit_snapshot = None
+        self._in_edit_mode = True
+        self._edit_btn.setText("Edit Scenario")
         self._update_hand_nav()
         self._reset()
 
@@ -2968,6 +3168,32 @@ class ScenarioTab(QWidget):
         self._update_hand_nav()
         self._rebuild_display()
 
+    def _toggle_edit_scenario(self):
+        if not self._in_edit_mode:
+            # Enter edit mode: detach from DB and show setup bar
+            self._in_edit_mode = True
+            self._edit_btn.setText("Cancel Edit")
+            self._hand_ids = []
+            self._hand_index = 0
+            self._hand_detail_fetcher = None
+            self._get_conn_str = None
+            self._setup_bar.show()
+            self._update_hand_nav()
+            self._rebuild_display()
+        else:
+            # Cancel edit: restore original hand data
+            self._in_edit_mode = False
+            self._edit_btn.setText("Edit Scenario")
+            if self._edit_snapshot:
+                snap = self._edit_snapshot
+                self.load_hand_data(
+                    snap['hand_data'],
+                    snap['conn_getter'],
+                    snap['hand_ids'],
+                    snap['hand_index'],
+                    snap['fetcher'],
+                )
+
     def _go_to_hands(self):
         """Switch to the Hand Browser tab."""
         parent = self.parent()
@@ -2995,6 +3221,8 @@ class ScenarioTab(QWidget):
         self._hero_info = {}
         self._opponent_info = {}
         self._opponent_engines = {}
+        self._notes_text.clear()
+        self._notes_wrapper.hide()
         self._player_count_spin.setValue(6)
         self._sb_spin.setValue(0.25)
         self._bb_spin.setValue(0.50)
