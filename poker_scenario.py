@@ -161,6 +161,10 @@ class CollapsibleFrame(QWidget):
     def content_layout(self) -> QVBoxLayout:
         return self._content_layout
 
+    def set_collapsed(self, collapsed: bool):
+        if collapsed != self._collapsed:
+            self._toggle()
+
     def _toggle(self):
         self._collapsed = not self._collapsed
         self._content.setVisible(not self._collapsed)
@@ -589,6 +593,13 @@ class ScenarioTab(QWidget):
         # Edit mode state
         self._in_edit_mode: bool = False
         self._edit_snapshot: Optional[Dict] = None  # saved hand data for cancel
+        self._card_frame_user_collapsed: bool = False  # persists user's manual collapse
+
+        # Hero player name (configurable from connection tab)
+        self._hero_player_name: str = 'Hero'
+
+        # Claude API key (configurable from connection tab)
+        self._api_key: str = ''
 
         # Mini grid state
         self._mini_grids: Dict[str, MiniRangeGrid] = {}
@@ -837,6 +848,14 @@ class ScenarioTab(QWidget):
         row2.addWidget(self._edit_btn)
         scenario_btn_layout.addLayout(row2)
 
+        row3 = QHBoxLayout()
+        row3.setSpacing(4)
+        self._ai_notes_btn = QPushButton("AI Notes")
+        self._ai_notes_btn.setStyleSheet(dark_btn_style)
+        self._ai_notes_btn.clicked.connect(self._generate_notes)
+        row3.addWidget(self._ai_notes_btn)
+        scenario_btn_layout.addLayout(row3)
+
         right_sidebar.addWidget(scenario_btn_widget)
 
         # -- Card Selection frame --
@@ -877,11 +896,7 @@ class ScenarioTab(QWidget):
         cfw_layout.setContentsMargins(2, 2, 2, 2)
         cfw_layout.setSpacing(0)
         cfw_layout.addWidget(self._card_frame)
-        self._card_frame.toggled.connect(
-            lambda collapsed: self._card_frame_wrapper.setMaximumHeight(
-                self._card_frame.maximumHeight() + 4 if collapsed else 16777215
-            )
-        )
+        self._card_frame.toggled.connect(self._on_card_frame_toggled)
         right_sidebar.addWidget(self._card_frame_wrapper)
 
         # -- Notes frame (shown when a JSON scenario with notes is loaded) --
@@ -891,7 +906,6 @@ class ScenarioTab(QWidget):
         self._notes_text = QTextEdit()
         self._notes_text.setReadOnly(True)
         self._notes_text.setMinimumHeight(80)
-        self._notes_text.setMaximumHeight(160)
         self._notes_text.setStyleSheet(
             "font-size: 11px; background: #f8f8f0; border: none;"
         )
@@ -899,13 +913,15 @@ class ScenarioTab(QWidget):
 
         self._notes_wrapper = QWidget()
         self._notes_wrapper.setObjectName("notesPanel")
+        self._notes_wrapper.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self._notes_wrapper.setStyleSheet(
             "QWidget#notesPanel { border: 1px solid #bbb; border-radius: 4px; }"
         )
+        self._notes_frame.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         nw_layout = QVBoxLayout(self._notes_wrapper)
         nw_layout.setContentsMargins(2, 2, 2, 2)
         nw_layout.setSpacing(0)
-        nw_layout.addWidget(self._notes_frame)
+        nw_layout.addWidget(self._notes_frame, stretch=1)
         self._notes_frame.toggled.connect(
             lambda collapsed: self._notes_wrapper.setMaximumHeight(
                 self._notes_frame.maximumHeight() + 4 if collapsed else 16777215
@@ -919,7 +935,7 @@ class ScenarioTab(QWidget):
         right_sidebar.setStretchFactor(2, 1)  # action tree expands
         right_sidebar.setStretchFactor(3, 0)  # scenario buttons
         right_sidebar.setStretchFactor(4, 0)  # card picker
-        right_sidebar.setStretchFactor(5, 0)  # notes
+        right_sidebar.setStretchFactor(5, 0)  # notes (updated to 1 when visible)
 
         # ====== LEFT SIDE: table frame (top) + ranges frame (bottom) ======
         v_splitter = QSplitter(Qt.Orientation.Vertical)
@@ -1690,17 +1706,32 @@ class ScenarioTab(QWidget):
         for a in data.get('actions', []):
             a['amount'] = _strip_dollar(a.get('amount', '0'))
 
+        # If no player is named 'Hero', rename the configured hero player name to 'Hero'
+        hero_name = getattr(self, '_hero_player_name', 'Hero')
+        has_hero = any(p.get('player_name') == 'Hero' for p in data.get('players', []))
+        if not has_hero and hero_name and hero_name != 'Hero':
+            for p in data.get('players', []):
+                if p.get('player_name') == hero_name:
+                    p['player_name'] = 'Hero'
+                    break
+
         self.load_hand_data(data, connection_string_getter=None)
 
         # Display notes if present
         notes = data.get('notes', [])
         if notes:
             self._notes_text.setPlainText('\n'.join(f'• {n}' for n in notes))
-            self._notes_wrapper.show()
+            self._set_notes_visible(True)
             self._notes_frame.show()
+            # Collapse card selection when showing notes (respects user preference on re-visits)
+            self._card_frame.set_collapsed(True)
+            self._card_frame_user_collapsed = True
         else:
             self._notes_text.clear()
-            self._notes_wrapper.hide()
+            self._set_notes_visible(False)
+            # Only expand card selection if user hasn't manually collapsed it
+            if not self._card_frame_user_collapsed:
+                self._card_frame.set_collapsed(False)
 
     def _show_json_dialog(self):
         """Show the current scenario state as formatted JSON in a popup dialog."""
@@ -2872,6 +2903,158 @@ class ScenarioTab(QWidget):
     # Load hand from database / hand navigation
     # ==================================================================
 
+    def set_hero_player_name(self, name: str):
+        """Set the player name treated as Hero when loading JSON scenarios."""
+        self._hero_player_name = name.strip() if name else 'Hero'
+
+    def set_api_key(self, key: str):
+        """Set the Claude API key for AI note generation."""
+        self._api_key = key.strip()
+
+    def _on_card_frame_toggled(self, collapsed: bool):
+        self._card_frame_wrapper.setMaximumHeight(
+            self._card_frame.maximumHeight() + 4 if collapsed else 16777215
+        )
+        self._card_frame_user_collapsed = collapsed  # remember user preference
+        if not self._notes_wrapper.isVisible():
+            return
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self._redistribute_sidebar_to_notes)
+
+    def _redistribute_sidebar_to_notes(self):
+        """Give notes panel the space freed when card selection collapses."""
+        sizes = self._right_sidebar.sizes()  # [hand_nav, move_nav, tree, buttons, cards, notes]
+        if len(sizes) < 6:
+            return
+        card_idx, notes_idx = 4, 5
+        card_max = self._card_frame_wrapper.maximumHeight()
+        current_card = sizes[card_idx]
+        if card_max < 1000 and current_card > card_max:
+            # Collapsed: transfer freed space to notes
+            freed = current_card - card_max
+            sizes[card_idx] = card_max
+            sizes[notes_idx] += freed
+            self._right_sidebar.setSizes(sizes)
+
+    def _set_notes_visible(self, visible: bool):
+        """Show or hide the notes panel and update its splitter stretch so it fills freed space."""
+        # Notes is at index 5 in _right_sidebar
+        if visible:
+            self._notes_wrapper.show()
+            self._right_sidebar.setStretchFactor(5, 1)
+        else:
+            self._notes_wrapper.hide()
+            self._right_sidebar.setStretchFactor(5, 0)
+
+    def _generate_notes(self):
+        """Submit current scenario JSON to Claude API to generate notes."""
+        if not self._api_key:
+            QMessageBox.warning(self, "No API Key",
+                                "Please enter a Claude API key in the Connection tab.")
+            return
+
+        # Only generate if notes pane is currently empty
+        existing = self._notes_text.toPlainText().strip()
+        if existing:
+            reply = QMessageBox.question(
+                self, "Notes Exist",
+                "Notes already exist. Overwrite with AI-generated notes?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            if reply != QMessageBox.StandardButton.Yes:
+                return
+
+        # Build scenario JSON
+        board_cards = []
+        for key in ('board_flop', 'board_turn', 'board_river'):
+            board_cards.extend(c for c in self._card_assignments.get(key, []) if c)
+
+        players = []
+        for seat in range(1, self._player_count_spin.value() + 1):
+            pdata = self._player_data.get(seat, {})
+            cards = [c for c in self._card_assignments.get(f'player_{seat}', []) if c]
+            players.append({
+                'seat_number': seat,
+                'player_name': pdata.get('name', f'Player {seat}'),
+                'starting_stack': pdata.get('stack', 100),
+                'hole_cards': ','.join(cards),
+            })
+
+        actions = [
+            {'player_name': a.get('player_name', ''),
+             'action_type': a.get('action_type', ''),
+             'amount': a.get('amount', 0),
+             'street': a.get('street', 'preflop')}
+            for a in self._actions
+        ]
+
+        scenario_json = json.dumps({
+            'hand_info': {
+                'button_seat': int(self._button_combo.currentText() or '1'),
+                'small_blind': self._sb_spin.value(),
+                'big_blind': self._bb_spin.value(),
+                'board_cards': ','.join(board_cards),
+            },
+            'players': players,
+            'actions': actions,
+        }, indent=2)
+
+        self._ai_notes_btn.setEnabled(False)
+        self._ai_notes_btn.setText("Thinking…")
+
+        class _NotesWorker(QThread):
+            resultReady = Signal(str)
+            error = Signal(str)
+
+            def __init__(self, api_key, scenario_json):
+                super().__init__()
+                self._api_key = api_key
+                self._json = scenario_json
+
+            def run(self):
+                try:
+                    import anthropic
+                    client = anthropic.Anthropic(api_key=self._api_key)
+                    resp = client.messages.create(
+                        model="claude-sonnet-4-6",
+                        max_tokens=1024,
+                        messages=[{
+                            "role": "user",
+                            "content": (
+                                "You are a poker analysis assistant. Analyse the following "
+                                "hand scenario and provide concise bullet-point notes covering: "
+                                "board texture, hero hand strength, pot odds, and any key "
+                                "strategic observations. Keep it brief and practical.\n\n"
+                                f"{self._json}"
+                            )
+                        }]
+                    )
+                    self.resultReady.emit(resp.content[0].text)
+                except Exception as e:
+                    self.error.emit(str(e))
+
+        worker = _NotesWorker(self._api_key, scenario_json)
+
+        def on_result(text):
+            lines = [l.strip() for l in text.splitlines() if l.strip()]
+            self._notes_text.setPlainText('\n'.join(lines))
+            self._set_notes_visible(True)
+            self._notes_frame.show()
+            self._card_frame.set_collapsed(True)
+            self._card_frame_user_collapsed = True
+            self._ai_notes_btn.setEnabled(True)
+            self._ai_notes_btn.setText("AI Notes")
+
+        def on_error(msg):
+            QMessageBox.critical(self, "API Error", f"Failed to generate notes:\n{msg}")
+            self._ai_notes_btn.setEnabled(True)
+            self._ai_notes_btn.setText("AI Notes")
+
+        worker.resultReady.connect(on_result)
+        worker.error.connect(on_error)
+        self._notes_workers = getattr(self, '_notes_workers', [])
+        self._notes_workers.append(worker)
+        worker.start()
+
     def load_hand_data(self, hand_data: Dict,
                        connection_string_getter=None,
                        hand_ids: Optional[List[str]] = None,
@@ -2914,7 +3097,9 @@ class ScenarioTab(QWidget):
         self._current_ranges.clear()
         self._opponent_engines.clear()
         self._notes_text.clear()
-        self._notes_wrapper.hide()
+        self._set_notes_visible(False)
+        if not self._card_frame_user_collapsed:
+            self._card_frame.set_collapsed(False)
         self._action_index = -1
 
         # Parse hand_info
@@ -3195,18 +3380,13 @@ class ScenarioTab(QWidget):
                 )
 
     def _go_to_hands(self):
-        """Switch to the Hand Browser tab."""
+        """Switch to the Hand Browser tab (index 0 in the QStackedWidget)."""
+        from PySide6.QtWidgets import QStackedWidget
         parent = self.parent()
         while parent:
-            if isinstance(parent, QWidget):
-                tabs = parent.findChild(type(parent), '')
-                # Walk up to find the QTabWidget
-                from PySide6.QtWidgets import QTabWidget
-                for child in parent.findChildren(QTabWidget):
-                    for i in range(child.count()):
-                        if child.tabText(i) == "Hand Browser":
-                            child.setCurrentIndex(i)
-                            return
+            if isinstance(parent, QStackedWidget):
+                parent.setCurrentIndex(0)
+                return
             parent = parent.parent()
 
     def _reset(self):
@@ -3222,7 +3402,9 @@ class ScenarioTab(QWidget):
         self._opponent_info = {}
         self._opponent_engines = {}
         self._notes_text.clear()
-        self._notes_wrapper.hide()
+        self._set_notes_visible(False)
+        self._card_frame.set_collapsed(False)
+        self._card_frame_user_collapsed = False
         self._player_count_spin.setValue(6)
         self._sb_spin.setValue(0.25)
         self._bb_spin.setValue(0.50)

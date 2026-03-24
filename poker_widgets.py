@@ -3277,6 +3277,8 @@ class PokerTableWidget(QWidget):
         painter.setPen(fg)
         painter.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
         display_name = name[:13] + '..' if len(name) > 15 else name
+        if name == hero_name:
+            display_name = f"{display_name} (H)"
         painter.drawText(QRectF(box_x + 3, bar_y + 5, box_w - 6, 14),
                          Qt.AlignmentFlag.AlignCenter, display_name)
 

@@ -1359,6 +1359,37 @@ class PokerAnalyzerGUI(QMainWindow):
         conn_form.addLayout(row1)
 
         conn_outer.addWidget(conn_group)
+
+        # ── Scenario settings ──
+        scenario_group = QGroupBox("Scenario Settings")
+        scenario_form = QVBoxLayout(scenario_group)
+
+        hero_row = QHBoxLayout()
+        hero_row.addWidget(QLabel("Hero player name:"))
+        self._hero_name_edit = QLineEdit("Hero")
+        self._hero_name_edit.setMaximumWidth(200)
+        self._hero_name_edit.setToolTip(
+            "When loading a JSON scenario, this player will be treated as Hero.")
+        self._hero_name_edit.textChanged.connect(self._on_hero_name_changed)
+        hero_row.addWidget(self._hero_name_edit)
+        hero_row.addStretch()
+        scenario_form.addLayout(hero_row)
+
+        api_row = QHBoxLayout()
+        api_row.addWidget(QLabel("Claude API key:"))
+        self._api_key_edit = QLineEdit()
+        self._api_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self._api_key_edit.setMaximumWidth(400)
+        self._api_key_edit.setToolTip("Anthropic API key for AI-generated scenario notes.")
+        self._api_key_edit.textChanged.connect(self._on_api_key_changed)
+        api_row.addWidget(self._api_key_edit)
+        self._api_key_status = QLabel()
+        api_row.addWidget(self._api_key_status)
+        api_row.addStretch()
+        scenario_form.addLayout(api_row)
+
+        conn_outer.addWidget(scenario_group)
+
         conn_outer.addStretch()
 
         # ── Content pages ──
@@ -1412,26 +1443,62 @@ class PokerAnalyzerGUI(QMainWindow):
             settings.setValue("password", self._password_edit.text())
         else:
             settings.remove("password")
+        settings.setValue("hero_name", self._hero_name_edit.text())
+        settings.setValue("claude_api_key", self._api_key_edit.text())
+        settings.sync()
 
     def _load_connection_settings(self):
         settings = QSettings("PokerAnalyzer", "HoldemDatabase")
-        host = settings.value("host")
-        if host is not None:
-            self._host_edit.setText(host)
-        port = settings.value("port")
-        if port is not None:
-            self._port_edit.setText(port)
-        dbname = settings.value("dbname")
-        if dbname is not None:
-            self._dbname_edit.setText(dbname)
-        user = settings.value("user")
-        if user is not None:
-            self._user_edit.setText(user)
-        save_pw = settings.value("save_password", False, type=bool)
-        self._save_password_cb.setChecked(save_pw)
-        if save_pw:
-            password = settings.value("password", "")
-            self._password_edit.setText(password)
+        # Block signals so intermediate setText calls don't trigger premature saves
+        for w in (self._hero_name_edit, self._api_key_edit):
+            w.blockSignals(True)
+        try:
+            host = settings.value("host")
+            if host is not None:
+                self._host_edit.setText(host)
+            port = settings.value("port")
+            if port is not None:
+                self._port_edit.setText(port)
+            dbname = settings.value("dbname")
+            if dbname is not None:
+                self._dbname_edit.setText(dbname)
+            user = settings.value("user")
+            if user is not None:
+                self._user_edit.setText(user)
+            save_pw = settings.value("save_password", False, type=bool)
+            self._save_password_cb.setChecked(save_pw)
+            if save_pw:
+                password = settings.value("password", "")
+                self._password_edit.setText(password)
+            hero_name = settings.value("hero_name", "Hero")
+            self._hero_name_edit.setText(hero_name)
+            self._scenario_tab.set_hero_player_name(hero_name)
+            api_key = settings.value("claude_api_key", "")
+            self._api_key_edit.setText(api_key)
+            self._scenario_tab.set_api_key(api_key)
+            if api_key:
+                self._api_key_status.setText("✓ Saved")
+                self._api_key_status.setStyleSheet("color: green; font-weight: bold;")
+            else:
+                self._api_key_status.setText("No key set")
+                self._api_key_status.setStyleSheet("color: #999;")
+        finally:
+            for w in (self._hero_name_edit, self._api_key_edit):
+                w.blockSignals(False)
+
+    def _on_hero_name_changed(self, name: str):
+        self._scenario_tab.set_hero_player_name(name)
+        self._save_connection_settings()
+
+    def _on_api_key_changed(self, key: str):
+        self._scenario_tab.set_api_key(key)
+        self._save_connection_settings()
+        if key.strip():
+            self._api_key_status.setText("✓ Saved")
+            self._api_key_status.setStyleSheet("color: green; font-weight: bold;")
+        else:
+            self._api_key_status.setText("No key set")
+            self._api_key_status.setStyleSheet("color: #999;")
 
     # --- Connection & data loading ---
 
