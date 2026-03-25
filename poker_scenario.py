@@ -618,7 +618,7 @@ class ScenarioTab(QWidget):
 
     def _build_ui(self):
         main = QVBoxLayout(self)
-        main.setContentsMargins(4, 4, 4, 4)
+        main.setContentsMargins(4, 0, 4, 4)
         main.setSpacing(4)
 
         # --- Setup bar (hidden when viewing a DB hand; shown after Copy Scenario) ---
@@ -909,6 +909,7 @@ class ScenarioTab(QWidget):
         self._notes_text.setStyleSheet(
             "font-size: 11px; background: #f8f8f0; border: none;"
         )
+        self._notes_text.mouseDoubleClickEvent = self._open_notes_window
         notes_content.addWidget(self._notes_text)
 
         self._notes_wrapper = QWidget()
@@ -938,6 +939,7 @@ class ScenarioTab(QWidget):
         right_sidebar.setStretchFactor(5, 0)  # notes (updated to 1 when visible)
 
         # ====== LEFT SIDE: table frame (top) + ranges frame (bottom) ======
+        _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
         v_splitter = QSplitter(Qt.Orientation.Vertical)
 
         # -- Poker Table --
@@ -1034,7 +1036,7 @@ class ScenarioTab(QWidget):
         # -- Range Analysis (in scroll area so splitter can shrink it) --
         range_inner = QWidget()
         range_row = QHBoxLayout(range_inner)
-        range_row.setContentsMargins(0, 0, 0, 0)
+        range_row.setContentsMargins(4, 4, 4, 4)
         range_row.setSpacing(4)
 
         # LEFT: scrollable column of mini grids
@@ -1094,7 +1096,14 @@ class ScenarioTab(QWidget):
         range_scroll.setWidget(range_inner)
         range_scroll.setWidgetResizable(True)
         range_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        v_splitter.addWidget(range_scroll)
+        range_outer = QWidget()
+        range_outer.setObjectName("rangeOuterPanel")
+        range_outer.setStyleSheet(_panel_style.format(name="rangeOuterPanel"))
+        ro_lay = QVBoxLayout(range_outer)
+        ro_lay.setContentsMargins(2, 2, 2, 2)
+        ro_lay.setSpacing(0)
+        ro_lay.addWidget(range_scroll)
+        v_splitter.addWidget(range_outer)
 
         # Add Hero mini grid now that _mini_col exists
         self._add_mini_grid('Hero')
@@ -1103,8 +1112,13 @@ class ScenarioTab(QWidget):
         v_splitter.setStretchFactor(1, 0)   # action buttons (fixed)
         v_splitter.setStretchFactor(2, 45)  # ranges
 
+        sidebar_wrapper = QWidget()
+        sw_layout = QVBoxLayout(sidebar_wrapper)
+        sw_layout.setContentsMargins(0, 6, 0, 0)
+        sw_layout.setSpacing(0)
+        sw_layout.addWidget(right_sidebar)
         h_splitter.addWidget(v_splitter)
-        h_splitter.addWidget(right_sidebar)
+        h_splitter.addWidget(sidebar_wrapper)
 
         h_splitter.setStretchFactor(0, 3)  # left (table + ranges)
         h_splitter.setStretchFactor(1, 1)  # right sidebar
@@ -2935,6 +2949,24 @@ class ScenarioTab(QWidget):
             sizes[card_idx] = card_max
             sizes[notes_idx] += freed
             self._right_sidebar.setSizes(sizes)
+
+    def _open_notes_window(self, event=None):
+        """Open notes in a larger standalone window on double-click."""
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QDialogButtonBox
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Notes")
+        dlg.resize(700, 500)
+        layout = QVBoxLayout(dlg)
+        layout.setContentsMargins(12, 12, 12, 12)
+        text = QTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText(self._notes_text.toPlainText())
+        text.setStyleSheet("font-size: 13px; background: #f8f8f0;")
+        layout.addWidget(text)
+        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        btns.rejected.connect(dlg.close)
+        layout.addWidget(btns)
+        dlg.exec()
 
     def _set_notes_visible(self, visible: bool):
         """Show or hide the notes panel and update its splitter stretch so it fills freed space."""

@@ -534,14 +534,24 @@ class HandBrowserTab(QWidget):
         self._build_ui()
 
     def _build_ui(self):
+        _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(6, 10, 6, 6)
+        layout.setSpacing(6)
 
-        # Filters
+        # ── Filters panel ──
+        filter_panel = QWidget()
+        filter_panel.setObjectName("filterPanel")
+        filter_panel.setStyleSheet(_panel_style.format(name="filterPanel"))
+        fp_layout = QVBoxLayout(filter_panel)
+        fp_layout.setContentsMargins(4, 4, 4, 4)
+        fp_layout.setSpacing(0)
         self._filter_frame = FilterFrame(title="Hand Filters")
         self._filter_frame.filtersApplied.connect(self._apply_filters)
         self._filter_frame.show_export_button(True)
         self._filter_frame.exportRequested.connect(self._export_csv)
-        layout.addWidget(self._filter_frame)
+        fp_layout.addWidget(self._filter_frame)
+        layout.addWidget(filter_panel)
 
         _nav_style = (
             "QPushButton {"
@@ -554,9 +564,17 @@ class HandBrowserTab(QWidget):
             "QPushButton:disabled { background-color: #1e1e1e; border-color: #3a3a3a; color: #555; }"
         )
 
+        # ── Table panel (pagination + table + summary) ──
+        table_panel = QWidget()
+        table_panel.setObjectName("tablePanel")
+        table_panel.setStyleSheet(_panel_style.format(name="tablePanel"))
+        tp_layout = QVBoxLayout(table_panel)
+        tp_layout.setContentsMargins(4, 4, 4, 4)
+        tp_layout.setSpacing(4)
+
         # Pagination row
         page_bar = QWidget()
-        page_bar.setStyleSheet("background-color: #e8e8e8;")
+        page_bar.setStyleSheet("background-color: #e8e8e8; border-radius: 3px;")
         page_row = QHBoxLayout(page_bar)
         page_row.setContentsMargins(4, 2, 4, 2)
 
@@ -592,7 +610,7 @@ class HandBrowserTab(QWidget):
         self._last_btn.setStyleSheet(_nav_style)
         page_row.addWidget(self._last_btn)
 
-        layout.addWidget(page_bar)
+        tp_layout.addWidget(page_bar)
 
         # Data table
         cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Final Hand", "Raw Data"]
@@ -611,7 +629,7 @@ class HandBrowserTab(QWidget):
         self._table.view.horizontalHeader().setSectionsClickable(True)
         self._table.view.horizontalHeader().sectionClicked.connect(self._on_sort_clicked)
         self._table.view.doubleClicked.connect(self._show_details)
-        layout.addWidget(self._table)
+        tp_layout.addWidget(self._table, stretch=1)
 
         # Fixed summary view — sits below the scrollable table, never scrolls
         from PySide6.QtGui import QStandardItemModel as _SIM
@@ -638,13 +656,15 @@ class HandBrowserTab(QWidget):
         summary_container.setObjectName("summaryContainer")
         summary_container.setFixedHeight(row_h + 2)
         summary_container.setStyleSheet(
-            "#summaryContainer { border: 1px solid #bbbbbb; }"
+            "#summaryContainer { border-top: 1px solid #bbb; }"
         )
         sc_layout = QVBoxLayout(summary_container)
         sc_layout.setContentsMargins(1, 1, 1, 1)
         sc_layout.setSpacing(0)
         sc_layout.addWidget(self._summary_view)
-        layout.addWidget(summary_container)
+        tp_layout.addWidget(summary_container)
+
+        layout.addWidget(table_panel, stretch=1)
 
         self._summary_data: dict = {}
 
@@ -1196,7 +1216,7 @@ class ActionPatternsTab(QWidget):
 class _NavBar(QWidget):
     """Dark horizontal navigation bar replacing QTabWidget header."""
 
-    _BG = '#1e1e2e'
+    _BG = '#0a0a0a'
     _BTN_STYLE = """
         QPushButton {
             color: #aaaaaa;

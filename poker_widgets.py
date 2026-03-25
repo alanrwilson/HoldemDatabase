@@ -1281,8 +1281,7 @@ class FilterFrame(QGroupBox):
         self._title = title
         self.setStyleSheet(
             "QGroupBox {"
-            "  border: 1px solid #bbbbbb;"
-            "  border-radius: 0px;"
+            "  border: none;"
             "  margin-top: 0px;"
             "  padding: 4px;"
             "}"
@@ -2221,11 +2220,12 @@ class EditableRangePanel(QWidget):
             header_row.addWidget(self._combo)
             self._title_label = None
 
-        # Equity label in header (close to name)
+        # Equity label in header (close to name) — fixed width so it never shifts buttons
         self._equity_label = QLabel("Equity: --")
         self._equity_label.setStyleSheet(
             "font-weight: bold; font-size: 11px; color: #999; margin-left: 8px;"
         )
+        self._equity_label.setMinimumWidth(160)
         header_row.addWidget(self._equity_label)
 
         # Pot odds label — shown next to equity when there's a call to make
@@ -2235,27 +2235,38 @@ class EditableRangePanel(QWidget):
         )
         header_row.addWidget(self._pot_odds_label)
 
-        # "Use range" checkbox — when checked, use estimated range instead of known cards
-        self._use_range_cb = QCheckBox("Use range")
-        self._use_range_cb.setStyleSheet("font-size: 10px; margin-left: 6px;")
+        # "Use range" toggle button — shown only when player has known cards
+        self._use_range_cb = QPushButton("Use range")
+        self._use_range_cb.setCheckable(True)
+        self._use_range_cb.setFixedSize(72, 22)
+        self._use_range_cb.setStyleSheet(
+            "QPushButton { font-size: 10px; background: #e0e0e0; color: #333; "
+            "border: 1px solid #aaa; border-radius: 3px; padding: 1px 6px; margin-left: 6px; }"
+            "QPushButton:checked { background: #3a7abf; color: #fff; border-color: #2a5a9f; }"
+            "QPushButton:hover { background: #d0d0d0; }"
+            "QPushButton:checked:hover { background: #4a8acf; }"
+        )
         self._use_range_cb.setToolTip("Use estimated range instead of known hole cards")
         self._use_range_cb.toggled.connect(self._on_use_range_toggled)
-        self._use_range_cb.setVisible(False)  # shown only when player has known cards
+        self._use_range_cb.setVisible(False)
         header_row.addWidget(self._use_range_cb)
 
-        header_row.addStretch()
-
-        # Street lock buttons — inline with equity/checkbox
+        # Street lock buttons with label
+        lock_label = QLabel("Lock Range:")
+        lock_label.setStyleSheet("font-size: 10px; color: #555; margin-left: 8px;")
+        header_row.addWidget(lock_label)
         for street in self.STREET_NAMES:
             btn = QPushButton(self.STREET_LABELS[street])
             btn.setCheckable(True)
-            btn.setFixedWidth(45)
-            btn.setFixedHeight(24)
+            btn.setFixedWidth(30)
+            btn.setFixedHeight(22)
             btn.setProperty('street', street)
             btn.setStyleSheet(self._lock_button_style(False))
             btn.toggled.connect(lambda checked, s=street: self._on_lock_toggled(s, checked))
             self._lock_buttons[street] = btn
             header_row.addWidget(btn)
+
+        header_row.addStretch()
 
         layout.addLayout(header_row)
 
@@ -2489,6 +2500,7 @@ class EditableRangePanel(QWidget):
         self.rangeWeightsSet.emit(self._current_weights)
 
     def _on_use_range_toggled(self, checked: bool):
+        self._use_range_cb.setText("Use hand" if checked else "Use range")
         if checked:
             filled = sum(1 for row in self._current_weights for w in row if w > 0)
             if filled <= 1:
@@ -2815,9 +2827,12 @@ class PokerTableWidget(QWidget):
         return result
 
     def _find_hero_name(self) -> str:
+        # First pass: explicit 'Hero' player
         for p in self._players:
             if p.get('player_name') == 'Hero':
                 return 'Hero'
+        # Second pass: player with known hole cards (likely the user's seat)
+        for p in self._players:
             if p.get('hole_cards'):
                 return p.get('player_name', '')
         return 'Hero'
@@ -3324,8 +3339,9 @@ class PokerTableWidget(QWidget):
             painter.setPen(sc)
             # Rank — centred at top, tight to edge
             painter.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
-            painter.drawText(QRectF(px + 1, cards_y + 2, cw - 2, ch * 0.34),
-                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, rank_s)
+            painter.drawText(QRectF(px + 1, cards_y + 1, cw - 2, ch * 0.42),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+                             | Qt.TextFlag.TextDontClip, rank_s)
             # Suit symbol — fills remaining lower portion
             sym = self.SUIT_SYM.get(suit_s, '?')
             painter.setFont(QFont("Segoe UI", 19, QFont.Weight.Bold))
