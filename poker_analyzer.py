@@ -112,6 +112,7 @@ class OverviewTab(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
 
         # Overall statistics
         stats_group = QGroupBox("Overall Statistics")
@@ -197,6 +198,7 @@ class HeroAnalysisTab(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
 
         # Hero summary
         summary_group = QGroupBox("Hero Summary")
@@ -536,17 +538,15 @@ class HandBrowserTab(QWidget):
     def _build_ui(self):
         _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(6, 10, 6, 6)
+        layout.setContentsMargins(2, 10, 2, 6)
         layout.setSpacing(6)
 
         # ── Filters panel ──
-        filter_panel = QWidget()
-        filter_panel.setObjectName("filterPanel")
-        filter_panel.setStyleSheet(_panel_style.format(name="filterPanel"))
+        filter_panel = QGroupBox("Hand Filters")
         fp_layout = QVBoxLayout(filter_panel)
-        fp_layout.setContentsMargins(4, 4, 4, 4)
+        fp_layout.setContentsMargins(4, 8, 4, 4)
         fp_layout.setSpacing(0)
-        self._filter_frame = FilterFrame(title="Hand Filters")
+        self._filter_frame = FilterFrame(title="")
         self._filter_frame.filtersApplied.connect(self._apply_filters)
         self._filter_frame.show_export_button(True)
         self._filter_frame.exportRequested.connect(self._export_csv)
@@ -944,6 +944,7 @@ class RiverAnalysisTab(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
 
         # Summary
         summary_group = QGroupBox("River Performance Summary")
@@ -1129,6 +1130,7 @@ class ActionPatternsTab(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
 
         # Info
         info_group = QGroupBox("About")
@@ -1261,8 +1263,19 @@ class _NavBar(QWidget):
             self._buttons.append(btn)
 
         layout.addStretch()
+
+        self._status_label = QLabel("Not connected")
+        self._status_label.setStyleSheet("color: #e05555; font-weight: bold; font-size: 12px; padding: 0 12px;")
+        layout.addWidget(self._status_label)
+
         if self._buttons:
             self._buttons[0].setChecked(True)
+
+    def set_status(self, text: str, ok: bool):
+        color = "#55dd55" if ok else "#e05555"
+        self._status_label.setStyleSheet(
+            f"color: {color}; font-weight: bold; font-size: 12px; padding: 0 12px;")
+        self._status_label.setText(text)
 
     def set_active(self, index: int):
         if 0 <= index < len(self._buttons):
@@ -1307,8 +1320,7 @@ class PokerAnalyzerGUI(QMainWindow):
                 if success:
                     self._connection_string = conn_str
                     self._db = db
-                    self._status_label.setText("Connected")
-                    self._status_label.setStyleSheet("color: green; font-weight: bold;")
+                    self._nav_bar.set_status("Connected", True)
                     self._refresh_data()
             except Exception:
                 pass  # silent fail — user can connect manually
@@ -1320,18 +1332,13 @@ class PokerAnalyzerGUI(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         main_layout = QVBoxLayout(central)
-        main_layout.setContentsMargins(6, 0, 6, 6)
+        main_layout.setContentsMargins(2, 0, 2, 2)
         main_layout.setSpacing(0)
-
-        # Status bar
-        self._status_label = QLabel("Not connected")
-        self._status_label.setStyleSheet("color: red; font-weight: bold;")
-        self.statusBar().addPermanentWidget(self._status_label)
 
         # ── Connection tab ──
         conn_tab = QWidget()
         conn_outer = QVBoxLayout(conn_tab)
-        conn_outer.setContentsMargins(12, 12, 12, 12)
+        conn_outer.setContentsMargins(2, 10, 2, 6)
 
         conn_group = QGroupBox("Database Connection")
         conn_form = QVBoxLayout(conn_group)
@@ -1450,6 +1457,9 @@ class PokerAnalyzerGUI(QMainWindow):
         main_layout.addWidget(self._nav_bar)
         main_layout.addWidget(self._stack)
 
+        # Alias status label to nav bar's built-in label
+        self._status_label = self._nav_bar._status_label
+
     # --- Connection settings persistence ---
 
     def _save_connection_settings(self):
@@ -1536,18 +1546,15 @@ class PokerAnalyzerGUI(QMainWindow):
             if success:
                 self._connection_string = conn_str
                 self._db = db
-                self._status_label.setText("Connected")
-                self._status_label.setStyleSheet("color: green; font-weight: bold;")
+                self._nav_bar.set_status("Connected", True)
                 self._save_connection_settings()
                 self._refresh_data()
             else:
-                self._status_label.setText("Connection failed")
-                self._status_label.setStyleSheet("color: red; font-weight: bold;")
+                self._nav_bar.set_status("Connection failed", False)
                 QMessageBox.critical(self, "Connection Error", message)
 
         except Exception as e:
-            self._status_label.setText("Connection failed")
-            self._status_label.setStyleSheet("color: red; font-weight: bold;")
+            self._nav_bar.set_status("Connection failed", False)
             QMessageBox.critical(self, "Error", f"Failed to connect: {e}")
 
     def _refresh_data(self):
@@ -1607,6 +1614,24 @@ def main():
     """Main function to start the analyzer."""
     logging.basicConfig(level=logging.ERROR, format='%(asctime)s - %(levelname)s - %(message)s')
     app = QApplication(sys.argv)
+    app.setStyleSheet(
+        "QGroupBox {"
+        "  border: 1px solid #bbb;"
+        "  border-radius: 4px;"
+        "  margin-top: 8px;"
+        "  padding-top: 8px;"
+        "  font-weight: bold;"
+        "  color: #333;"
+        "}"
+        "QGroupBox::title {"
+        "  subcontrol-origin: margin;"
+        "  subcontrol-position: top left;"
+        "  left: 8px;"
+        "  padding: 0 4px;"
+        "  background-color: palette(window);"
+        "  color: #333;"
+        "}"
+    )
     window = PokerAnalyzerGUI()
     window.show()
     sys.exit(app.exec())

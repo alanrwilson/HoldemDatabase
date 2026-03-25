@@ -192,10 +192,10 @@ class CardPickerWidget(QWidget):
 
     cardToggled = Signal(str)
 
-    CARD_W = 20
-    CARD_H = 38
-    PAD = 1
-    HEADER_H = 16
+    CARD_W = 26
+    CARD_H = 48
+    PAD = 2
+    HEADER_H = 0
 
     SUIT_ORDER = ['c', 'd', 'h', 's']
     SUIT_SYM = {'h': '\u2665', 'd': '\u2666', 'c': '\u2663', 's': '\u2660'}
@@ -244,14 +244,6 @@ class CardPickerWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        # Header
-        painter.setPen(QColor(0, 0, 0))
-        painter.setFont(QFont("Segoe UI", 7, QFont.Weight.Bold))
-        header_rect = QRectF(self.PAD, 0, self.width() - 2 * self.PAD, self.HEADER_H)
-        painter.drawText(header_rect,
-                         Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                         "Card selection")
-
         for row, suit in enumerate(self.SUIT_ORDER):
             for col, rank in enumerate(RANKS):
                 card = f"{rank}{suit}"
@@ -282,13 +274,15 @@ class CardPickerWidget(QWidget):
         painter.setPen(color)
 
         # Rank on top
-        painter.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold))
+        painter.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
         rank_rect = QRectF(rect.x(), rect.y() + 1, rect.width(), rect.height() * 0.42)
-        painter.drawText(rank_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, rank)
+        painter.drawText(rank_rect,
+                         Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+                         | Qt.TextFlag.TextDontClip, rank)
 
         # Suit below
         sym = self.SUIT_SYM.get(suit, '?')
-        painter.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
+        painter.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
         suit_rect = QRectF(rect.x(), rect.y() + rect.height() * 0.38, rect.width(), rect.height() * 0.55)
         painter.drawText(suit_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, sym)
 
@@ -618,7 +612,7 @@ class ScenarioTab(QWidget):
 
     def _build_ui(self):
         main = QVBoxLayout(self)
-        main.setContentsMargins(4, 0, 4, 4)
+        main.setContentsMargins(0, 0, 0, 4)
         main.setSpacing(4)
 
         # --- Setup bar (hidden when viewing a DB hand; shown after Copy Scenario) ---

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QTableWidget, QTableWidgetItem, QTextEdit,
     QWidget, QHeaderView, QProgressBar, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
-    QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider
+    QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider, QSizePolicy
 )
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
@@ -1288,101 +1288,125 @@ class FilterFrame(QGroupBox):
         )
         self._build_ui()
 
+    _BTN_STYLE = "QPushButton { padding: 1px 6px; }"
+
     def _build_ui(self):
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(4, 4, 4, 4)
-        outer.setSpacing(4)
+        outer.setContentsMargins(4, 2, 4, 2)
+        outer.setSpacing(2)
 
-        title_lbl = QLabel(self._title)
-        font = title_lbl.font()
-        font.setBold(True)
-        title_lbl.setFont(font)
-        outer.addWidget(title_lbl)
+        if self._title:
+            title_lbl = QLabel(self._title)
+            font = title_lbl.font()
+            font.setBold(True)
+            title_lbl.setFont(font)
+            outer.addWidget(title_lbl)
 
         grid = QGridLayout()
+        grid.setHorizontalSpacing(4)
+        grid.setVerticalSpacing(3)
+        # Label columns don't stretch; input/button columns take available space
+        for col in (0, 2, 4, 6, 8):      # label columns
+            grid.setColumnStretch(col, 0)
+        for col in (1, 3):                # date/spin columns
+            grid.setColumnStretch(col, 0)
+        grid.setColumnStretch(10, 1)      # trailing stretch
         outer.addLayout(grid)
 
-        # Date filters
-        grid.addWidget(QLabel("Start Date:"), 0, 0)
+        # ── Row 0: date range + quick buttons ────────────────────────────────
+        grid.addWidget(QLabel("Start:"), 0, 0)
         self.start_date_edit = QDateEdit()
         self.start_date_edit.setCalendarPopup(True)
         self.start_date_edit.setDisplayFormat("yyyy-MM-dd")
         self.start_date_edit.setMinimumDate(QDate(2000, 1, 1))
-        self.start_date_edit.setDate(QDate.currentDate().addDays(-1))
+        self.start_date_edit.setDate(QDate.currentDate().addDays(-30))
+        self.start_date_edit.setFixedWidth(110)
         grid.addWidget(self.start_date_edit, 0, 1)
 
-        grid.addWidget(QLabel("End Date:"), 0, 2)
+        grid.addWidget(QLabel("End:"), 0, 2)
         self.end_date_edit = QDateEdit()
         self.end_date_edit.setCalendarPopup(True)
         self.end_date_edit.setDisplayFormat("yyyy-MM-dd")
         self.end_date_edit.setMinimumDate(QDate(2000, 1, 1))
         self.end_date_edit.setDate(QDate.currentDate())
+        self.end_date_edit.setFixedWidth(110)
         grid.addWidget(self.end_date_edit, 0, 3)
 
-        # Quick date range buttons
         quick_layout = QHBoxLayout()
-        for label, days in [("Last 24h", 1), ("Last Week", 7), ("Last Month", 30)]:
+        quick_layout.setSpacing(3)
+        quick_layout.setContentsMargins(0, 0, 0, 0)
+        quick_layout.addWidget(QLabel("Quick Time:"))
+        for label, days in [("24h", 1), ("Week", 7), ("Month", 30)]:
             btn = QPushButton(label)
+            btn.setStyleSheet(self._BTN_STYLE)
+            btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
             btn.clicked.connect(lambda checked, d=days: self._set_quick_range(d))
             quick_layout.addWidget(btn)
         all_time_btn = QPushButton("All Time")
+        all_time_btn.setStyleSheet(self._BTN_STYLE)
+        all_time_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         all_time_btn.clicked.connect(self._set_all_time)
         quick_layout.addWidget(all_time_btn)
         quick_layout.addStretch()
-        grid.addLayout(quick_layout, 0, 4)
+        grid.addLayout(quick_layout, 0, 4, 1, 4)
 
-        # Result filters
-        grid.addWidget(QLabel("Min Result:"), 1, 0)
+        # ── Row 1: result range + checkboxes ─────────────────────────────────
+        grid.addWidget(QLabel("Min $:"), 1, 0)
         self.min_result_spin = QDoubleSpinBox()
         self.min_result_spin.setRange(-99999.99, 99999.99)
         self.min_result_spin.setDecimals(2)
         self.min_result_spin.setSpecialValueText(" ")
         self.min_result_spin.setValue(self.min_result_spin.minimum())
+        self.min_result_spin.setFixedWidth(80)
         grid.addWidget(self.min_result_spin, 1, 1)
 
-        grid.addWidget(QLabel("Max Result:"), 1, 2)
+        grid.addWidget(QLabel("Max $:"), 1, 2)
         self.max_result_spin = QDoubleSpinBox()
         self.max_result_spin.setRange(-99999.99, 99999.99)
         self.max_result_spin.setDecimals(2)
         self.max_result_spin.setSpecialValueText(" ")
         self.max_result_spin.setValue(self.max_result_spin.minimum())
+        self.max_result_spin.setFixedWidth(80)
         grid.addWidget(self.max_result_spin, 1, 3)
 
-        # Showdown / opponent cards filters
-        self._showdown_cb = QCheckBox("Went to Showdown")
-        grid.addWidget(self._showdown_cb, 2, 0, 1, 2)
+        self._showdown_cb = QCheckBox("Showdown")
+        grid.addWidget(self._showdown_cb, 1, 4)
 
-        self._opp_cards_cb = QCheckBox("Opponent Cards Known")
-        grid.addWidget(self._opp_cards_cb, 2, 2, 1, 2)
+        self._opp_cards_cb = QCheckBox("Opp Cards Known")
+        grid.addWidget(self._opp_cards_cb, 1, 5)
 
         self._final_hand_cb = QCheckBox("Has Final Hand")
-        grid.addWidget(self._final_hand_cb, 3, 0, 1, 2)
+        grid.addWidget(self._final_hand_cb, 1, 6)
 
-        self._saw_flop_cb = QCheckBox("Hero Saw Flop")
-        grid.addWidget(self._saw_flop_cb, 3, 2, 1, 2)
+        self._saw_flop_cb = QCheckBox("Saw Flop")
+        grid.addWidget(self._saw_flop_cb, 1, 7)
 
-        grid.addWidget(QLabel("Hand Category:"), 4, 0)
+        grid.addWidget(QLabel("Category:"), 1, 8)
         self._hand_cat_combo = QComboBox()
         self._hand_cat_combo.addItems(
             ["Any", "Pairs", "Suited Connectors", "Suited Aces", "Broadway", "Suited", "Offsuit"])
-        grid.addWidget(self._hand_cat_combo, 4, 1, 1, 3)
+        grid.addWidget(self._hand_cat_combo, 1, 9)
 
-        # Buttons
+        # ── Row 2: action buttons ─────────────────────────────────────────────
         btn_layout = QHBoxLayout()
-        apply_btn = QPushButton("Apply Filters")
+        btn_layout.setSpacing(4)
+        apply_btn = QPushButton("Apply")
+        apply_btn.setStyleSheet(self._BTN_STYLE)
         apply_btn.clicked.connect(self.apply_filters)
         btn_layout.addWidget(apply_btn)
 
-        clear_btn = QPushButton("Clear Filters")
+        clear_btn = QPushButton("Clear")
+        clear_btn.setStyleSheet(self._BTN_STYLE)
         clear_btn.clicked.connect(self.clear_filters)
         btn_layout.addWidget(clear_btn)
 
         self._export_btn = QPushButton("Export CSV")
+        self._export_btn.setStyleSheet(self._BTN_STYLE)
         self._export_btn.setVisible(False)
         self._export_btn.clicked.connect(self.exportRequested)
         btn_layout.addWidget(self._export_btn)
-
-        grid.addLayout(btn_layout, 2, 4)
+        btn_layout.addStretch()
+        grid.addLayout(btn_layout, 2, 0, 1, 10)
 
     def show_export_button(self, visible: bool = True):
         self._export_btn.setVisible(visible)
@@ -2913,7 +2937,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(75, 60, -75, -60)
+        rect = self.rect().adjusted(75, 85, -75, -60)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)
@@ -3163,7 +3187,9 @@ class PokerTableWidget(QWidget):
             rank_size = max(7, int(13 * scale))
         painter.setFont(QFont("Segoe UI", rank_size, QFont.Weight.Bold))
         rank_rect = QRectF(x + 1, y + h * 0.12, w - 2, h * 0.28)
-        painter.drawText(rank_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, rank)
+        painter.drawText(rank_rect,
+                         Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
+                         | Qt.TextFlag.TextDontClip, rank)
 
         # Suit symbol — centred in lower two-thirds
         suit_size = max(11, int(22 * scale))
@@ -3399,19 +3425,29 @@ class PokerTableWidget(QWidget):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(box_rect, 7, 7)
 
-        # Dealer button
+        # Dealer button — placed at the box corner closest to the table center
         if is_button:
-            self._draw_dealer_button(painter, box_x + box_w - 2, box_y - 2)
+            corners = [
+                (box_x,         box_y),
+                (box_x + box_w, box_y),
+                (box_x,         box_y + box_h),
+                (box_x + box_w, box_y + box_h),
+            ]
+            btn_x, btn_y = min(corners, key=lambda c: math.hypot(c[0] - tcx, c[1] - tcy))
+            self._draw_dealer_button(painter, btn_x, btn_y)
 
     def _draw_dealer_button(self, painter: QPainter, x, y):
-        radius = 9
+        radius = 10
         painter.setPen(QPen(QColor(0, 0, 0), 1))
         painter.setBrush(QColor(255, 255, 220))
         painter.drawEllipse(QPointF(x, y), radius, radius)
 
         painter.setPen(QColor(0, 0, 0))
-        painter.setFont(QFont("Segoe UI", 7, QFont.Weight.Bold))
-        painter.drawText(
-            QRectF(x - radius, y - radius, radius * 2, radius * 2),
-            Qt.AlignmentFlag.AlignCenter, "D",
-        )
+        font = QFont("Segoe UI", 13, QFont.Weight.Bold)
+        painter.setFont(font)
+        from PySide6.QtGui import QFontMetrics
+        fm = QFontMetrics(font)
+        tb = fm.tightBoundingRect("D")
+        text_x = x - tb.x() - tb.width() / 2 + 1
+        text_y = y - tb.y() - tb.height() / 2
+        painter.drawText(QPointF(text_x, text_y), "D")
