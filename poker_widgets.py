@@ -1288,7 +1288,7 @@ class FilterFrame(QGroupBox):
         )
         self._build_ui()
 
-    _BTN_STYLE = "QPushButton { padding: 1px 6px; }"
+    _BTN_STYLE = "QPushButton { padding: 0px 6px; min-height: 22px; max-height: 22px; }"
 
     def _build_ui(self):
         outer = QVBoxLayout(self)
@@ -1387,9 +1387,23 @@ class FilterFrame(QGroupBox):
             ["Any", "Pairs", "Suited Connectors", "Suited Aces", "Broadway", "Suited", "Offsuit"])
         grid.addWidget(self._hand_cat_combo, 1, 9)
 
-        # ── Row 2: action buttons ─────────────────────────────────────────────
+        # ── Row 2: position + result + action buttons (individual cells → column-aligned)
+        grid.addWidget(QLabel("Position:"), 2, 0)
+        self._position_combo = QComboBox()
+        self._position_combo.addItems(
+            ["Any", "BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"])
+        self._position_combo.setFixedWidth(90)
+        grid.addWidget(self._position_combo, 2, 1)
+
+        grid.addWidget(QLabel("Result:"), 2, 2)
+        self._result_combo = QComboBox()
+        self._result_combo.addItems(["Any", "Won", "Lost", "Folded PF"])
+        self._result_combo.setFixedWidth(90)
+        grid.addWidget(self._result_combo, 2, 3)
+
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(4)
+        btn_layout.setContentsMargins(0, 0, 0, 0)
         apply_btn = QPushButton("Apply")
         apply_btn.setStyleSheet(self._BTN_STYLE)
         apply_btn.clicked.connect(self.apply_filters)
@@ -1406,7 +1420,8 @@ class FilterFrame(QGroupBox):
         self._export_btn.clicked.connect(self.exportRequested)
         btn_layout.addWidget(self._export_btn)
         btn_layout.addStretch()
-        grid.addLayout(btn_layout, 2, 0, 1, 10)
+        grid.addLayout(btn_layout, 2, 4, 1, 6)
+
 
     def show_export_button(self, visible: bool = True):
         self._export_btn.setVisible(visible)
@@ -1440,6 +1455,8 @@ class FilterFrame(QGroupBox):
         self._final_hand_cb.setChecked(False)
         self._saw_flop_cb.setChecked(False)
         self._hand_cat_combo.setCurrentIndex(0)
+        self._position_combo.setCurrentIndex(0)
+        self._result_combo.setCurrentIndex(0)
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1478,6 +1495,14 @@ class FilterFrame(QGroupBox):
         cat = self._hand_cat_combo.currentText()
         if cat and cat != 'Any':
             filters['hand_category'] = cat
+
+        pos = self._position_combo.currentText()
+        if pos and pos != 'Any':
+            filters['hero_position'] = pos
+
+        result = self._result_combo.currentText()
+        if result and result != 'Any':
+            filters['result'] = result
 
         return filters
 
@@ -2871,7 +2896,7 @@ class PokerTableWidget(QWidget):
         hw = table_rect.width()  / 2 + 12       # rail half-width
         hh = table_rect.height() / 2 + 12       # rail half-height
         rr = r + 12                              # rail corner radius
-        seat_pad = 24                            # pixels beyond rail to seat box center
+        seat_pad = 36                            # pixels beyond rail to seat box center
 
         base_angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
 
@@ -2937,7 +2962,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(75, 85, -75, -60)
+        rect = self.rect().adjusted(75, 85, -75, -80)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)
@@ -2952,31 +2977,51 @@ class PokerTableWidget(QWidget):
             if player:
                 self._draw_player(painter, px, py, player, seat == self._button_seat, seat=seat)
 
-        # Draw player bets (chips between player and center)
+        # Draw player bets (chips between player box edge and center)
         table_cx = rect.center().x()
         table_cy = rect.center().y()
+        box_w, box_h, box_shift = 100, 92, 6  # must match _draw_player constants
+
+        def _chip_pos(px, py, gap):
+            """Return (cx, cy, ndx, ndy) — chip at mid-point of box edge facing center + gap."""
+            dx, dy = table_cx - px, table_cy - py
+            dist = math.hypot(dx, dy)
+            if dist < 1:
+                return px, py, 0.0, -1.0
+            ndx, ndy = dx / dist, dy / dist
+            # Side edge only for seats close to the table's horizontal midline.
+            # All others use top/bottom edge based on which half they're in.
+            side_threshold = box_h * 0.5  # within half a box-height of table_cy
+            if abs(py - table_cy) <= side_threshold:
+                # Left or right side seat — chip centred vertically on the box
+                sign_x = 1 if ndx > 0 else -1
+                cx = px + sign_x * (box_w / 2 + box_shift + gap)
+                cy = py
+            else:
+                # Top or bottom half — chip centred horizontally on the box
+                sign_y = 1 if ndy > 0 else -1
+                cx = px
+                cy = py + sign_y * (box_h / 2 + box_shift + gap)
+            return cx, cy, ndx, ndy
+
         for seat, (px, py) in positions.items():
             player = self._seat_map.get(seat)
             if player:
                 name = player.get('player_name', '')
                 bet = self._player_bets.get(name, 0)
                 if bet > 0:
-                    # Position chips 40% of the way from player toward center
-                    chip_x = px + (table_cx - px) * 0.40
-                    chip_y = py + (table_cy - py) * 0.40
-                    self._draw_chip_stack(painter, chip_x, chip_y, bet)
+                    cx, cy, ndx, ndy = _chip_pos(px, py, 16)
+                    self._draw_chip_stack(painter, cx, cy, bet, ndx=ndx, ndy=ndy)
 
-        # Draw player winnings (chips near the winner, not overlapping box)
+        # Draw player winnings (chips near the winner, just outside box)
         for seat, (px, py) in positions.items():
             player = self._seat_map.get(seat)
             if player:
                 name = player.get('player_name', '')
                 winnings = self._player_winnings.get(name, 0)
                 if winnings > 0:
-                    # Position chips 35% from player toward center
-                    chip_x = px + (table_cx - px) * 0.35
-                    chip_y = py + (table_cy - py) * 0.35
-                    self._draw_chip_stack(painter, chip_x, chip_y, winnings, large=True)
+                    cx, cy, ndx, ndy = _chip_pos(px, py, 16)
+                    self._draw_chip_stack(painter, cx, cy, winnings, large=True, ndx=ndx, ndy=ndy)
 
         painter.end()
 
@@ -3041,8 +3086,12 @@ class PokerTableWidget(QWidget):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(QRectF(inner), inner_r, inner_r)
 
-    def _draw_chip_stack(self, painter: QPainter, cx, cy, amount, large=False):
-        """Draw a small stack of colored chip ellipses with a dollar label."""
+    def _draw_chip_stack(self, painter: QPainter, cx, cy, amount, large=False,
+                         ndx=0.0, ndy=-1.0):
+        """Draw chip ellipses (toward center) with dollar label (toward player box).
+
+        ndx, ndy: unit vector pointing from player toward table center.
+        """
         if amount <= 0:
             return
 
@@ -3052,9 +3101,9 @@ class PokerTableWidget(QWidget):
         # Determine chip count and colors based on BB ratio
         chip_colors = []
         if ratio < 1:
-            chip_colors = [QColor(220, 220, 220)]           # white
+            chip_colors = [QColor(220, 220, 220)]
         elif ratio < 5:
-            chip_colors = [QColor(200, 50, 50), QColor(220, 220, 220)]  # red, white
+            chip_colors = [QColor(200, 50, 50), QColor(220, 220, 220)]
         elif ratio < 15:
             chip_colors = [QColor(40, 140, 40), QColor(200, 50, 50), QColor(220, 220, 220)]
         else:
@@ -3063,7 +3112,7 @@ class PokerTableWidget(QWidget):
 
         chip_w = 14 if large else 12
         chip_h = 5
-        v_offset = 3  # vertical overlap
+        v_offset = 3
 
         # Stack grows upward from cy
         stack_height = chip_h + (len(chip_colors) - 1) * v_offset
@@ -3073,23 +3122,21 @@ class PokerTableWidget(QWidget):
             ey = base_y + (len(chip_colors) - 1 - i) * v_offset
             chip_rect = QRectF(cx - chip_w / 2, ey, chip_w, chip_h)
 
-            # Chip body
             painter.setPen(QPen(QColor(0, 0, 0), 1))
             painter.setBrush(color)
             painter.drawEllipse(chip_rect)
 
-            # Edge highlight
             highlight = chip_rect.adjusted(2, 1, -2, -2)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(255, 255, 255, 60))
             painter.drawEllipse(highlight)
 
-        # Dollar text below chips
+        # Dollar text always directly below chip stack
         painter.setPen(QColor(255, 255, 180))
-        painter.setFont(QFont("Segoe UI", 7, QFont.Weight.Bold))
-        text_rect = QRectF(cx - 30, base_y + stack_height + 1, 60, 14)
-        painter.drawText(text_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
-                         f"${amount:.2f}")
+        painter.setFont(QFont("Segoe UI", 6, QFont.Weight.Bold))
+        text_y = base_y + stack_height + 1
+        text_rect = QRectF(cx - 20, text_y, 40, 12)
+        painter.drawText(text_rect, Qt.AlignmentFlag.AlignCenter, f"${amount:.2f}")
 
     def _draw_pot(self, painter: QPainter, rect):
         if self._pot_size <= 0:

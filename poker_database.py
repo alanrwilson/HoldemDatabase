@@ -443,6 +443,23 @@ class HandBrowserQuery(PokerDatabase):
                 conditions.append(f"{s1} = {s2} AND {r1} != {r2}")
             elif cat == 'Offsuit':
                 conditions.append(f"{s1} != {s2} AND {r1} != {r2}")
+        pos = filters.get('hero_position', '')
+        if pos and pos != 'Any':
+            conditions.append(
+                f"({HandBrowserQuery._POSITION_EXPR.strip()}) = %s")
+            params.append(pos)
+        result = filters.get('result', '')
+        if result == 'Won':
+            conditions.append("COALESCE(hp.net_result, 0) > 0")
+        elif result == 'Lost':
+            conditions.append("COALESCE(hp.net_result, 0) < 0")
+        elif result == 'Folded PF':
+            # Hero folded preflop without investing (net result = 0)
+            conditions.append(
+                "COALESCE(hp.net_result, 0) = 0 AND hp.final_hand IS NULL "
+                "AND EXISTS (SELECT 1 FROM hand_actions ha "
+                "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
+                "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
         return conditions, params
 
     def get_hands_list(self, limit: int = 100, offset: int = 0,
