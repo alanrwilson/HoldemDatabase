@@ -12,7 +12,8 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QAbstractButton,
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
     QTreeWidget, QTreeWidgetItem, QLineEdit, QTableWidget, QTableWidgetItem,
-    QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog
+    QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog,
+    QCheckBox
 )
 from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread, QEvent
 from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush
@@ -722,6 +723,7 @@ class ScenarioTab(QWidget):
 
         # ====== RIGHT SIDEBAR: collapsible frames in vertical splitter ======
         right_sidebar = QSplitter(Qt.Orientation.Vertical)
+        right_sidebar.setHandleWidth(0)
 
         # -- Action Tree frame --
         _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
