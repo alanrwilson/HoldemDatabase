@@ -426,6 +426,7 @@ class HandDetailDialog(QDialog):
         # Show down node
         if has_showdown:
             showdown_node = QTreeWidgetItem(root, ["Show down"])
+            showdown_node.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
             for p in showdown_players:
                 name = p.get('player_name', '')
                 final_hand = p.get('final_hand', '')
@@ -553,6 +554,7 @@ class HandDetailDialog(QDialog):
 
         if has_showdown:
             showdown_node = QTreeWidgetItem(root, ["Show down"])
+            showdown_node.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
             for p in showdown_players:
                 name = p.get('player_name', '')
                 final_hand = p.get('final_hand', '')
@@ -671,7 +673,12 @@ class HandDetailDialog(QDialog):
                 for p in players
                 if float(p.get('net_result', 0) or 0) > 0
             ]
-            if winner_names:
+            # Fallback: find winner as highest net_result if none are positive
+            if not winner_names:
+                best = max(players, key=lambda p: float(p.get('net_result', 0) or 0), default=None)
+                if best:
+                    winner_names = [best.get('player_name', '')]
+            if winner_names and total_pot > 0:
                 share = total_pot / len(winner_names)
                 for name in winner_names:
                     self._table_widget.set_player_winnings(name, share)
@@ -1397,7 +1404,7 @@ class FilterFrame(QGroupBox):
 
         grid.addWidget(QLabel("Result:"), 2, 2)
         self._result_combo = QComboBox()
-        self._result_combo.addItems(["Any", "Won", "Lost", "Folded PF"])
+        self._result_combo.addItems(["Any", "Won", "Lost", "PFF"])
         self._result_combo.setFixedWidth(90)
         grid.addWidget(self._result_combo, 2, 3)
 
@@ -1891,6 +1898,7 @@ class MiniRangeGrid(QWidget):
         self._weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
         self._selected = False
         self._equity: Optional[float] = None  # 0–100
+        self._folded = False
         grid_sz = self.CELL * 13 + 2   # 80px
         self.setFixedSize(grid_sz + 4, grid_sz + 18)  # 84 × 98px (grid + name label)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -1906,6 +1914,13 @@ class MiniRangeGrid(QWidget):
 
     def set_selected(self, selected: bool):
         self._selected = selected
+        self.update()
+
+    def set_folded(self, folded: bool):
+        self._folded = folded
+        if folded:
+            self._equity = None
+            self._weights = [[0.0] * 13 for _ in range(13)]
         self.update()
 
     def set_player_name(self, name: str):
@@ -1931,7 +1946,10 @@ class MiniRangeGrid(QWidget):
         name_font = QFont("Segoe UI", 7)
         name_font.setBold(self._selected)
         painter.setFont(name_font)
-        painter.setPen(QColor(80, 160, 255) if self._selected else QColor(180, 180, 180))
+        if self._folded:
+            painter.setPen(QColor(90, 90, 90))
+        else:
+            painter.setPen(QColor(80, 160, 255) if self._selected else QColor(180, 180, 180))
         painter.drawText(QRectF(2, 1, w - 4, label_h - 1),
                          Qt.AlignmentFlag.AlignCenter,
                          self._player_name[:10])
@@ -1941,22 +1959,31 @@ class MiniRangeGrid(QWidget):
             for j in range(13):
                 x = j * cs + 2
                 y = i * cs + label_h
-                color = RangeGridWidget._weight_to_color(self._weights[i][j], i, j)
+                if self._folded:
+                    cell_color = QColor(38, 38, 38)
+                else:
+                    cell_color = RangeGridWidget._weight_to_color(self._weights[i][j], i, j)
                 painter.setPen(QPen(QColor(15, 15, 15), 0.5))
-                painter.setBrush(color)
+                painter.setBrush(cell_color)
                 painter.drawRect(QRectF(x, y, cs - 0.5, cs - 0.5))
 
-        # Equity overlay — bold yellow text centered on the grid
-        if self._equity is not None:
+        if self._folded:
+            # "Folded" label centred on the grid area
+            grid_rect = QRectF(2, label_h, w - 4, w - 4)
+            fold_font = QFont("Segoe UI", 8)
+            fold_font.setBold(True)
+            painter.setFont(fold_font)
+            painter.setPen(QColor(120, 120, 120))
+            painter.drawText(grid_rect, Qt.AlignmentFlag.AlignCenter, "Folded")
+        elif self._equity is not None:
+            # Equity overlay — bold yellow text centered on the grid
             grid_rect = QRectF(2, label_h, w - 4, w - 4)
             eq_text = f"{self._equity:.1f}%"
-            # Shadow pass (dark, offset 1px)
             eq_font = QFont("Segoe UI", 10)
             eq_font.setBold(True)
             painter.setFont(eq_font)
             painter.setPen(QColor(0, 0, 0, 180))
             painter.drawText(grid_rect.translated(1, 1), Qt.AlignmentFlag.AlignCenter, eq_text)
-            # Main pass (gold)
             painter.setPen(QColor(255, 220, 0))
             painter.drawText(grid_rect, Qt.AlignmentFlag.AlignCenter, eq_text)
 
@@ -2152,7 +2179,7 @@ class HandDistWidget(QWidget):
 
         content_widget = QWidget()
         cl = QVBoxLayout(content_widget)
-        cl.setContentsMargins(2, 2, 2, 4)
+        cl.setContentsMargins(2, 0, 2, 4)
         cl.setSpacing(1)
         scroll.setWidget(content_widget)
 
@@ -2163,17 +2190,18 @@ class HandDistWidget(QWidget):
         )
         cl.addWidget(self._no_board_label)
 
-        for section_name, color, cats in [
+        for i, (section_name, color, cats) in enumerate([
             ('Made Hands', self._COLOR_MADE,  self.MADE_CATS),
             ('Draws',      self._COLOR_DRAW,  self.DRAW_CATS),
             ('Combos',     self._COLOR_COMBO, self.COMBO_CATS),
-        ]:
+        ]):
             hex_c = f"#{color.red():02x}{color.green():02x}{color.blue():02x}"
-            hdr = QLabel(section_name)
-            hdr.setStyleSheet(
-                f"font-weight: bold; font-size: 9px; color: {hex_c}; margin-top: 3px;"
-            )
-            cl.addWidget(hdr)
+            if section_name != 'Made Hands':
+                hdr = QLabel(section_name)
+                hdr.setStyleSheet(
+                    f"font-weight: bold; font-size: 9px; color: {hex_c}; margin-top: 3px;"
+                )
+                cl.addWidget(hdr)
 
             for key, label_text in cats:
                 row_w = QWidget()
@@ -2244,53 +2272,69 @@ class EditableRangePanel(QWidget):
         self._board_cards: List[str] = []
         self._build_ui()
 
+    # Fixed column widths (px) — shared between hero and opponent modes so items align
+    _COL_PLAYER = 180   # player label / opponent label+combo
+    _COL_LOCK_BTN   = 32  # each individual lock button (PF / F / T / R)
+
     def _build_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(4)
 
-        # Title / selector row with equity
-        header_row = QHBoxLayout()
-        header_row.setSpacing(6)
+        # ── Header row — QGridLayout so columns stay the same width in both modes ──
+        header_widget = QWidget()
+        header_widget.setFixedHeight(28)   # same height hero vs villain (combo drives height)
+        header_grid = QGridLayout(header_widget)
+        header_grid.setContentsMargins(0, 0, 0, 0)
+        header_grid.setSpacing(0)
+
+        # Col 0 – player identity (hero label  OR  "Opponent:" + combo)
+        id_container = QWidget()
+        id_container.setFixedWidth(self._COL_PLAYER)
+        id_layout = QHBoxLayout(id_container)
+        id_layout.setContentsMargins(0, 0, 4, 0)
+        id_layout.setSpacing(4)
 
         if self._mode == 'hero':
             self._title_label = QLabel("Hero")
             self._title_label.setStyleSheet("font-weight: bold; font-size: 11px;")
-            header_row.addWidget(self._title_label)
+            id_layout.addWidget(self._title_label)
+            id_layout.addStretch()
             self._combo = None
         else:
-            title = QLabel("Opponent:")
-            title.setStyleSheet("font-weight: bold; font-size: 11px;")
-            header_row.addWidget(title)
             self._combo = QComboBox()
-            self._combo.setMaximumWidth(140)
             self._combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
             self._combo.currentTextChanged.connect(self._on_player_changed)
-            header_row.addWidget(self._combo)
+            id_layout.addWidget(self._combo, 1)
             self._title_label = None
 
-        # Equity label in header (close to name) — fixed width so it never shifts buttons
+        header_grid.addWidget(id_container, 0, 0)
+
+        # Col 1 – equity label (content-sized, no fixed width)
         self._equity_label = QLabel("Equity: --")
         self._equity_label.setStyleSheet(
-            "font-weight: bold; font-size: 11px; color: #999; margin-left: 8px;"
+            "font-weight: bold; font-size: 11px; color: #999; padding-right: 8px;"
         )
-        self._equity_label.setMinimumWidth(160)
-        header_row.addWidget(self._equity_label)
+        self._equity_label.setMinimumWidth(90)
+        header_grid.addWidget(self._equity_label, 0, 1)
 
-        # Pot odds label — shown next to equity when there's a call to make
+        # Col 2 – pot-odds label (content-sized, no fixed width)
         self._pot_odds_label = QLabel("")
         self._pot_odds_label.setStyleSheet(
-            "font-weight: bold; font-size: 11px; color: #222222; margin-left: 10px;"
+            "font-weight: bold; font-size: 11px; color: #222222; padding-right: 6px;"
         )
-        header_row.addWidget(self._pot_odds_label)
+        header_grid.addWidget(self._pot_odds_label, 0, 2)
 
-        # "Use range" toggle button — shown only when player has known cards
+        # Col 3 – stretch: pushes use-range and lock buttons to the right
+        header_grid.setColumnStretch(3, 1)
+
+        # Col 4 – "Use range" toggle (retains space when hidden so layout stays stable)
         self._use_range_cb = QPushButton("Use range")
         self._use_range_cb.setCheckable(True)
-        self._use_range_cb.setFixedSize(72, 22)
+        self._use_range_cb.setFixedSize(68, 22)
         self._use_range_cb.setStyleSheet(
             "QPushButton { font-size: 10px; background: #e0e0e0; color: #333; "
-            "border: 1px solid #aaa; border-radius: 3px; padding: 1px 6px; margin-left: 6px; }"
+            "border: 1px solid #aaa; border-radius: 3px; padding: 1px 6px; }"
             "QPushButton:checked { background: #3a7abf; color: #fff; border-color: #2a5a9f; }"
             "QPushButton:hover { background: #d0d0d0; }"
             "QPushButton:checked:hover { background: #4a8acf; }"
@@ -2298,26 +2342,29 @@ class EditableRangePanel(QWidget):
         self._use_range_cb.setToolTip("Use estimated range instead of known hole cards")
         self._use_range_cb.toggled.connect(self._on_use_range_toggled)
         self._use_range_cb.setVisible(False)
-        header_row.addWidget(self._use_range_cb)
+        sp = self._use_range_cb.sizePolicy()
+        sp.setRetainSizeWhenHidden(True)
+        self._use_range_cb.setSizePolicy(sp)
+        header_grid.addWidget(self._use_range_cb, 0, 4)
 
-        # Street lock buttons with label
+        # Col 5 – "Lock Range:" label (content-sized)
         lock_label = QLabel("Lock Range:")
-        lock_label.setStyleSheet("font-size: 10px; color: #555; margin-left: 8px;")
-        header_row.addWidget(lock_label)
-        for street in self.STREET_NAMES:
+        lock_label.setStyleSheet("font-size: 10px; color: #555; padding-left: 10px; padding-right: 2px;")
+        header_grid.addWidget(lock_label, 0, 5)
+
+        # Cols 6-9 – individual lock buttons (PF / F / T / R)
+        for i, street in enumerate(self.STREET_NAMES):
             btn = QPushButton(self.STREET_LABELS[street])
             btn.setCheckable(True)
-            btn.setFixedWidth(30)
+            btn.setFixedWidth(self._COL_LOCK_BTN)
             btn.setFixedHeight(22)
             btn.setProperty('street', street)
             btn.setStyleSheet(self._lock_button_style(False))
             btn.toggled.connect(lambda checked, s=street: self._on_lock_toggled(s, checked))
             self._lock_buttons[street] = btn
-            header_row.addWidget(btn)
+            header_grid.addWidget(btn, 0, 6 + i)
 
-        header_row.addStretch()
-
-        layout.addLayout(header_row)
+        layout.addWidget(header_widget)
 
         # Main content: [grid / range% slider] | freq slider | hand dist
         content = QHBoxLayout()
@@ -2380,6 +2427,14 @@ class EditableRangePanel(QWidget):
         range_row.addWidget(self._range_pct_slider)
 
         grid_col.addLayout(range_row)
+
+        # Stats label (Range % and combo count) — directly under the range slider
+        self._stats_label = QLabel("Range: -- (-- combos)")
+        self._stats_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self._stats_label.setFixedHeight(16)
+        self._stats_label.setStyleSheet("font-size: 10px; padding: 1px;")
+        grid_col.addWidget(self._stats_label)
+
         content.addLayout(grid_col)
 
         # Freq slider column (vertical, right of grid, height tracks grid)
@@ -2419,14 +2474,7 @@ class EditableRangePanel(QWidget):
 
         layout.addLayout(content, stretch=1)
 
-        # Stats label
-        self._stats_label = QLabel("Range: -- (-- combos)")
-        self._stats_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._stats_label.setFixedHeight(16)
-        self._stats_label.setStyleSheet("font-size: 10px; padding: 1px;")
-        layout.addWidget(self._stats_label)
-
-        # (Equity label is in header row above)
+        # (Equity label is in header row above; stats label is under range slider in grid_col)
 
         # Top hands list
         self._top_hands_label = QLabel("")
@@ -2566,6 +2614,13 @@ class EditableRangePanel(QWidget):
         """Return True if user wants estimated range instead of known cards."""
         return self._use_range_cb.isChecked()
 
+    def set_use_range(self, value: bool):
+        """Programmatically set the use-range toggle without emitting useRangeChanged."""
+        self._use_range_cb.blockSignals(True)
+        self._use_range_cb.setChecked(value)
+        self._use_range_cb.setText("Use hand" if value else "Use range")
+        self._use_range_cb.blockSignals(False)
+
     def set_player_label(self, text: str):
         """For hero mode: update the title label text."""
         if self._title_label:
@@ -2678,7 +2733,7 @@ class EditableRangePanel(QWidget):
             total = pot + call_amount
             pct = 100.0 * call_amount / total if total > 0 else 0
             ratio = pot / call_amount if call_amount > 0 else 0
-            self._pot_odds_label.setText(f"Pot odds: {ratio:.1f}:1  ({pct:.0f}%)")
+            self._pot_odds_label.setText(f"PO: {ratio:.1f}:1 ({pct:.0f}%)")
 
     def clear_range(self):
         """Clear all range display."""
@@ -2747,6 +2802,12 @@ class PokerTableWidget(QWidget):
         self._show_bet_guide = False   # yellow bet ring guide line
         self._show_box_guide = False   # cyan player-box guide line
 
+        # Chip-slide animation state
+        self._anim_progress: float = 1.0   # 0.0 → 1.0; 1.0 = finished
+        self._anim_timer = QTimer(self)
+        self._anim_timer.setInterval(16)   # ~60fps
+        self._anim_timer.timeout.connect(self._anim_tick)
+
         # Guide-line checkboxes overlaid on the bottom-right of the widget
         from PySide6.QtWidgets import QCheckBox as _QCB
         self._chk_bet = _QCB("Bet line", self)
@@ -2768,6 +2829,12 @@ class PokerTableWidget(QWidget):
     def sizeHint(self):
         from PySide6.QtCore import QSize
         return QSize(500, 350)
+
+    def _anim_tick(self):
+        self._anim_progress = min(self._anim_progress + 0.033, 1.0)  # ~500ms total
+        if self._anim_progress >= 1.0:
+            self._anim_timer.stop()
+        self.update()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -2880,6 +2947,9 @@ class PokerTableWidget(QWidget):
     def set_player_winnings(self, player_name: str, amount: float):
         """Set winnings for a player (chips pushed from pot toward them)."""
         self._player_winnings[player_name] = amount
+        # Start chip-slide animation from pot centre to winner
+        self._anim_progress = 0.0
+        self._anim_timer.start()
         self.update()
 
     def set_player_stack(self, player_name: str, amount: float):
@@ -3079,15 +3149,23 @@ class PokerTableWidget(QWidget):
                     cx, cy, ndx, ndy = _chip_pos(px, py, 16)
                     self._draw_chip_stack(painter, cx, cy, bet, ndx=ndx, ndy=ndy)
 
-        # Draw player winnings (chips near the winner, just outside box)
+        # Draw player winnings — animated slide from pot centre when progress < 1
+        pot_cx = rect.center().x()
+        pot_chips_y = rect.center().y() + self.CARD_H / 2 + 16
+        t = self._anim_progress
+        # Ease out cubic: decelerate into final position
+        ease = 1.0 - (1.0 - t) ** 3
+
         for seat, (px, py) in positions.items():
             player = self._seat_map.get(seat)
             if player:
                 name = player.get('player_name', '')
                 winnings = self._player_winnings.get(name, 0)
                 if winnings > 0:
-                    cx, cy, ndx, ndy = _chip_pos(px, py, 16)
-                    self._draw_chip_stack(painter, cx, cy, winnings, large=True, ndx=ndx, ndy=ndy)
+                    wx, wy, ndx, ndy = _chip_pos(px, py, 16)
+                    draw_x = pot_cx + (wx - pot_cx) * ease
+                    draw_y = pot_chips_y + (wy - pot_chips_y) * ease
+                    self._draw_chip_stack(painter, draw_x, draw_y, winnings, large=True, ndx=ndx, ndy=ndy)
 
         painter.end()
 
@@ -3233,8 +3311,8 @@ class PokerTableWidget(QWidget):
         text_rect = QRectF(pot_cx - 80, text_y, 160, 22)
         painter.drawText(text_rect, Qt.AlignmentFlag.AlignCenter, f"Pot: ${self._pot_size:.2f}")
 
-        # Draw chip stack for the main pot below community cards
-        if self._main_pot > 0:
+        # Draw chip stack for the main pot (hidden once chips start sliding to winner)
+        if self._main_pot > 0 and not self._player_winnings:
             chips_y = rect.center().y() + self.CARD_H / 2 + 16
             self._draw_chip_stack(painter, pot_cx, chips_y, self._main_pot, large=True)
 

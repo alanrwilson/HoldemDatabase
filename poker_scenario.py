@@ -551,6 +551,8 @@ class ScenarioTab(QWidget):
         self._actions: List[Dict] = []
         self._player_data: Dict[int, Dict] = {}
         self._action_index: int = -1
+        self._initial_pot_size: float = 0.0  # pot_size from hand_info (pre-action history)
+        self._hero_awaiting_action: Optional[str] = None  # hero name when it's their turn (JSON load)
 
         # Range estimation state
         self._hero_info: Dict = {}
@@ -572,6 +574,9 @@ class ScenarioTab(QWidget):
         self._equity_timer.setInterval(200)
         self._equity_timer.timeout.connect(self._run_equity_calc)
 
+        # Per-villain "use range" override state (True = show range, False = show exact hand)
+        self._villain_use_range: Dict[str, bool] = {}
+
         # Tree action items for click navigation
         self._tree_action_items: list = []
 
@@ -589,6 +594,7 @@ class ScenarioTab(QWidget):
         self._in_edit_mode: bool = False
         self._edit_snapshot: Optional[Dict] = None  # saved hand data for cancel
         self._card_frame_user_collapsed: bool = False  # persists user's manual collapse
+        self._card_frame_expanded_height: Optional[int] = None  # pre-collapse height for restore
 
         # Hero player name (configurable from connection tab)
         self._hero_player_name: str = 'Hero'
@@ -773,9 +779,11 @@ class ScenarioTab(QWidget):
             setattr(self, btn_attr, b)
             nav_layout.addWidget(b)
 
-        right_sidebar.addWidget(nav_bar)
+        # -- Action tree panel combined with nav bar (single splitter item) --
+        # nav_bar is fixed height at top; tree stretches below.
+        # They share one splitter slot so the nav bar never resizes independently.
+        nav_bar.setFixedHeight(30)
 
-        # -- Action tree panel (own border, expands) --
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
         self._tree.setIndentation(16)
@@ -790,7 +798,14 @@ class ScenarioTab(QWidget):
         tw_layout.setContentsMargins(0, 0, 0, 0)
         tw_layout.setSpacing(0)
         tw_layout.addWidget(self._tree)
-        right_sidebar.addWidget(tree_wrapper)
+
+        nav_tree_widget = QWidget()
+        nav_tree_layout = QVBoxLayout(nav_tree_widget)
+        nav_tree_layout.setContentsMargins(0, 0, 0, 0)
+        nav_tree_layout.setSpacing(2)
+        nav_tree_layout.addWidget(nav_bar)
+        nav_tree_layout.addWidget(tree_wrapper, stretch=1)
+        right_sidebar.addWidget(nav_tree_widget)
 
         # -- Scenario buttons --
         scenario_btn_widget = QWidget()
@@ -852,7 +867,8 @@ class ScenarioTab(QWidget):
         row3.addWidget(self._ai_notes_btn)
         scenario_btn_layout.addLayout(row3)
 
-        right_sidebar.addWidget(scenario_btn_widget)
+        self._scenario_btn_widget = scenario_btn_widget
+        # NOTE: scenario_btn_widget is added to sw_layout (outside the splitter) below
 
         # -- Card Selection frame --
         self._card_frame = CollapsibleFrame("Card Selection")
@@ -928,11 +944,9 @@ class ScenarioTab(QWidget):
         right_sidebar.addWidget(self._notes_wrapper)
 
         right_sidebar.setStretchFactor(0, 0)  # hand nav (hidden until multi-hand)
-        right_sidebar.setStretchFactor(1, 0)  # move nav bar
-        right_sidebar.setStretchFactor(2, 1)  # action tree expands
-        right_sidebar.setStretchFactor(3, 0)  # scenario buttons
-        right_sidebar.setStretchFactor(4, 0)  # card picker
-        right_sidebar.setStretchFactor(5, 0)  # notes (updated to 1 when visible)
+        right_sidebar.setStretchFactor(1, 1)  # nav+tree expands
+        right_sidebar.setStretchFactor(2, 0)  # card picker
+        right_sidebar.setStretchFactor(3, 0)  # notes (updated to 1 when visible)
 
         # ====== LEFT SIDE: table frame (top) + ranges frame (bottom) ======
         _panel_style = "QWidget#{name} {{ border: 1px solid #bbb; border-radius: 4px; }}"
@@ -1078,7 +1092,7 @@ class ScenarioTab(QWidget):
                 self._opponent_panel.current_opponent(), wts))
         self._opponent_panel.playerChanged.connect(self._on_opponent_selected)
         self._opponent_panel.useRangeChanged.connect(
-            lambda _: self._on_use_range_changed())
+            self._on_villain_use_range_changed)
         self._opponent_panel.hide()   # hero shown by default
 
         panel_container = QWidget()
@@ -1112,7 +1126,8 @@ class ScenarioTab(QWidget):
         sw_layout = QVBoxLayout(sidebar_wrapper)
         sw_layout.setContentsMargins(0, 6, 0, 0)
         sw_layout.setSpacing(0)
-        sw_layout.addWidget(right_sidebar)
+        sw_layout.addWidget(right_sidebar, stretch=1)
+        sw_layout.addWidget(self._scenario_btn_widget)  # fixed height, outside splitter
         h_splitter.addWidget(v_splitter)
         h_splitter.addWidget(sidebar_wrapper)
 
@@ -1716,16 +1731,85 @@ class ScenarioTab(QWidget):
         for a in data.get('actions', []):
             a['amount'] = _strip_dollar(a.get('amount', '0'))
 
-        # If no player is named 'Hero', rename the configured hero player name to 'Hero'
-        hero_name = getattr(self, '_hero_player_name', 'Hero')
-        has_hero = any(p.get('player_name') == 'Hero' for p in data.get('players', []))
-        if not has_hero and hero_name and hero_name != 'Hero':
-            for p in data.get('players', []):
-                if p.get('player_name') == hero_name:
+        # Identify and rename hero to 'Hero' in the data
+        configured_hero = getattr(self, '_hero_player_name', 'Hero') or 'Hero'
+        players_list = data.get('players', [])
+
+        # Priority: explicit 'Hero' → configured name → player with hole_cards+not_folded
+        if any(p.get('player_name') == 'Hero' for p in players_list):
+            original_hero_name = 'Hero'
+        elif any(p.get('player_name') == configured_hero for p in players_list):
+            original_hero_name = configured_hero
+        else:
+            original_hero_name = next(
+                (p['player_name'] for p in players_list
+                 if p.get('hole_cards') and not p.get('folded', True)),
+                'Hero'
+            )
+
+        # Rename hero to 'Hero' in both players and actions
+        if original_hero_name != 'Hero':
+            for p in players_list:
+                if p.get('player_name') == original_hero_name:
                     p['player_name'] = 'Hero'
-                    break
+            for a in data.get('actions', []):
+                if a.get('player_name') == original_hero_name:
+                    a['player_name'] = 'Hero'
+
+        hero_id = 'Hero'
+
+        # Detect hero-awaiting state
+        actions_raw = data.get('actions', [])
+        hero_names_raw = {'Hero'}
+        hero_folded_raw = any(
+            a.get('player_name') in hero_names_raw and a.get('action_type') == 'fold'
+            for a in actions_raw
+        )
+        last_actor_raw = actions_raw[-1].get('player_name', '') if actions_raw else ''
+        hero_is_awaiting = bool(
+            actions_raw and not hero_folded_raw and last_actor_raw not in hero_names_raw
+        )
+
+        if hero_is_awaiting:
+            # Compute call amount and pot from the raw action data
+            street_bets: Dict[str, float] = {}
+            cur_st = ''
+            for a in actions_raw:
+                st = a.get('street', '')
+                if st != cur_st:
+                    street_bets = {}
+                    cur_st = st
+                if a.get('action_type') in ('bet', 'call', 'raise', 'post_sb', 'post_bb'):
+                    aname = a.get('player_name', '')
+                    amt = float(str(a.get('amount', 0) or 0).lstrip('$').strip() or 0)
+                    street_bets[aname] = street_bets.get(aname, 0) + amt
+            max_bet = max(street_bets.values()) if street_bets else 0.0
+            hero_already_in = max((street_bets.get(hn, 0) for hn in hero_names_raw), default=0.0)
+            _call_amount = max(0.0, max_bet - hero_already_in)
+            _street_bets_total = sum(street_bets.values())
+        else:
+            _call_amount = 0.0
+            _street_bets_total = 0.0
 
         self.load_hand_data(data, connection_string_getter=None)
+        # Note: load_hand_data resets _hero_awaiting_action to None — set it here after load
+
+        # Apply hero-turn state to UI after load
+        if hero_is_awaiting:
+            self._hero_awaiting_action = hero_id
+            # Rebuild tree to include "Hero ?" item (load_hand_data cleared the flag)
+            self._rebuild_tree()
+
+            pre_pot = self._initial_pot_size + _street_bets_total
+            self._hero_panel.set_pot_odds(_call_amount, pre_pot)
+
+            # Set action combo to Hero
+            idx = self._act_player_combo.findText(self._hero_awaiting_action)
+            if idx >= 0:
+                self._act_player_combo.setCurrentIndex(idx)
+
+            # Navigate to awaiting state so Hero ? is highlighted in the tree
+            self._go_to_action(len(self._actions))
 
         # Display notes if present
         notes = data.get('notes', [])
@@ -1902,16 +1986,20 @@ class ScenarioTab(QWidget):
         self._go_to_action(-1)
 
     def _prev_action(self):
-        if self._action_index >= 0:
+        if self._action_index > -1:
             self._go_to_action(self._action_index - 1)
 
     def _next_action(self):
-        if self._action_index < len(self._actions) - 1:
+        awaiting = getattr(self, '_hero_awaiting_action', None)
+        max_idx = len(self._actions) if awaiting else len(self._actions) + 1
+        if self._action_index < max_idx:
             self._go_to_action(self._action_index + 1)
 
     def _last_action(self):
         if self._actions:
-            self._go_to_action(len(self._actions) - 1)
+            awaiting = getattr(self, '_hero_awaiting_action', None)
+            max_idx = len(self._actions) if awaiting else len(self._actions) + 1
+            self._go_to_action(max_idx)
 
     def _go_to_action(self, target_index: int):
         """Core replay: reset table then replay actions 0..target_index."""
@@ -1983,6 +2071,16 @@ class ScenarioTab(QWidget):
                 player_bets[player] = player_bets.get(player, 0) + amount
                 player_stacks[player] = player_stacks.get(player, 0) - amount
 
+        # When hero is awaiting action, there is no showdown/win — hand is unresolved
+        _awaiting = getattr(self, '_hero_awaiting_action', None)
+        is_showdown = (not _awaiting) and (target_index >= num_actions)
+        is_win = (not _awaiting) and (target_index >= num_actions + 1)
+
+        # Showdown and win both sweep remaining bets to center
+        if is_showdown:
+            main_pot += sum(player_bets.values())
+            player_bets.clear()
+
         # Push state to table widget
         self._table_widget.set_main_pot(main_pot)
         for name, bet in player_bets.items():
@@ -1991,10 +2089,54 @@ class ScenarioTab(QWidget):
         total_pot = main_pot + sum(player_bets.values())
         self._table_widget.set_pot_size(total_pot)
 
-        last_action = self._actions[replay_end]
-        self._table_widget.set_active_player(
-            last_action.get('player_name', ''))
-        self._action_label.setText(f"Move {replay_end + 1} of {num_actions}")
+        if is_win:
+            self._table_widget.set_pot_size(0)
+            self._table_widget.set_main_pot(0)
+            count = self._player_count_spin.value()
+            winners = []
+            for seat in range(1, count + 1):
+                d = self._player_data.get(seat, {})
+                if float(d.get('net_result', 0) or 0) > 0:
+                    winners.append(d.get('name', ''))
+            if not winners:
+                # Fallback: last non-folded player from actions
+                folded_names = {a['player_name'] for a in self._actions if a['action_type'] == 'fold'}
+                for seat in range(1, count + 1):
+                    d = self._player_data.get(seat, {})
+                    name = d.get('name', '')
+                    if name and name not in folded_names:
+                        winners = [name]
+                        break
+            if winners:
+                share = total_pot / len(winners) if total_pot > 0 else 0
+                for name in winners:
+                    self._table_widget.set_player_winnings(name, max(share, 0.01))
+                    player_stacks[name] = player_stacks.get(name, 0) + share
+                win_text = ", ".join(f"{n} wins" + (f" ${share:.2f}" if share > 0 else "") for n in winners)
+            else:
+                win_text = "Win"
+            self._table_widget.set_active_player(None)
+            self._action_label.setText(win_text)
+        elif is_showdown:
+            self._table_widget.set_active_player(None)
+            self._action_label.setText("Showdown")
+        else:
+            last_action = self._actions[replay_end]
+            # Hero-awaiting state: only when we've stepped PAST the last real action
+            at_last = (target_index >= num_actions)
+            awaiting = getattr(self, '_hero_awaiting_action', None)
+            if at_last and awaiting:
+                self._table_widget.set_active_player(awaiting)
+                self._action_label.setText(f"{awaiting} ?")
+                self._select_active_range_player('Hero')
+                # Correct the pot to include initial_pot_size (pre-action history)
+                if self._initial_pot_size > 0:
+                    corrected_pot = self._initial_pot_size + sum(player_bets.values()) + main_pot
+                    self._table_widget.set_main_pot(self._initial_pot_size + main_pot)
+                    self._table_widget.set_pot_size(corrected_pot)
+            else:
+                self._table_widget.set_active_player(last_action.get('player_name', ''))
+                self._action_label.setText(f"Move {replay_end + 1} of {num_actions}")
 
         for name, stack in player_stacks.items():
             self._table_widget.set_player_stack(name, stack)
@@ -2016,19 +2158,32 @@ class ScenarioTab(QWidget):
         self._hero_panel.set_board_cards(board)
         self._opponent_panel.set_board_cards(board)
 
-        # Pot odds: amount the current player had to call before this action
-        cur_action = self._actions[replay_end]
-        cur_player = cur_action.get('player_name', '')
-        max_bet = max(pre_action_bets.values()) if pre_action_bets else 0.0
-        player_already_in = pre_action_bets.get(cur_player, 0.0)
-        call_amount = max(0.0, max_bet - player_already_in)
-        pre_pot = pre_action_main_pot + sum(pre_action_bets.values())
-        self._hero_panel.set_pot_odds(call_amount, pre_pot)
-        self._opponent_panel.set_pot_odds(call_amount, pre_pot)
+        # Pot odds: not applicable at showdown/win step
+        if not is_showdown and num_actions > 0:
+            awaiting = getattr(self, '_hero_awaiting_action', None)
+            at_last = (target_index >= num_actions)
+            if at_last and awaiting:
+                # Hero is next to act: compute pot odds from Hero's perspective
+                max_bet = max(player_bets.values()) if player_bets else 0.0
+                hero_in = player_bets.get(awaiting, 0.0)
+                call_amount = max(0.0, max_bet - hero_in)
+                pre_pot = self._initial_pot_size + main_pot + sum(player_bets.values())
+                self._hero_panel.set_pot_odds(call_amount, pre_pot)
+            else:
+                cur_action = self._actions[replay_end]
+                cur_player = cur_action.get('player_name', '')
+                max_bet = max(pre_action_bets.values()) if pre_action_bets else 0.0
+                player_already_in = pre_action_bets.get(cur_player, 0.0)
+                call_amount = max(0.0, max_bet - player_already_in)
+                pre_pot = pre_action_main_pot + sum(pre_action_bets.values())
+                self._hero_panel.set_pot_odds(call_amount, pre_pot)
+                self._opponent_panel.set_pot_odds(call_amount, pre_pot)
 
     def _update_nav_buttons(self):
+        awaiting = getattr(self, '_hero_awaiting_action', None)
+        max_idx = len(self._actions) if awaiting else len(self._actions) + 1
         at_start = self._action_index == -1
-        at_end = self._action_index >= len(self._actions) - 1
+        at_end = self._action_index >= max_idx
         self._btn_first.setEnabled(not at_start)
         self._btn_prev.setEnabled(not at_start)
         self._btn_next.setEnabled(not at_end and len(self._actions) > 0)
@@ -2101,9 +2256,11 @@ class ScenarioTab(QWidget):
         # Rebuild action tree
         self._rebuild_tree()
 
-        # Clamp action index
+        # Clamp action index (allow num_actions when hero is awaiting)
         if self._actions:
-            self._action_index = min(self._action_index, len(self._actions) - 1)
+            _awaiting_clamp = getattr(self, '_hero_awaiting_action', None)
+            max_clamp = len(self._actions) if _awaiting_clamp else len(self._actions) - 1
+            self._action_index = min(self._action_index, max_clamp)
         else:
             self._action_index = -1
 
@@ -2199,6 +2356,7 @@ class ScenarioTab(QWidget):
         board_turn = self._card_assignments.get('board_turn', [])
         board_river = self._card_assignments.get('board_river', [])
 
+        last_snode = None
         for st in street_order:
             pot = street_start_pot.get(st, 0)
             pot_str = f" ${pot:.2f}" if pot > 0 else ""
@@ -2213,6 +2371,7 @@ class ScenarioTab(QWidget):
             else:
                 title = f"{st.title()}{pot_str}"
             snode = QTreeWidgetItem(root, [title])
+            last_snode = snode
             for a, idx in street_actions[st]:
                 item = QTreeWidgetItem(snode, [self._fmt_action(a)])
                 item.setData(0, Qt.ItemDataRole.UserRole, idx)
@@ -2230,19 +2389,46 @@ class ScenarioTab(QWidget):
             if net > 0:
                 winners.append(d)
 
-        if showdown_players:
+        # Fallback: find winner as last non-folded player from actions
+        if not winners and not showdown_players:
+            folded_names = {a['player_name'] for a in self._actions if a['action_type'] == 'fold'}
+            for seat in range(1, count + 1):
+                d = self._player_data.get(seat, {})
+                if d.get('name') and d['name'] not in folded_names:
+                    winners = [d]
+                    break
+
+        win_step_idx = action_idx + 1  # num_actions + 1 → triggers animation
+
+        awaiting = getattr(self, '_hero_awaiting_action', None)
+        if awaiting:
+            # Hand is at decision point — don't reveal outcome, show pending action
+            parent_node = last_snode if last_snode is not None else root
+            hero_await_idx = action_idx  # = num_actions, triggers awaiting state
+            pending = QTreeWidgetItem(parent_node, [f"{awaiting} ?"])
+            pending.setData(0, Qt.ItemDataRole.UserRole, hero_await_idx)
+            self._tree_action_items.append((pending, hero_await_idx))
+        elif showdown_players:
             sd_node = QTreeWidgetItem(root, ["Show down"])
+            sd_node.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
+            self._tree_action_items.append((sd_node, win_step_idx))
             for d in showdown_players:
                 QTreeWidgetItem(sd_node,
                                 [f"{d['name']} shows {d['final_hand']}."])
+            # Winner is a sibling of Show down, not a child
             for w in winners:
                 net = float(w.get('net_result', 0) or 0)
-                QTreeWidgetItem(root, [f"{w['name']} wins ${net:.2f}"])
+                item = QTreeWidgetItem(root, [f"{w['name']} wins ${net:.2f}"])
+                item.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
+                self._tree_action_items.append((item, win_step_idx))
         elif winners:
-            # No showdown but there are winners (e.g. everyone folded)
+            # No showdown — winner goes at root level after last street
             for w in winners:
                 net = float(w.get('net_result', 0) or 0)
-                QTreeWidgetItem(root, [f"{w['name']} wins ${net:.2f}"])
+                label = f"{w['name']} wins" + (f" ${net:.2f}" if net > 0 else "")
+                item = QTreeWidgetItem(root, [label])
+                item.setData(0, Qt.ItemDataRole.UserRole, win_step_idx)
+                self._tree_action_items.append((item, win_step_idx))
 
         self._tree.expandAll()
         QTimer.singleShot(0, self._lock_sidebar_width)
@@ -2359,24 +2545,42 @@ class ScenarioTab(QWidget):
     # ==================================================================
 
     def _compute_player_info(self):
-        """Build info dicts for Hero and all opponents."""
-        count = self._player_count_spin.value()
+        """Build info dicts for Hero and all opponents.
+
+        Only players who appear in the action list (or have known hole cards) are
+        included as opponents — players sitting out have a seat entry but no actions
+        and must be excluded from range panels and equity calculations.
+        """
         button = int(self._button_combo.currentText() or '1')
-        occupied = list(range(1, count + 1))
+        occupied = sorted(self._player_data.keys())
+
+        # Names that actually participated: appeared in actions or have hole cards
+        active_names: Set[str] = {
+            a.get('player_name', '') for a in self._actions if a.get('player_name')
+        }
 
         self._hero_info = {}
         self._opponent_info = {}
 
-        for seat in range(1, count + 1):
-            d = self._player_data.get(seat, {})
+        for seat, d in self._player_data.items():
             name = d.get('name', f'Player {seat}')
-            position = TheoreticalRanges.get_position(seat, button, occupied)
             hole = ','.join(c for c in self._card_assignments.get(f'player_{seat}', []) if c)
+            # Skip players who never acted and have no known cards (sitting out)
+            if name != 'Hero' and name not in active_names and not hole:
+                print(f"[ScenarioTab] Excluding '{name}' (seat {seat}): no actions, no hole cards")
+                continue
+            position = TheoreticalRanges.get_position(seat, button, occupied)
             info = {'seat': seat, 'position': position, 'hole_cards': hole}
             if name == 'Hero':
                 self._hero_info = info
             else:
                 self._opponent_info[name] = info
+
+        # Warn about action names that don't match any known player
+        known_names = set(self._opponent_info.keys()) | ({'Hero'} if self._hero_info else set())
+        unmatched = active_names - known_names
+        if unmatched:
+            print(f"[ScenarioTab] WARNING: action player names not in player data: {unmatched}")
 
     def _get_current_street(self) -> str:
         current = 'preflop'
@@ -2407,24 +2611,55 @@ class ScenarioTab(QWidget):
         return dead_cards
 
     def _refresh_all_ranges(self):
-        """Update range displays for both Hero and current opponent."""
+        """Update range displays for Hero, active opponent, and all mini grids."""
+        folded = self._get_folded_players()
         self._update_range_for_player('Hero')
         opponent = self._opponent_panel.current_opponent()
         if opponent:
             self._update_range_for_player(opponent)
+        # Update mini grid thumbnails for all other opponents without touching the panel
+        self._range_mini_only = True
+        try:
+            for name in list(self._mini_grids.keys()):
+                if name != opponent:
+                    mini = self._mini_grids.get(name)
+                    if name != 'Hero' and name in folded:
+                        if mini:
+                            mini.set_folded(True)
+                    else:
+                        if mini:
+                            mini.set_folded(False)
+                        self._update_range_for_player(name)
+        finally:
+            self._range_mini_only = False
+        # Also mark the active opponent's mini grid folded state
+        if opponent and opponent in self._mini_grids:
+            self._mini_grids[opponent].set_folded(opponent in folded)
         self._update_lock_button_states()
         self._trigger_equity_calc()
 
     def _on_opponent_selected(self, name: str):
-        # Update checkbox visibility for new opponent
+        # Update checkbox visibility and restore per-villain use-range state
         opp_info = self._opponent_info.get(name, {})
-        self._opponent_panel.set_has_known_cards(bool(opp_info.get('hole_cards', '')))
+        has_cards = bool(opp_info.get('hole_cards', ''))
+        self._opponent_panel.set_has_known_cards(has_cards)
+        # Restore this villain's saved use-range toggle (default: off = show exact hand)
+        if has_cards:
+            saved = self._villain_use_range.get(name, False)
+            self._opponent_panel.set_use_range(saved)
         self._update_range_for_player(name)
         self._update_lock_button_states()
         self._trigger_equity_calc()
 
     def _on_use_range_changed(self):
-        """Handle toggling the 'Use range' checkbox on either panel."""
+        """Handle toggling the 'Use range' checkbox on the hero panel."""
+        self._refresh_all_ranges()
+
+    def _on_villain_use_range_changed(self, checked: bool):
+        """Store per-villain use-range state and refresh."""
+        opponent = self._opponent_panel.current_opponent()
+        if opponent:
+            self._villain_use_range[opponent] = checked
         self._refresh_all_ranges()
 
     # ------------------------------------------------------------------
@@ -2662,12 +2897,23 @@ class ScenarioTab(QWidget):
                 player_name, HybridRangeEngine(None))
             panel = self._opponent_panel
 
-        # Show/hide the "Use range" checkbox based on known cards
-        panel.set_has_known_cards(bool(info.get('hole_cards', '')))
+        mini_only = getattr(self, '_range_mini_only', False)
 
-        # If player has known hole cards and "Use range" is not checked, show exact hand
+        # Show/hide the "Use range" checkbox based on known cards (skip for mini-only updates)
+        if not mini_only:
+            panel.set_has_known_cards(bool(info.get('hole_cards', '')))
+
+        # Determine whether to show exact hand or range
         hc = info.get('hole_cards', '')
-        if hc and not panel.use_range():
+        if player_name == 'Hero':
+            use_range_flag = panel.use_range()
+        else:
+            # Use per-villain state; fall back to panel state for the active opponent
+            use_range_flag = self._villain_use_range.get(
+                player_name, panel.use_range() if not mini_only else True)
+
+        # If player has known hole cards and "Use range" is not active, show exact hand
+        if hc and not use_range_flag:
             parts = [c.strip() for c in hc.split(',') if c.strip()]
             if len(parts) == 2:
                 canon = cards_to_canonical(parts[0], parts[1])
@@ -2684,13 +2930,14 @@ class ScenarioTab(QWidget):
                         break
                 # Only include the known hand (non-zero) so equity calc works
                 self._current_ranges[player_name] = {canon: 1.0}
-                panel.update_range(
-                    exact_grid,
-                    {'percentage': 0.6, 'combo_count': 1},
-                    [(canon, 1.0)],
-                    'Known cards',
-                    highlight,
-                )
+                if not mini_only:
+                    panel.update_range(
+                        exact_grid,
+                        {'percentage': 0.6, 'combo_count': 1},
+                        [(canon, 1.0)],
+                        'Known cards',
+                        highlight,
+                    )
                 if player_name in self._mini_grids:
                     self._mini_grids[player_name].set_weights(exact_grid)
                 return
@@ -2780,7 +3027,8 @@ class ScenarioTab(QWidget):
                     if highlight:
                         break
 
-        panel.update_range(grid_weights, stats, top_hands, source, highlight)
+        if not getattr(self, '_range_mini_only', False):
+            panel.update_range(grid_weights, stats, top_hands, source, highlight)
         if player_name in self._mini_grids:
             self._mini_grids[player_name].set_weights(grid_weights)
 
@@ -2828,11 +3076,26 @@ class ScenarioTab(QWidget):
 
     def _run_equity_calc(self):
         """Timer callback — launch equity worker with current state."""
+        # Prune finished workers to prevent unbounded list growth
+        self._equity_workers = [w for w in self._equity_workers if w.isRunning()]
+
         opponent = self._opponent_panel.current_opponent()
         if not opponent or opponent not in self._opponent_info:
             self._hero_panel.set_equity(None)
             self._opponent_panel.set_equity(None)
             return
+
+        # No equity for folded opponents
+        if opponent in self._get_folded_players():
+            self._hero_panel.set_equity(None)
+            self._opponent_panel.set_equity(None)
+            return
+
+        # Ensure ranges are populated (can be missing if display hasn't refreshed yet)
+        if 'Hero' not in self._current_ranges and self._hero_info:
+            self._update_range_for_player('Hero')
+        if opponent not in self._current_ranges and self._opponent_info.get(opponent):
+            self._update_range_for_player(opponent)
 
         hero_range = self._current_ranges.get('Hero', {})
         villain_range = self._current_ranges.get(opponent, {})
@@ -2855,7 +3118,7 @@ class ScenarioTab(QWidget):
         villain_hand = None
         opp_info = self._opponent_info.get(opponent, {})
         vhc = opp_info.get('hole_cards', '')
-        if vhc and not self._opponent_panel.use_range():
+        if vhc and not self._villain_use_range.get(opponent, self._opponent_panel.use_range()):
             vparts = [c.strip() for c in vhc.split(',') if c.strip()]
             if len(vparts) == 2:
                 villain_hand = (vparts[0], vparts[1])
@@ -2922,6 +3185,11 @@ class ScenarioTab(QWidget):
         self._api_key = key.strip()
 
     def _on_card_frame_toggled(self, collapsed: bool):
+        if collapsed:
+            # Remember card height before collapsing so we can restore it
+            sizes = self._right_sidebar.sizes()
+            if len(sizes) >= 3:
+                self._card_frame_expanded_height = sizes[2]
         self._card_frame_wrapper.setMaximumHeight(
             self._card_frame.maximumHeight() + 4 if collapsed else 16777215
         )
@@ -2929,14 +3197,17 @@ class ScenarioTab(QWidget):
         if not self._notes_wrapper.isVisible():
             return
         from PySide6.QtCore import QTimer
-        QTimer.singleShot(0, self._redistribute_sidebar_to_notes)
+        if collapsed:
+            QTimer.singleShot(0, self._redistribute_sidebar_to_notes)
+        else:
+            QTimer.singleShot(0, self._redistribute_sidebar_from_notes)
 
     def _redistribute_sidebar_to_notes(self):
         """Give notes panel the space freed when card selection collapses."""
-        sizes = self._right_sidebar.sizes()  # [hand_nav, move_nav, tree, buttons, cards, notes]
-        if len(sizes) < 6:
+        sizes = self._right_sidebar.sizes()  # [hand_nav, nav_tree, cards, notes]
+        if len(sizes) < 4:
             return
-        card_idx, notes_idx = 4, 5
+        card_idx, notes_idx = 2, 3
         card_max = self._card_frame_wrapper.maximumHeight()
         current_card = sizes[card_idx]
         if card_max < 1000 and current_card > card_max:
@@ -2944,6 +3215,25 @@ class ScenarioTab(QWidget):
             freed = current_card - card_max
             sizes[card_idx] = card_max
             sizes[notes_idx] += freed
+            self._right_sidebar.setSizes(sizes)
+
+    def _redistribute_sidebar_from_notes(self):
+        """Take space from notes panel when card selection expands."""
+        sizes = self._right_sidebar.sizes()  # [hand_nav, nav_tree, cards, notes]
+        if len(sizes) < 4:
+            return
+        card_idx, notes_idx = 2, 3
+        current_card = sizes[card_idx]
+        current_notes = sizes[notes_idx]
+        # Restore to pre-collapse height if known, otherwise use sizeHint
+        target_card = getattr(self, '_card_frame_expanded_height', None)
+        if target_card is None:
+            target_card = self._card_frame_wrapper.sizeHint().height()
+        needed = max(0, target_card - current_card)
+        if needed > 0 and current_notes > 0:
+            take = min(needed, current_notes)
+            sizes[card_idx] = current_card + take
+            sizes[notes_idx] = current_notes - take
             self._right_sidebar.setSizes(sizes)
 
     def _open_notes_window(self, event=None):
@@ -2966,13 +3256,13 @@ class ScenarioTab(QWidget):
 
     def _set_notes_visible(self, visible: bool):
         """Show or hide the notes panel and update its splitter stretch so it fills freed space."""
-        # Notes is at index 5 in _right_sidebar
+        # Notes is at index 3 in _right_sidebar
         if visible:
             self._notes_wrapper.show()
-            self._right_sidebar.setStretchFactor(5, 1)
+            self._right_sidebar.setStretchFactor(3, 1)
         else:
             self._notes_wrapper.hide()
-            self._right_sidebar.setStretchFactor(5, 0)
+            self._right_sidebar.setStretchFactor(3, 0)
 
     def _generate_notes(self):
         """Submit current scenario JSON to Claude API to generate notes."""
@@ -3115,7 +3405,9 @@ class ScenarioTab(QWidget):
         # Hide the setup bar while viewing a DB hand
         self._setup_bar.hide()
 
-        # Clear current state
+        # Clear current state (reset awaiting flag — set again by _load_json_scenario if needed)
+        self._hero_awaiting_action = None
+        self._villain_use_range.clear()
         self._table_widget.set_edit_card(None)
         self._table_widget.set_edit_board_card(None)
         self._card_assignments.clear()
@@ -3137,6 +3429,12 @@ class ScenarioTab(QWidget):
 
         self._current_hand_id = str(hand_info.get('hand_id', '')) or None
         self._current_hand_ts = hand_info.get('game_timestamp')
+        # Store initial pot size from hand_info (used when action list doesn't cover full history)
+        try:
+            pot_str = str(hand_info.get('pot_size', '') or '').lstrip('$').strip()
+            self._initial_pot_size = float(pot_str) if pot_str else 0.0
+        except (ValueError, TypeError):
+            self._initial_pot_size = 0.0
 
         seat_numbers = [int(p.get('seat_number', 0)) for p in players if p.get('seat_number')]
         count = max(seat_numbers) if seat_numbers else 6
@@ -3362,6 +3660,7 @@ class ScenarioTab(QWidget):
         opponent = self._opponent_panel.current_opponent()
         if opponent:
             self._update_range_for_player(opponent)
+        self._trigger_equity_calc()
 
     # ==================================================================
     # Reset

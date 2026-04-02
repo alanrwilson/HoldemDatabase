@@ -453,7 +453,7 @@ class HandBrowserQuery(PokerDatabase):
             conditions.append("COALESCE(hp.net_result, 0) > 0")
         elif result == 'Lost':
             conditions.append("COALESCE(hp.net_result, 0) < 0")
-        elif result == 'Folded PF':
+        elif result == 'PFF':
             # Hero folded preflop without investing (net result = 0)
             conditions.append(
                 "COALESCE(hp.net_result, 0) = 0 AND hp.final_hand IS NULL "
