@@ -2071,6 +2071,15 @@ class ScenarioTab(QWidget):
                 player_bets[player] = player_bets.get(player, 0) + amount
                 player_stacks[player] = player_stacks.get(player, 0) - amount
 
+        # All-in runout: at the final action the street-change loop may have set fewer
+        # board cards than hand_info actually contains (e.g. flop all-in with 5 board
+        # cards, or preflop all-in with any board cards). Override with the full runout.
+        if target_index >= num_actions - 1 and self._all_board_card_strs:
+            street_limit = {'river': 5, 'turn': 4, 'flop': 3}.get(current_street, 0)
+            if len(self._all_board_card_strs) > street_limit:
+                self._table_widget.set_board_cards(
+                    self._get_display_board(len(self._all_board_card_strs)))
+
         # When hero is awaiting action, there is no showdown/win — hand is unresolved
         _awaiting = getattr(self, '_hero_awaiting_action', None)
         is_showdown = (not _awaiting) and (target_index >= num_actions)
@@ -2356,6 +2365,9 @@ class ScenarioTab(QWidget):
         board_turn = self._card_assignments.get('board_turn', [])
         board_river = self._card_assignments.get('board_river', [])
 
+        # Pot remaining after all actions (used for runout street labels)
+        final_pot = running_pot + sum(bets_in_street.values())
+
         last_snode = None
         for st in street_order:
             pot = street_start_pot.get(st, 0)
@@ -2376,6 +2388,25 @@ class ScenarioTab(QWidget):
                 item = QTreeWidgetItem(snode, [self._fmt_action(a)])
                 item.setData(0, Qt.ItemDataRole.UserRole, idx)
                 self._tree_action_items.append((item, idx))
+
+        # All-in runout: add empty nodes for streets with board cards but no actions
+        # (action_idx - 1 is the last real action; navigating there shows the runout board)
+        runout_idx = max(0, action_idx - 1)
+        pot_str = f" ${final_pot:.2f}" if final_pot > 0 else ""
+        for st, cards, full_board in [
+            ('flop',  board_flop,  board_flop),
+            ('turn',  board_turn,  board_flop + board_turn),
+            ('river', board_river, board_flop + board_turn + board_river),
+        ]:
+            if st in street_order or not cards:
+                continue  # already shown, or no board cards for this street
+            cards_str = self._fmt_cards(full_board)
+            title = f"{st.title()}{pot_str} ({cards_str})"
+            snode = QTreeWidgetItem(root, [title])
+            snode.setData(0, Qt.ItemDataRole.UserRole, runout_idx)
+            # Not added to _tree_action_items — runout headers are navigable but not highlighted
+            last_snode = snode
+            pot_str = ""  # only show pot on first runout street
 
         # Showdown / winner section
         count = self._player_count_spin.value()
@@ -3047,7 +3078,12 @@ class ScenarioTab(QWidget):
     # ==================================================================
 
     def _get_current_board(self) -> List[str]:
-        """Return board cards visible at the current action index."""
+        """Return board cards visible at the current action index.
+
+        For all-in runouts the action list ends before all streets are played,
+        but hand_info.board_cards has the full run-out board.  When we're at
+        the final action we show all cards from hand_info regardless of street.
+        """
         current_street = ''
         num_actions = len(self._actions)
         replay_end = min(self._action_index, num_actions - 1)
@@ -3055,13 +3091,18 @@ class ScenarioTab(QWidget):
             street = self._actions[i].get('street', '').lower()
             if street:
                 current_street = street
-        if current_street == 'river':
-            return self._all_board_card_strs[:5]
-        elif current_street == 'turn':
-            return self._all_board_card_strs[:4]
-        elif current_street == 'flop':
-            return self._all_board_card_strs[:3]
-        return []
+
+        # Normal per-street limits
+        street_limit = {'river': 5, 'turn': 4, 'flop': 3}.get(current_street, 0)
+        normal_board = self._all_board_card_strs[:street_limit] if street_limit else []
+
+        # All-in runout: at the final action, hand_info may have more cards than
+        # the current street normally reveals — show them all.
+        if self._action_index >= num_actions - 1 and self._all_board_card_strs:
+            if len(self._all_board_card_strs) > street_limit:
+                return list(self._all_board_card_strs)
+
+        return normal_board
 
     def _trigger_equity_calc(self):
         """Start debounce timer for equity calculation."""
