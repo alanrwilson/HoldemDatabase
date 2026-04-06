@@ -2219,6 +2219,13 @@ class ScenarioTab(QWidget):
                 player_bets[player] = player_bets.get(player, 0) + amount
                 player_stacks[player] = player_stacks.get(player, 0) - amount
 
+        # Players with no recorded actions were never in the hand — mark them folded.
+        in_hand = self._players_in_hand()
+        for seat in range(1, self._player_count_spin.value() + 1):
+            name = self._player_data.get(seat, {}).get('name', '')
+            if name and name not in in_hand:
+                self._table_widget.set_player_folded(name)
+
         # When awaiting a decision on a new street, sweep the previous street's bets
         # into the pot (the street-change loop only sweeps when a new street action exists).
         _awaiting_street = getattr(self, '_hero_awaiting_street', None)
