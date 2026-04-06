@@ -553,6 +553,7 @@ class ScenarioTab(QWidget):
         self._action_index: int = -1
         self._initial_pot_size: float = 0.0  # pot_size from hand_info (pre-action history)
         self._hero_awaiting_action: Optional[str] = None  # hero name when it's their turn (JSON load)
+        self._hero_awaiting_street: Optional[str] = None  # street of the awaiting action (copy scenario)
 
         # Range estimation state
         self._hero_info: Dict = {}
@@ -1498,6 +1499,15 @@ class ScenarioTab(QWidget):
     # Betting state (for action button logic — always at end of actions)
     # ==================================================================
 
+    def _players_in_hand(self) -> set:
+        """Return names of players who have at least one recorded action.
+
+        Players seated at the table but absent from _actions were never in
+        the hand (e.g. sat out, or fold not recorded) and must be excluded
+        from active-player logic.
+        """
+        return {a['player_name'] for a in self._actions if a.get('player_name')}
+
     def _get_betting_state(self) -> Dict:
         """Compute full betting state from the action list."""
         count = self._player_count_spin.value()
@@ -1538,6 +1548,16 @@ class ScenarioTab(QWidget):
                     street_bets[name] = street_bets.get(name, 0) + amount
                     stacks[name] = stacks.get(name, 0) - amount
 
+        # If the UI street combo is set to a later street than the last action,
+        # sweep remaining street bets into the pot (e.g. flop bets swept when on Turn).
+        _street_order = ['preflop', 'flop', 'turn', 'river']
+        ui_street = self._street_combo.currentText().lower()
+        if (ui_street in _street_order and current_street in _street_order and
+                _street_order.index(ui_street) > _street_order.index(current_street)):
+            collected_pot += sum(street_bets.values())
+            street_bets = {}
+            current_street = ui_street
+
         street_bet = max(street_bets.values()) if street_bets else 0.0
         total_pot = collected_pot + sum(street_bets.values())
 
@@ -1551,8 +1571,110 @@ class ScenarioTab(QWidget):
             'folded': set(folded),
         }
 
+    def _is_street_action_closed(self, state: Dict) -> bool:
+        """Return True if no non-folded, non-all-in player still needs to act.
+
+        Two cases close a street:
+        1. There is an outstanding bet and every active player has matched it.
+        2. No bet (street_bet == 0) and every active player has already checked.
+        """
+        in_hand = self._players_in_hand()
+        active = {
+            name for name, stack in state['stacks'].items()
+            if name in in_hand and name not in state['folded'] and stack > 0
+        }
+        if not active:
+            return True  # nobody left to act
+
+        street_bet = state['street_bet']
+        if street_bet > 0:
+            # Bet/raise outstanding — closed when all active players have matched
+            for name in active:
+                if state['street_bets'].get(name, 0) < street_bet:
+                    return False
+            return True
+
+        # No bet — closed only when every active player has checked this street
+        current_street = state['current_street']
+        checked = {
+            a['player_name'] for a in self._actions
+            if a.get('street') == current_street and a.get('action_type') == 'check'
+        }
+        return active.issubset(checked)
+
+    def _advance_awaiting(self):
+        """After an action is entered, advance _hero_awaiting_action to the next player.
+
+        Called after _advance_player() so the combo already reflects the next player.
+
+        When the current street's action closes:
+        - If players remain with chips, advance the street combo to the next street
+          and keep the awaiting state (the hand continues).
+        - If all remaining players are all-in (or it's the river), clear awaiting
+          so the runout board is shown without a decision node.
+        """
+        if not getattr(self, '_hero_awaiting_action', None):
+            return
+
+        state = self._get_betting_state()
+
+        if not self._is_street_action_closed(state):
+            # Street still open — update awaiting to next player
+            next_player = self._act_player_combo.currentText()
+            if next_player and state['stacks'].get(next_player, 0) > 0:
+                self._hero_awaiting_action = next_player
+            else:
+                self._hero_awaiting_action = None
+                self._hero_awaiting_street = None
+            return
+
+        # Street is closed. Check if any non-folded, in-hand players still have chips.
+        in_hand = self._players_in_hand()
+        active = [
+            name for name, stack in state['stacks'].items()
+            if name in in_hand and name not in state['folded'] and stack > 0
+        ]
+
+        _street_seq = ['preflop', 'flop', 'turn', 'river']
+        current_street = state['current_street']
+
+        if not active or current_street == 'river':
+            # All-in runout or hand over — clear awaiting, show board runout
+            self._hero_awaiting_action = None
+            self._hero_awaiting_street = None
+            return
+
+        # Advance to the next street
+        si = _street_seq.index(current_street) if current_street in _street_seq else 0
+        next_street = _street_seq[si + 1] if si + 1 < len(_street_seq) else 'river'
+        combo_idx = {'preflop': 0, 'flop': 1, 'turn': 2, 'river': 3}.get(next_street, 0)
+        self._street_combo.blockSignals(True)
+        self._street_combo.setCurrentIndex(combo_idx)
+        self._street_combo.blockSignals(False)
+        self._hero_awaiting_street = next_street
+
+        # Keep whichever player _advance_player already put in the combo
+        next_player = self._act_player_combo.currentText()
+        if next_player and state['stacks'].get(next_player, 0) > 0:
+            self._hero_awaiting_action = next_player
+        else:
+            self._hero_awaiting_action = None
+            self._hero_awaiting_street = None
+            return
+
+        # If the next street's board card is not yet assigned, activate the edit
+        # slot so a blank placeholder appears on the board and the user can click it.
+        board_key = {'turn': 'board_turn', 'river': 'board_river'}.get(next_street)
+        if board_key:
+            existing = [c for c in self._card_assignments.get(board_key, []) if c]
+            if not existing:
+                self._table_widget.set_edit_board_card(board_key, 0)
+                idx = self._target_combo.findData(board_key)
+                if idx >= 0:
+                    self._target_combo.setCurrentIndex(idx)
+
     def _advance_player(self):
-        """Auto-advance the player combo to the next non-folded player."""
+        """Auto-advance the player combo to the next non-folded, non-all-in player."""
         count = self._player_count_spin.value()
         current = self._act_player_combo.currentText()
         state = self._get_betting_state()
@@ -1565,10 +1687,13 @@ class ScenarioTab(QWidget):
         if current_seat is None:
             return
 
+        in_hand = self._players_in_hand()
         for i in range(1, count):
             next_seat = ((current_seat - 1 + i) % count) + 1
             name = self._player_data.get(next_seat, {}).get('name', '')
-            if name and name not in state['folded']:
+            if (name and name in in_hand
+                    and name not in state['folded']
+                    and state['stacks'].get(name, 0) > 0):
                 idx = self._act_player_combo.findText(name)
                 if idx >= 0:
                     self._act_player_combo.setCurrentIndex(idx)
@@ -1584,7 +1709,9 @@ class ScenarioTab(QWidget):
             return
 
         player_bet = state['street_bets'].get(player, 0)
+        stack = state['stacks'].get(player, 0)
         to_call = state['street_bet'] - player_bet
+        to_call = min(to_call, stack)  # cap at player's remaining stack
         is_folded = player in state['folded']
         has_bet = state['street_bet'] > 0
 
@@ -1610,7 +1737,6 @@ class ScenarioTab(QWidget):
         self._bet_raise_btn.setEnabled(not is_folded)
 
         # Update slider range: min bet to all-in
-        stack = state['stacks'].get(player, 0)
         player_bet = state['street_bets'].get(player, 0)
         max_bet = stack + player_bet
         min_bet = max(state['street_bet'] * 2, self._bb_spin.value()) if has_bet else self._bb_spin.value()
@@ -1638,6 +1764,7 @@ class ScenarioTab(QWidget):
         })
         self._action_index = len(self._actions) - 1
         self._advance_player()
+        self._advance_awaiting()
         self._rebuild_display()
 
     def _do_check(self):
@@ -1651,6 +1778,7 @@ class ScenarioTab(QWidget):
         })
         self._action_index = len(self._actions) - 1
         self._advance_player()
+        self._advance_awaiting()
         self._rebuild_display()
 
     def _do_call(self):
@@ -1661,13 +1789,19 @@ class ScenarioTab(QWidget):
         to_call = state['street_bet'] - state['street_bets'].get(player, 0)
         if to_call <= 0:
             return
+        # Cap call at player's remaining stack (all-in call)
+        stack = state['stacks'].get(player, 0)
+        to_call = min(to_call, stack)
         street = self._street_combo.currentText().lower()
+        is_allin = (to_call >= stack - 0.001)
         self._actions.append({
             'player_name': player, 'action_type': 'call',
             'amount': to_call, 'street': street,
+            'all_in': is_allin,
         })
         self._action_index = len(self._actions) - 1
         self._advance_player()
+        self._advance_awaiting()
         self._rebuild_display()
 
     def _do_bet_raise(self):
@@ -1678,6 +1812,7 @@ class ScenarioTab(QWidget):
         amount = self._amount_spin.value()
         has_bet = state['street_bet'] > 0
         street = self._street_combo.currentText().lower()
+        stack = state['stacks'].get(player, 0)
 
         if has_bet:
             prev = state['street_bets'].get(player, 0)
@@ -1686,20 +1821,23 @@ class ScenarioTab(QWidget):
                 QMessageBox.warning(self, "Invalid",
                                     f"Raise must be more than current bet (${prev:.2f}).")
                 return
+            is_allin = (additional >= stack - 0.001)
             self._actions.append({
                 'player_name': player, 'action_type': 'raise',
                 'amount': additional, 'total_bet': amount,
-                'street': street,
+                'street': street, 'all_in': is_allin,
             })
         else:
             if amount <= 0:
                 return
+            is_allin = (amount >= stack - 0.001)
             self._actions.append({
                 'player_name': player, 'action_type': 'bet',
-                'amount': amount, 'street': street,
+                'amount': amount, 'street': street, 'all_in': is_allin,
             })
         self._action_index = len(self._actions) - 1
         self._advance_player()
+        self._advance_awaiting()
         self._rebuild_display()
 
     def _load_json_scenario(self):
@@ -2067,9 +2205,36 @@ class ScenarioTab(QWidget):
             # Process action
             if action_type == 'fold':
                 self._table_widget.set_player_folded(player)
-            elif action_type in ('bet', 'call', 'raise', 'post_sb', 'post_bb'):
+            elif action_type == 'raise':
+                total_bet = float(action.get('total_bet', 0) or 0)
+                if total_bet > 0:
+                    prev = player_bets.get(player, 0)
+                    added = total_bet - prev
+                    player_bets[player] = total_bet
+                    player_stacks[player] = player_stacks.get(player, 0) - added
+                else:
+                    player_bets[player] = player_bets.get(player, 0) + amount
+                    player_stacks[player] = player_stacks.get(player, 0) - amount
+            elif action_type in ('bet', 'call', 'post_sb', 'post_bb'):
                 player_bets[player] = player_bets.get(player, 0) + amount
                 player_stacks[player] = player_stacks.get(player, 0) - amount
+
+        # When awaiting a decision on a new street, sweep the previous street's bets
+        # into the pot (the street-change loop only sweeps when a new street action exists).
+        _awaiting_street = getattr(self, '_hero_awaiting_street', None)
+        _street_order_replay = ['preflop', 'flop', 'turn', 'river']
+        if (target_index >= num_actions and _awaiting_street and current_street
+                and _awaiting_street in _street_order_replay
+                and current_street in _street_order_replay
+                and _street_order_replay.index(_awaiting_street)
+                    > _street_order_replay.index(current_street)):
+            main_pot += sum(player_bets.values())
+            player_bets.clear()
+            current_street = _awaiting_street
+            # Also update the board for the new street
+            board_counts = {'flop': 3, 'turn': 4, 'river': 5}
+            self._table_widget.set_board_cards(
+                self._get_display_board(board_counts.get(_awaiting_street, 3)))
 
         # All-in runout: at the final action the street-change loop may have set fewer
         # board cards than hand_info actually contains (e.g. flop all-in with 5 board
@@ -2368,7 +2533,12 @@ class ScenarioTab(QWidget):
         # Pot remaining after all actions (used for runout street labels)
         final_pot = running_pot + sum(bets_in_street.values())
 
+        _street_seq = ['flop', 'turn', 'river']
+        awaiting = getattr(self, '_hero_awaiting_action', None)
+        awaiting_street = (getattr(self, '_hero_awaiting_street', None) or '') if awaiting else ''
+
         last_snode = None
+        street_nodes: Dict[str, QTreeWidgetItem] = {}
         for st in street_order:
             pot = street_start_pot.get(st, 0)
             pot_str = f" ${pot:.2f}" if pot > 0 else ""
@@ -2384,13 +2554,15 @@ class ScenarioTab(QWidget):
                 title = f"{st.title()}{pot_str}"
             snode = QTreeWidgetItem(root, [title])
             last_snode = snode
+            street_nodes[st] = snode
             for a, idx in street_actions[st]:
                 item = QTreeWidgetItem(snode, [self._fmt_action(a)])
                 item.setData(0, Qt.ItemDataRole.UserRole, idx)
                 self._tree_action_items.append((item, idx))
 
-        # All-in runout: add empty nodes for streets with board cards but no actions
-        # (action_idx - 1 is the last real action; navigating there shows the runout board)
+        # All-in runout: add empty nodes for streets with board cards but no actions.
+        # When an awaiting action exists, only show runout streets strictly before the
+        # awaiting street (the awaiting street node is created below for the "?" child).
         runout_idx = max(0, action_idx - 1)
         pot_str = f" ${final_pot:.2f}" if final_pot > 0 else ""
         for st, cards, full_board in [
@@ -2400,12 +2572,17 @@ class ScenarioTab(QWidget):
         ]:
             if st in street_order or not cards:
                 continue  # already shown, or no board cards for this street
+            # Skip this runout street if we're awaiting an action on it or a later street
+            if awaiting_street and st in _street_seq and awaiting_street in _street_seq:
+                if _street_seq.index(st) >= _street_seq.index(awaiting_street):
+                    continue
             cards_str = self._fmt_cards(full_board)
             title = f"{st.title()}{pot_str} ({cards_str})"
             snode = QTreeWidgetItem(root, [title])
             snode.setData(0, Qt.ItemDataRole.UserRole, runout_idx)
             # Not added to _tree_action_items — runout headers are navigable but not highlighted
             last_snode = snode
+            street_nodes[st] = snode
             pot_str = ""  # only show pot on first runout street
 
         # Showdown / winner section
@@ -2433,9 +2610,27 @@ class ScenarioTab(QWidget):
 
         awaiting = getattr(self, '_hero_awaiting_action', None)
         if awaiting:
-            # Hand is at decision point — don't reveal outcome, show pending action
-            parent_node = last_snode if last_snode is not None else root
+            # Hand is at decision point — don't reveal outcome, show pending action.
+            # Place the "?" node under the correct street node (or create it if needed).
             hero_await_idx = action_idx  # = num_actions, triggers awaiting state
+            if awaiting_street and awaiting_street not in street_nodes:
+                # Create the street header node for the awaiting street
+                board_map = {
+                    'flop':  (board_flop,  board_flop),
+                    'turn':  (board_turn,  board_flop + board_turn),
+                    'river': (board_river, board_flop + board_turn + board_river),
+                }
+                cards, full_board = board_map.get(awaiting_street, ([], []))
+                pot_label = f" ${final_pot:.2f}" if final_pot > 0 else ""
+                if full_board:
+                    title = f"{awaiting_street.title()}{pot_label} ({self._fmt_cards(full_board)})"
+                else:
+                    title = f"{awaiting_street.title()}{pot_label}"
+                await_snode = QTreeWidgetItem(root, [title])
+                await_snode.setData(0, Qt.ItemDataRole.UserRole, runout_idx)
+                street_nodes[awaiting_street] = await_snode
+                last_snode = await_snode
+            parent_node = street_nodes.get(awaiting_street) or last_snode or root
             pending = QTreeWidgetItem(parent_node, [f"{awaiting} ?"])
             pending.setData(0, Qt.ItemDataRole.UserRole, hero_await_idx)
             self._tree_action_items.append((pending, hero_await_idx))
@@ -2481,6 +2676,7 @@ class ScenarioTab(QWidget):
         name = a['player_name']
         atype = a['action_type']
         amount = float(a.get('amount', 0) or 0)
+        allin = " (all in)" if a.get('all_in') else ""
         if atype == 'post_sb':
             return f"{name} posts SB ${amount:.2f}"
         if atype == 'post_bb':
@@ -2490,12 +2686,12 @@ class ScenarioTab(QWidget):
         if atype == 'check':
             return f"{name} checks"
         if atype == 'call':
-            return f"{name} calls ${amount:.2f}"
+            return f"{name} calls ${amount:.2f}{allin}"
         if atype == 'bet':
-            return f"{name} bets ${amount:.2f}"
+            return f"{name} bets ${amount:.2f}{allin}"
         if atype == 'raise':
             total = float(a.get('total_bet', amount) or amount)
-            return f"{name} raises to ${total:.2f}"
+            return f"{name} raises to ${total:.2f}{allin}"
         return f"{name} {atype}"
 
     def _fmt_cards(self, cards: List[str]) -> str:
@@ -3448,6 +3644,7 @@ class ScenarioTab(QWidget):
 
         # Clear current state (reset awaiting flag — set again by _load_json_scenario if needed)
         self._hero_awaiting_action = None
+        self._hero_awaiting_street = None
         self._villain_use_range.clear()
         self._table_widget.set_edit_card(None)
         self._table_widget.set_edit_board_card(None)
@@ -3710,16 +3907,55 @@ class ScenarioTab(QWidget):
     def _copy_scenario(self):
         """Detach the current hand into a standalone editable scenario.
 
-        Keeps all players, cards, actions, and blinds but disconnects from
-        the database so everything can be freely modified.
+        The highlighted action becomes a "Player ?" awaiting decision: actions
+        from that point onwards are dropped and the player is set as awaiting.
         """
+        saved_idx = self._action_index
+        num_actions = len(self._actions)
+
+        # Always clear stale awaiting state first
+        self._hero_awaiting_action = None
+        self._hero_awaiting_street = None
+
+        # The highlighted action becomes the "?" decision point: it is excluded from
+        # history and the player who would have acted becomes the awaiting player.
+        awaiting_player: Optional[str] = None
+        # Clamp to valid action range (saved_idx may be at the virtual awaiting step)
+        effective_idx = min(saved_idx, num_actions - 1) if num_actions > 0 else -1
+        if 0 <= effective_idx < num_actions:
+            highlighted = self._actions[effective_idx]
+            awaiting_player = highlighted.get('player_name', '') or None
+            self._hero_awaiting_street = (highlighted.get('street', '') or '').lower() or None
+            # Truncate to exclude the highlighted action — it becomes the "?" node
+            self._actions = self._actions[:effective_idx]
+
+        # Detach from database and enter edit mode
         self._hand_ids = []
         self._hand_index = 0
         self._hand_detail_fetcher = None
         self._get_conn_str = None
+        self._in_edit_mode = True
+        self._edit_btn.setText("Cancel Edit")
         self._setup_bar.show()
         self._update_hand_nav()
+
+        # Set awaiting state before rebuild so tree includes the "?" node
+        if awaiting_player:
+            self._hero_awaiting_action = awaiting_player
+            # Ensure the action combo reflects this player
+            idx = self._act_player_combo.findText(awaiting_player)
+            if idx >= 0:
+                self._act_player_combo.setCurrentIndex(idx)
+            # Set the street combo to the awaiting street so new actions land on the right street
+            street_idx = {'preflop': 0, 'flop': 1, 'turn': 2, 'river': 3}.get(
+                self._hero_awaiting_street or '', 0)
+            self._street_combo.setCurrentIndex(street_idx)
+
         self._rebuild_display()
+
+        # Navigate to the awaiting step (one past the last real action)
+        if awaiting_player:
+            self._go_to_action(len(self._actions))
 
     def _toggle_edit_scenario(self):
         if not self._in_edit_mode:
