@@ -1408,6 +1408,12 @@ class FilterFrame(QGroupBox):
         self._result_combo.setFixedWidth(90)
         grid.addWidget(self._result_combo, 2, 3)
 
+        grid.addWidget(QLabel("Players:"), 2, 4)
+        self._players_combo = QComboBox()
+        self._players_combo.addItems(["Any", "2 (HU)", "6-max", "6+"])
+        self._players_combo.setFixedWidth(80)
+        grid.addWidget(self._players_combo, 2, 5)
+
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(4)
         btn_layout.setContentsMargins(0, 0, 0, 0)
@@ -1427,7 +1433,7 @@ class FilterFrame(QGroupBox):
         self._export_btn.clicked.connect(self.exportRequested)
         btn_layout.addWidget(self._export_btn)
         btn_layout.addStretch()
-        grid.addLayout(btn_layout, 2, 4, 1, 6)
+        grid.addLayout(btn_layout, 2, 6, 1, 4)
 
 
     def show_export_button(self, visible: bool = True):
@@ -1464,6 +1470,7 @@ class FilterFrame(QGroupBox):
         self._hand_cat_combo.setCurrentIndex(0)
         self._position_combo.setCurrentIndex(0)
         self._result_combo.setCurrentIndex(0)
+        self._players_combo.setCurrentIndex(0)
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1510,6 +1517,10 @@ class FilterFrame(QGroupBox):
         result = self._result_combo.currentText()
         if result and result != 'Any':
             filters['result'] = result
+
+        players = self._players_combo.currentText()
+        if players and players != 'Any':
+            filters['num_players'] = players
 
         return filters
 
@@ -3008,16 +3019,8 @@ class PokerTableWidget(QWidget):
 
         base_angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
 
-        # Build clockwise seat order with Hero first.
-        hero_seat = None
-        for p in self._players:
-            if p.get('player_name') == 'Hero':
-                hero_seat = int(p.get('seat_number', 0))
-                break
+        # Seats in natural order — seat 1 at top centre, clockwise.
         all_seats = sorted(base_angles.keys())
-        if hero_seat and hero_seat in all_seats:
-            hi = all_seats.index(hero_seat)
-            all_seats = all_seats[hi:] + all_seats[:hi]
 
         # Seat ring: geometrically consistent pill shape.
         # Arc radius = hh + h_pad so arcs connect the top/bottom straights correctly.
@@ -3093,9 +3096,9 @@ class PokerTableWidget(QWidget):
 
         # Bet ring geometry (matches the reference line drawn in _draw_table)
         t_rect = rect.adjusted(35, 25, -35, -25)   # table_rect
-        bet_hw = t_rect.width()  / 2 - 20          # bet ring half-width
-        bet_hh = t_rect.height() / 2 - 20          # bet ring half-height
-        bet_r  = max(t_rect.height() * 0.45 - 20, 0)  # bet ring corner radius
+        bet_hw = t_rect.width()  / 2 - 26          # bet ring half-width
+        bet_hh = t_rect.height() / 2 - 26          # bet ring half-height
+        bet_r  = max(t_rect.height() * 0.45 - 26, 0)  # bet ring corner radius
         bet_sx = max(bet_hw - bet_r, 0)            # straight x extent
         bet_sy = max(bet_hh - bet_r, 0)            # straight y extent
 
@@ -3232,8 +3235,8 @@ class PokerTableWidget(QWidget):
 
         # ── Bet positioning reference line (yellow) ──
         if self._show_bet_guide:
-            bet_ring = table_rect.adjusted(20, 20, -20, -20)
-            bet_ring_r = max(corner_r - 20, 0)
+            bet_ring = table_rect.adjusted(26, 26, -26, -26)
+            bet_ring_r = max(corner_r - 26, 0)
             painter.setPen(QPen(QColor(255, 220, 0), 2, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(bet_ring), bet_ring_r, bet_ring_r)
@@ -3622,7 +3625,8 @@ class PokerTableWidget(QWidget):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(box_rect, 7, 7)
 
-        # Dealer button — placed at the box corner closest to the table center
+        # Dealer button — placed at the box corner closest to the table center,
+        # then pushed outward (away from center) to avoid overlapping bet chips.
         if is_button:
             corners = [
                 (box_x,         box_y),
@@ -3630,7 +3634,11 @@ class PokerTableWidget(QWidget):
                 (box_x,         box_y + box_h),
                 (box_x + box_w, box_y + box_h),
             ]
-            btn_x, btn_y = min(corners, key=lambda c: math.hypot(c[0] - tcx, c[1] - tcy))
+            cx_btn, cy_btn = min(corners, key=lambda c: math.hypot(c[0] - tcx, c[1] - tcy))
+            # Keep X fixed; shift Y away from table centre to clear bet chips
+            push = 22
+            btn_x = cx_btn
+            btn_y = cy_btn + (push if cy_btn >= tcy else -push)
             self._draw_dealer_button(painter, btn_x, btn_y)
 
     def _draw_dealer_button(self, painter: QPainter, x, y):

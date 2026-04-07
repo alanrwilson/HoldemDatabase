@@ -460,6 +460,13 @@ class HandBrowserQuery(PokerDatabase):
                 "AND EXISTS (SELECT 1 FROM hand_actions ha "
                 "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
                 "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
+        num_players = filters.get('num_players', '')
+        if num_players == '2 (HU)':
+            conditions.append("h.max_players = 2")
+        elif num_players == '6-max':
+            conditions.append("h.max_players = 6")
+        elif num_players == '6+':
+            conditions.append("h.max_players > 6")
         return conditions, params
 
     def get_hands_list(self, limit: int = 100, offset: int = 0,
@@ -485,6 +492,7 @@ class HandBrowserQuery(PokerDatabase):
             hp.net_result,
             h.pot_size,
             h.total_players,
+            h.max_players,
             hp.final_hand,
             {self._POSITION_EXPR} AS hero_position,
             CASE

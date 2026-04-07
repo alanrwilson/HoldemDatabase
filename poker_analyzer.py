@@ -690,7 +690,7 @@ class HandBrowserTab(QWidget):
                 'Board': row.get('board_cards') or '',
                 'Result': f"${float(row.get('net_result') or 0):.2f}",
                 'Pot Size': f"${float(row.get('pot_size') or 0):.2f}",
-                'Players': str(row.get('total_players', '')),
+                'Players': str(row.get('max_players', '') or row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
                 'Position': row.get('hero_position') or '',
                 'Final Hand': row.get('final_hand') or '',
