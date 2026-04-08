@@ -709,11 +709,32 @@ class HandBrowserTab(QWidget):
             if not hand_id:
                 continue
             btn = QPushButton("Raw Data")
-            btn.setFixedHeight(22)
+            btn.setFixedHeight(26)
+            btn.setStyleSheet("""
+                QPushButton {
+                    background-color: transparent;
+                    border: 1px solid #aaaaaa;
+                    border-radius: 4px;
+                    font-size: 11px;
+                    padding: 0 6px;
+                }
+                QPushButton:hover {
+                    background-color: rgba(0, 0, 0, 20);
+                    border-color: #666666;
+                }
+                QPushButton:pressed {
+                    background-color: rgba(0, 0, 0, 40);
+                }
+            """)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda checked=False, h=hand_id: self._show_raw_data(h))
             self._raw_buttons.append(btn)
+            container = QWidget()
+            cl = QHBoxLayout(container)
+            cl.setContentsMargins(4, 2, 4, 2)
+            cl.addWidget(btn)
             proxy_idx = self._table._proxy.index(row_idx, col_idx)
-            self._table.view.setIndexWidget(proxy_idx, btn)
+            self._table.view.setIndexWidget(proxy_idx, container)
         self._table.view.setColumnWidth(col_idx, 90)
 
     def _show_raw_data(self, hand_id: str):

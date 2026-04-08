@@ -13,10 +13,10 @@ from PySide6.QtWidgets import (
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
     QTreeWidget, QTreeWidgetItem, QLineEdit, QTableWidget, QTableWidgetItem,
     QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog,
-    QCheckBox
+    QCheckBox, QStyledItemDelegate, QApplication, QStyle
 )
 from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread, QEvent
-from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush
+from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush, QTextDocument
 
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -25,6 +25,46 @@ from poker_ranges import (
     TheoreticalRanges, RangeNarrower, HybridRangeEngine, cards_to_canonical
 )
 from poker_widgets import PokerTableWidget, EditableRangePanel, MiniRangeGrid
+
+
+# ---------------------------------------------------------------------------
+# _SuitColorDelegate — renders ♥/♦ in red inside QTreeWidget items
+# ---------------------------------------------------------------------------
+
+class _SuitColorDelegate(QStyledItemDelegate):
+    @staticmethod
+    def _to_html(text: str) -> str:
+        text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        text = text.replace('♥', '<font color="#cc2222">♥</font>')
+        text = text.replace('♦', '<font color="#cc2222">♦</font>')
+        return text
+
+    def paint(self, painter, option, index):
+        text = index.data(Qt.ItemDataRole.DisplayRole) or ''
+        if '♥' not in text and '♦' not in text:
+            super().paint(painter, option, index)
+            return
+
+        self.initStyleOption(option, index)
+        style = option.widget.style() if option.widget else QApplication.style()
+
+        # Draw background/selection highlight without text
+        option.text = ''
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, option, painter, option.widget)
+
+        # Compute text rect (same indent logic as default delegate)
+        text_rect = style.subElementRect(
+            QStyle.SubElement.SE_ItemViewItemText, option, option.widget)
+
+        doc = QTextDocument()
+        doc.setDefaultFont(option.font)
+        doc.setHtml(self._to_html(text))
+        doc.setTextWidth(text_rect.width())
+
+        painter.save()
+        painter.translate(text_rect.topLeft())
+        doc.drawContents(painter, QRectF(0, 0, text_rect.width(), text_rect.height()))
+        painter.restore()
 
 
 # ---------------------------------------------------------------------------
@@ -791,6 +831,7 @@ class ScenarioTab(QWidget):
         self._tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self._tree.itemClicked.connect(self._on_tree_clicked)
+        self._tree.setItemDelegate(_SuitColorDelegate(self._tree))
 
         tree_wrapper = QWidget()
         tree_wrapper.setObjectName("treePanel")

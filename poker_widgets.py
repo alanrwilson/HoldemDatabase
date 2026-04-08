@@ -1408,11 +1408,17 @@ class FilterFrame(QGroupBox):
         self._result_combo.setFixedWidth(90)
         grid.addWidget(self._result_combo, 2, 3)
 
-        grid.addWidget(QLabel("Players:"), 2, 4)
+        players_w = QWidget()
+        players_l = QHBoxLayout(players_w)
+        players_l.setContentsMargins(0, 0, 0, 0)
+        players_l.setSpacing(4)
+        players_l.addWidget(QLabel("Players:"))
         self._players_combo = QComboBox()
         self._players_combo.addItems(["Any", "2 (HU)", "6-max", "6+"])
         self._players_combo.setFixedWidth(80)
-        grid.addWidget(self._players_combo, 2, 5)
+        players_l.addWidget(self._players_combo)
+        players_l.addStretch()
+        grid.addWidget(players_w, 2, 4, 1, 2)
 
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(4)
@@ -3074,7 +3080,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(75, 75, -75, -70)
+        rect = self.rect().adjusted(62, 62, -62, -72)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)
@@ -3096,9 +3102,9 @@ class PokerTableWidget(QWidget):
 
         # Bet ring geometry (matches the reference line drawn in _draw_table)
         t_rect = rect.adjusted(35, 25, -35, -25)   # table_rect
-        bet_hw = t_rect.width()  / 2 - 26          # bet ring half-width
-        bet_hh = t_rect.height() / 2 - 26          # bet ring half-height
-        bet_r  = max(t_rect.height() * 0.45 - 26, 0)  # bet ring corner radius
+        bet_hw = t_rect.width()  / 2 - 36          # bet ring half-width
+        bet_hh = t_rect.height() / 2 - 36          # bet ring half-height
+        bet_r  = max(t_rect.height() * 0.45 - 36, 0)  # bet ring corner radius
         bet_sx = max(bet_hw - bet_r, 0)            # straight x extent
         bet_sy = max(bet_hh - bet_r, 0)            # straight y extent
 
@@ -3194,18 +3200,18 @@ class PokerTableWidget(QWidget):
         painter.setBrush(QColor(0, 0, 0, 120))
         painter.drawRoundedRect(QRectF(shadow), rail_r + 3, rail_r + 3)
 
-        # Wood rail gradient — light highlight at top, dark in middle, warm at bottom
+        # Rail gradient — dark grey to near-black
         rail_grad = QLinearGradient(rail.left(), rail.top(), rail.left(), rail.bottom())
-        rail_grad.setColorAt(0.0,  QColor(115, 75, 28))
-        rail_grad.setColorAt(0.25, QColor(70,  44, 14))
-        rail_grad.setColorAt(0.75, QColor(55,  34, 10))
-        rail_grad.setColorAt(1.0,  QColor(88,  58, 20))
+        rail_grad.setColorAt(0.0,  QColor(40,  40,  40))
+        rail_grad.setColorAt(0.4,  QColor(30,  30,  30))
+        rail_grad.setColorAt(0.7,  QColor(80,  80,  80))
+        rail_grad.setColorAt(1.0,  QColor(145, 145, 145))
         painter.setBrush(rail_grad)
-        painter.setPen(QPen(QColor(25, 15, 4), 1))
+        painter.setPen(QPen(QColor(10, 10, 10), 1))
         painter.drawRoundedRect(QRectF(rail), rail_r, rail_r)
 
         # Thin bright rim on rail top edge
-        painter.setPen(QPen(QColor(160, 110, 50, 180), 1.5))
+        painter.setPen(QPen(QColor(110, 110, 110, 160), 1.5))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(QRectF(rail.adjusted(1, 1, -1, -1)), rail_r - 1, rail_r - 1)
 
@@ -3229,14 +3235,14 @@ class PokerTableWidget(QWidget):
         # ── Decorative inner line ──
         inner = table_rect.adjusted(10, 10, -10, -10)
         inner_r = max(corner_r - 10, 0)
-        painter.setPen(QPen(QColor(80, 175, 100, 160), 1.5))
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(80, 185, 100, 150), 1))
         painter.drawRoundedRect(QRectF(inner), inner_r, inner_r)
 
         # ── Bet positioning reference line (yellow) ──
         if self._show_bet_guide:
-            bet_ring = table_rect.adjusted(26, 26, -26, -26)
-            bet_ring_r = max(corner_r - 26, 0)
+            bet_ring = table_rect.adjusted(36, 36, -36, -36)
+            bet_ring_r = max(corner_r - 36, 0)
             painter.setPen(QPen(QColor(255, 220, 0), 2, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(bet_ring), bet_ring_r, bet_ring_r)
@@ -3308,7 +3314,7 @@ class PokerTableWidget(QWidget):
         pot_cx = rect.center().x()
 
         # Pot text label just above community cards
-        text_y = rect.center().y() - self.CARD_H / 2 - 14
+        text_y = rect.center().y() - self.CARD_H / 2 - 12
         painter.setPen(QColor(255, 255, 200))
         painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
         text_rect = QRectF(pot_cx - 80, text_y, 160, 22)
@@ -3415,13 +3421,31 @@ class PokerTableWidget(QWidget):
         card_rect = QRectF(x, y, w, h)
 
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(18, 42, 100))
+        painter.setBrush(QColor(40, 40, 40))
         painter.drawRoundedRect(card_rect, r, r)
 
-        inner = card_rect.adjusted(3 * scale, 3 * scale, -3 * scale, -3 * scale)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(28, 58, 130))
+        inner = card_rect.adjusted(2 * scale, 2 * scale, -2 * scale, -2 * scale)
+        painter.setBrush(QColor(72, 72, 72))
         painter.drawRoundedRect(inner, 2, 2)
+
+        painter.save()
+        clip = QPainterPath()
+        clip.addRoundedRect(inner.adjusted(scale, scale, -scale, -scale), 1, 1)
+        painter.setClipPath(clip)
+        painter.setPen(QPen(QColor(130, 130, 130), 0.8))
+        step = max(4, int(5 * scale))
+        x0f, y0f = inner.left(), inner.top()
+        x1f, y1f = inner.right(), inner.bottom()
+        dh = y1f - y0f
+        span = int(x1f - x0f) + int(dh) + step
+        for offset in range(-int(dh), span, step):
+            painter.drawLine(QPointF(x0f + offset, y0f), QPointF(x0f + offset + dh, y1f))
+            painter.drawLine(QPointF(x0f + offset, y1f), QPointF(x0f + offset + dh, y0f))
+        painter.restore()
+
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(140, 140, 140, 200), 1.0))
+        painter.drawRoundedRect(card_rect.adjusted(scale, scale, -scale, -scale), r, r)
 
 
     def _draw_empty_card_slot(self, painter: QPainter, x, y, w, h):
@@ -3488,9 +3512,9 @@ class PokerTableWidget(QWidget):
 
         # Colour scheme
         if folded:
-            box_bg   = QColor(55, 55, 55, 210)
-            bar_bg   = QColor(30, 30, 30, 240)
-            fg       = QColor(120, 120, 120)
+            box_bg   = QColor(55, 55, 55, 110)
+            bar_bg   = QColor(30, 30, 30, 130)
+            fg       = QColor(100, 100, 100)
         elif name == hero_name:
             box_bg   = QColor(20, 50, 115, 235)
             bar_bg   = QColor(10, 28, 75, 250)
@@ -3569,15 +3593,35 @@ class PokerTableWidget(QWidget):
                              Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, sym)
 
         def _draw_back(px):
-            """Draw a card back."""
+            """Draw a textured grey card back."""
             cr = QRectF(px, cards_y, cw, ch)
+            # Base — very dark grey
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(18, 42, 100))
+            painter.setBrush(QColor(40, 40, 40))
             painter.drawRoundedRect(cr, 3, 3)
-            inner = cr.adjusted(3, 3, -3, -3)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(28, 58, 130))
+            # Inner fill — mid grey
+            inner = cr.adjusted(2, 2, -2, -2)
+            painter.setBrush(QColor(72, 72, 72))
             painter.drawRoundedRect(inner, 2, 2)
+            # Diagonal crosshatch texture — high contrast light lines
+            painter.save()
+            clip = QPainterPath()
+            clip.addRoundedRect(inner.adjusted(1, 1, -1, -1), 1, 1)
+            painter.setClipPath(clip)
+            painter.setPen(QPen(QColor(130, 130, 130), 0.8))
+            step = 5
+            x0, y0 = inner.left(), inner.top()
+            x1, y1 = inner.right(), inner.bottom()
+            dh = y1 - y0
+            span = int(x1 - x0) + int(dh) + step
+            for offset in range(-int(dh), span, step):
+                painter.drawLine(QPointF(x0 + offset, y0), QPointF(x0 + offset + dh, y1))  # \ lines
+                painter.drawLine(QPointF(x0 + offset, y1), QPointF(x0 + offset + dh, y0))  # / lines
+            painter.restore()
+            # Thin bright rim
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(QColor(140, 140, 140, 200), 1.0))
+            painter.drawRoundedRect(cr.adjusted(1, 1, -1, -1), 3, 3)
 
         for slot in range(2):
             px = card_x0 if slot == 0 else card_x1
@@ -3602,13 +3646,6 @@ class PokerTableWidget(QWidget):
                     self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
             elif participated and not folded:
                 _draw_back(px)
-
-        # Single dark overlay across both cards when folded
-        if folded:
-            cards_rect = QRectF(box_x, cards_y, box_w, ch)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(0, 0, 0, 150))
-            painter.drawRect(cards_rect)
 
         # Red border on active edit slot
         if self._edit_card and seat > 0:
@@ -3635,11 +3672,7 @@ class PokerTableWidget(QWidget):
                 (box_x + box_w, box_y + box_h),
             ]
             cx_btn, cy_btn = min(corners, key=lambda c: math.hypot(c[0] - tcx, c[1] - tcy))
-            # Keep X fixed; shift Y away from table centre to clear bet chips
-            push = 22
-            btn_x = cx_btn
-            btn_y = cy_btn + (push if cy_btn >= tcy else -push)
-            self._draw_dealer_button(painter, btn_x, btn_y)
+            self._draw_dealer_button(painter, cx_btn, cy_btn)
 
     def _draw_dealer_button(self, painter: QPainter, x, y):
         radius = 8
