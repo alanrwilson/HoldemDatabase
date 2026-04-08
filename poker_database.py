@@ -494,6 +494,8 @@ class HandBrowserQuery(PokerDatabase):
             h.total_players,
             h.max_players,
             hp.final_hand,
+            h.small_blind,
+            h.big_blind,
             {self._POSITION_EXPR} AS hero_position,
             CASE
                 WHEN hp.net_result > 0 THEN 'WIN'

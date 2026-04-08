@@ -613,11 +613,15 @@ class HandBrowserTab(QWidget):
         tp_layout.addWidget(page_bar)
 
         # Data table
-        cols = ["Date", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Final Hand", "Raw Data"]
+        cols = ["Date", "Blinds", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Final Hand", "Raw Data"]
         self._table = DataTable(columns=cols)
         self._table.view.setSortingEnabled(False)
         self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
-        self._table.view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        hdr = self._table.view.horizontalHeader()
+        hdr.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        players_col = cols.index("Players")
+        hdr.setSectionResizeMode(players_col, QHeaderView.ResizeMode.Fixed)
+        self._table.view.setColumnWidth(players_col, 55)
         self._table.view.setShowGrid(False)
         self._table.view.setAlternatingRowColors(True)
         self._table.view.setStyleSheet(
@@ -684,8 +688,15 @@ class HandBrowserTab(QWidget):
             hand_ids.append(str(row['hand_id']))
             ts = row.get('game_timestamp')
             date_str = ts.strftime('%Y-%m-%d %H:%M') if ts else 'N/A'
+            sb = row.get('small_blind')
+            bb = row.get('big_blind')
+            if sb is not None and bb is not None:
+                blinds_str = f"${float(sb):.2f}/${float(bb):.2f}"
+            else:
+                blinds_str = ''
             display_rows.append({
                 'Date': date_str,
+                'Blinds': blinds_str,
                 'Hole Cards': row.get('hole_cards') or '',
                 'Board': row.get('board_cards') or '',
                 'Result': f"${float(row.get('net_result') or 0):.2f}",
