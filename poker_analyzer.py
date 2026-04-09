@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
     QTextEdit, QStyledItemDelegate
 )
-from PySide6.QtCore import Qt, QThread, Signal, QSettings
+from PySide6.QtCore import Qt, QThread, Signal, QSettings, QTimer
 from PySide6.QtGui import QFont, QColor, QPen
 
 from poker_database import (
@@ -518,8 +518,9 @@ class HandBrowserTab(QWidget):
     """Hand browser tab with filters and data table."""
 
     SORT_KEYS = {
-        0: 'date', 1: 'hole_cards', 2: 'board', 3: 'result',
-        4: 'pot_size', 5: 'players', 6: 'type', 7: 'position',
+        0: 'date', 1: 'blinds', 2: 'hole_cards', 3: 'board',
+        4: 'result', 5: 'pot_size', 6: 'players', 7: 'type',
+        8: 'position',
     }
 
     def __init__(self, connection_string_getter, parent=None):
@@ -635,37 +636,28 @@ class HandBrowserTab(QWidget):
         self._table.view.doubleClicked.connect(self._show_details)
         tp_layout.addWidget(self._table, stretch=1)
 
-        # Fixed summary view — sits below the scrollable table, never scrolls
-        from PySide6.QtGui import QStandardItemModel as _SIM
-
-        self._summary_model = _SIM(1, len(cols))
-        self._summary_view = QTableView()
-        self._summary_view.setModel(self._summary_model)
-        self._summary_view.horizontalHeader().setVisible(False)
-        self._summary_view.verticalHeader().setVisible(False)
-        self._summary_view.setShowGrid(False)
-        self._summary_view.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._summary_view.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self._summary_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._summary_view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._summary_view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._summary_view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self._summary_view.setFrameShape(QFrame.Shape.NoFrame)
-        self._summary_view.setStyleSheet(
-            "QTableView { background-color: palette(button); border: none; }"
-            "QTableView::item { font-weight: bold; }"
-        )
-        row_h = self._summary_view.verticalHeader().defaultSectionSize()
+        # Summary bar — simple label row below the table
         summary_container = QWidget()
         summary_container.setObjectName("summaryContainer")
-        summary_container.setFixedHeight(row_h + 2)
+        summary_container.setFixedHeight(26)
         summary_container.setStyleSheet(
-            "#summaryContainer { border-top: 1px solid #bbb; }"
+            "#summaryContainer { border-top: 1px solid #bbb; background-color: palette(button); }"
         )
-        sc_layout = QVBoxLayout(summary_container)
-        sc_layout.setContentsMargins(1, 1, 1, 1)
-        sc_layout.setSpacing(0)
-        sc_layout.addWidget(self._summary_view)
+        sc_layout = QHBoxLayout(summary_container)
+        sc_layout.setContentsMargins(8, 0, 8, 0)
+        sc_layout.setSpacing(20)
+
+        self._lbl_hands   = QLabel("—")
+        self._lbl_net     = QLabel("—")
+        self._lbl_avg     = QLabel("—")
+        self._lbl_wl      = QLabel("—")
+
+        bold = QFont(); bold.setBold(True)
+        for lbl in (self._lbl_hands, self._lbl_net, self._lbl_avg, self._lbl_wl):
+            lbl.setFont(bold)
+            sc_layout.addWidget(lbl)
+        sc_layout.addStretch()
+
         tp_layout.addWidget(summary_container)
 
         layout.addWidget(table_panel, stretch=1)
@@ -869,7 +861,7 @@ class HandBrowserTab(QWidget):
         self._append_summary_row()
 
     def _append_summary_row(self):
-        """Populate the fixed summary view below the table."""
+        """Populate the summary label bar below the table."""
         if not self._summary_data:
             return
         s = self._summary_data
@@ -879,25 +871,17 @@ class HandBrowserTab(QWidget):
         wins   = s.get('winning_hands', 0)
         losses = s.get('losing_hands', 0)
 
-        net_color = QColor('#2a9d2a') if net >= 0 else QColor('#cc2222')
-        avg_color = QColor('#2a9d2a') if avg >= 0 else QColor('#cc2222')
+        net_css = 'color: #2a9d2a;' if net >= 0 else 'color: #cc2222;'
+        avg_css = 'color: #2a9d2a;' if avg >= 0 else 'color: #cc2222;'
 
-        cell_values = {c: ("", None) for c in self._table.columns}
-        cell_values['Date']     = (f"{total:,} hands", None)
-        cell_values['Players']  = (f"W:{wins:,}  L:{losses:,}", None)
-        cell_values['Result']   = (f"${net:+,.2f}", net_color)
-        cell_values['Pot Size'] = (f"avg ${avg:+,.2f}", avg_color)
-
-        from PySide6.QtGui import QStandardItem
-        for c_idx, col in enumerate(self._table.columns):
-            text, fg = cell_values[col]
-            item = QStandardItem(text)
-            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            item.setForeground(fg if fg else QColor('#333333'))
-            font = item.font()
-            font.setBold(True)
-            item.setFont(font)
-            self._summary_model.setItem(0, c_idx, item)
+        self._lbl_hands.setText(f"Hands: {total:,}")
+        self._lbl_hands.setStyleSheet("color: #333333;")
+        self._lbl_net.setText(f"Net: ${net:+,.2f}")
+        self._lbl_net.setStyleSheet(net_css)
+        self._lbl_avg.setText(f"Avg: ${avg:+,.2f}")
+        self._lbl_avg.setStyleSheet(avg_css)
+        self._lbl_wl.setText(f"Won: {wins:,}   Lost: {losses:,}")
+        self._lbl_wl.setStyleSheet("color: #333333;")
 
     def _export_csv(self):
         filename, _ = QFileDialog.getSaveFileName(

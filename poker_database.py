@@ -355,6 +355,7 @@ class HandBrowserQuery(PokerDatabase):
 
     SORT_MAP = {
         'date': 'h.game_timestamp',
+        'blinds': 'h.big_blind',
         'hole_cards': 'hp.hole_cards',
         'board': 'h.board_cards',
         'result': 'COALESCE(hp.net_result, 0)',
@@ -420,15 +421,26 @@ class HandBrowserQuery(PokerDatabase):
                 "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
                 "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
         cat = filters.get('hand_category', '')
-        if cat and cat != 'Any':
+        if cat and cat != 'Any' and not cat.startswith('──'):
             r1 = "SUBSTRING(hp.hole_cards, 1, 1)"
             s1 = "SUBSTRING(hp.hole_cards, 2, 1)"
             r2 = "SUBSTRING(hp.hole_cards, 4, 1)"
             s2 = "SUBSTRING(hp.hole_cards, 5, 1)"
             broadway = "ANY(ARRAY['T','J','Q','K','A'])"
-            rank_order = "STRPOS('23456789TJQKA', {r})"
-            if cat == 'Pairs':
+            rnk = "STRPOS('23456789TJQKA', {r})"
+            if cat == 'Pocket Pairs':
                 conditions.append(f"{r1} = {r2} AND hp.hole_cards IS NOT NULL")
+            elif cat == 'Premium Pairs (AA-QQ)':
+                conditions.append(
+                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['A','K','Q'])")
+            elif cat == 'Medium Pairs (JJ-77)':
+                conditions.append(
+                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['J','T','9','8','7'])")
+            elif cat == 'Small Pairs (66-22)':
+                conditions.append(
+                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['6','5','4','3','2'])")
+            elif cat == 'Suited':
+                conditions.append(f"{s1} = {s2} AND {r1} != {r2}")
             elif cat == 'Suited Connectors':
                 conditions.append(
                     f"{s1} = {s2} AND {r1} != {r2} AND "
@@ -436,13 +448,23 @@ class HandBrowserQuery(PokerDatabase):
             elif cat == 'Suited Aces':
                 conditions.append(
                     f"{s1} = {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
+            elif cat == 'Suited Kings':
+                conditions.append(
+                    f"{s1} = {s2} AND ({r1} = 'K' OR {r2} = 'K') AND {r1} != {r2}")
+            elif cat == 'Broadway Suited':
+                conditions.append(
+                    f"{s1} = {s2} AND {r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
+            elif cat == 'Offsuit':
+                conditions.append(f"{s1} != {s2} AND {r1} != {r2}")
+            elif cat == 'Broadway Offsuit':
+                conditions.append(
+                    f"{s1} != {s2} AND {r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
+            elif cat == 'Ace-x Offsuit':
+                conditions.append(
+                    f"{s1} != {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
             elif cat == 'Broadway':
                 conditions.append(
                     f"{r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
-            elif cat == 'Suited':
-                conditions.append(f"{s1} = {s2} AND {r1} != {r2}")
-            elif cat == 'Offsuit':
-                conditions.append(f"{s1} != {s2} AND {r1} != {r2}")
         pos = filters.get('hero_position', '')
         if pos and pos != 'Any':
             conditions.append(

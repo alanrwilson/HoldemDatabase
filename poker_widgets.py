@@ -1390,8 +1390,22 @@ class FilterFrame(QGroupBox):
 
         grid.addWidget(QLabel("Category:"), 1, 8)
         self._hand_cat_combo = QComboBox()
-        self._hand_cat_combo.addItems(
-            ["Any", "Pairs", "Suited Connectors", "Suited Aces", "Broadway", "Suited", "Offsuit"])
+        self._hand_cat_combo.addItems([
+            "Any",
+            "── Pairs ──",
+            "Pocket Pairs", "Premium Pairs (AA-QQ)", "Medium Pairs (JJ-77)", "Small Pairs (66-22)",
+            "── Suited ──",
+            "Suited", "Suited Connectors", "Suited Aces", "Suited Kings", "Broadway Suited",
+            "── Offsuit ──",
+            "Offsuit", "Broadway Offsuit", "Ace-x Offsuit",
+            "── Other ──",
+            "Broadway",
+        ])
+        # Make separator items non-selectable
+        _sep_flags = Qt.ItemFlag.NoItemFlags
+        for i in range(self._hand_cat_combo.count()):
+            if self._hand_cat_combo.itemText(i).startswith('──'):
+                self._hand_cat_combo.model().item(i).setFlags(_sep_flags)
         grid.addWidget(self._hand_cat_combo, 1, 9)
 
         # ── Row 2: position + result + action buttons (individual cells → column-aligned)
