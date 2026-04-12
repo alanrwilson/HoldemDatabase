@@ -22,7 +22,8 @@ import csv
 import math
 
 from poker_ranges import (
-    HAND_GRID, HAND_COMBOS, RANKS, RANK_ORDER, cards_to_canonical, get_available_combos,
+    HAND_GRID, HAND_COMBOS, RANKS, RANK_ORDER, SUITS, HAND_GRID_INDEX,
+    cards_to_canonical, get_available_combos, classify_holding,
     TheoreticalRanges, RangeNarrower, HybridRangeEngine, calc_range_distribution,
     range_to_str, str_to_weights,
 )
@@ -2276,6 +2277,306 @@ class HandDistWidget(QWidget):
             pct_lbl.setText(f"{pct:.1f}%")
 
 
+def _eval_hand_value(hole1: str, hole2: str, board: List[str]) -> tuple:
+    """Return a comparable tuple representing the best 5-card hand value.
+    Higher tuple = stronger hand.
+    Rank: 8=SF, 7=Quads, 6=FH, 5=Flush, 4=Straight, 3=Trips, 2=TwoPair, 1=Pair, 0=HighCard
+    """
+    from itertools import combinations as _combs
+    _RI = {r: i for i, r in enumerate(['2','3','4','5','6','7','8','9','T','J','Q','K','A'])}
+
+    def _eval5(cards):
+        rs = sorted((_RI[c[:-1]] for c in cards), reverse=True)
+        ss = [c[-1] for c in cards]
+        is_flush = len(set(ss)) == 1
+        uniq = sorted(set(rs), reverse=True)
+        is_str, str_hi = False, 0
+        for i in range(len(uniq) - 4):
+            if uniq[i] - uniq[i+4] == 4 and len(uniq) >= 5:
+                is_str, str_hi = True, uniq[i]; break
+        if {12,0,1,2,3}.issubset(set(rs)):   # wheel A-2-3-4-5
+            is_str, str_hi = True, 3
+        from collections import Counter
+        rc = Counter(rs)
+        cnts = sorted(rc.values(), reverse=True)
+        if is_flush and is_str:
+            return (8, str_hi)
+        if cnts[0] == 4:
+            q = max(r for r,c in rc.items() if c==4)
+            k = max(r for r,c in rc.items() if c!=4)
+            return (7, q, k)
+        if cnts[0] == 3 and cnts[1] >= 2:
+            t = max(r for r,c in rc.items() if c==3)
+            p = max(r for r,c in rc.items() if c==2)
+            return (6, t, p)
+        if is_flush:
+            return (5,) + tuple(rs[:5])
+        if is_str:
+            return (4, str_hi)
+        if cnts[0] == 3:
+            t = max(r for r,c in rc.items() if c==3)
+            ks = sorted((r for r,c in rc.items() if c!=3), reverse=True)[:2]
+            return (3, t) + tuple(ks)
+        if cnts[0] == 2 and cnts[1] == 2:
+            ps = sorted((r for r,c in rc.items() if c==2), reverse=True)[:2]
+            k = max((r for r,c in rc.items() if c==1), default=0)
+            return (2,) + tuple(ps) + (k,)
+        if cnts[0] == 2:
+            p = max(r for r,c in rc.items() if c==2)
+            ks = sorted((r for r,c in rc.items() if c!=2), reverse=True)[:3]
+            return (1, p) + tuple(ks)
+        return (0,) + tuple(rs[:5])
+
+    all7 = [hole1, hole2] + list(board)
+    return max(_eval5(list(five)) for five in _combs(all7, 5))
+
+
+class RiverBreakdownDialog(QDialog):
+    """Board-first river hand breakdown.
+
+    For each hand type that is achievable on this board (flush, straight, set, etc.)
+    shows the opponent hole cards (from their range) that make that hand.
+    Hands are grouped by canonical name (e.g. AKs) with combo count.
+    """
+
+    CATEGORY_ORDER = [
+        'flush', 'straight', 'trips', 'two_pair',
+        'overpair', 'top_pair', 'mid_pair', 'bottom_pair', 'underpair', 'no_pair',
+    ]
+    CATEGORY_LABELS = {
+        'flush':       'Flush',
+        'straight':    'Straight',
+        'trips':       'Three of a Kind / Set',
+        'two_pair':    'Two Pair',
+        'overpair':    'Overpair',
+        'top_pair':    'Top Pair',
+        'mid_pair':    'Middle Pair',
+        'bottom_pair': 'Bottom Pair',
+        'underpair':   'Underpair',
+        'no_pair':     'No Pair / Air',
+    }
+    CATEGORY_COLORS = {
+        'flush':       '#7b1fa2',
+        'straight':    '#1565c0',
+        'trips':       '#2e7d32',
+        'two_pair':    '#00695c',
+        'overpair':    '#e65100',
+        'top_pair':    '#4e342e',
+        'mid_pair':    '#37474f',
+        'bottom_pair': '#37474f',
+        'underpair':   '#616161',
+        'no_pair':     '#9e9e9e',
+    }
+    SUIT_SYM = {'h': '♥', 'd': '♦', 'c': '♣', 's': '♠'}
+    SUIT_CLR = {'h': '#cc2222', 'd': '#cc2222', 'c': '#111', 's': '#111'}
+
+    def __init__(self, weights: List[List[float]], board_cards: List[str],
+                 player_name: str = "Opponent", hero_cards: Optional[List[str]] = None,
+                 parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(f"River Possible Hands — {player_name}")
+        self.resize(660, 620)
+        self._weights = weights
+        self._board = board_cards
+        self._hero_cards = hero_cards or []
+        self._build_ui()
+        self._enumerate_hands()
+
+    def _fmt_card(self, card: str) -> str:
+        if not card or len(card) < 2:
+            return card
+        return f"{card[:-1]}{self.SUIT_SYM.get(card[-1], card[-1])}"
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setSpacing(8)
+        layout.setContentsMargins(12, 12, 12, 12)
+
+        # Board row
+        board_row = QHBoxLayout()
+        lbl = QLabel("Board:")
+        lbl.setStyleSheet("font-weight: bold; font-size: 11px;")
+        board_row.addWidget(lbl)
+        if self._board:
+            for card in self._board:
+                cl = QLabel(self._fmt_card(card))
+                color = self.SUIT_CLR.get(card[-1], '#111')
+                cl.setStyleSheet(
+                    f"font-size: 16px; font-weight: bold; color: {color}; padding: 0 5px;")
+                board_row.addWidget(cl)
+        else:
+            board_row.addWidget(QLabel("(no board)"))
+        board_row.addStretch()
+        layout.addLayout(board_row)
+
+        # Hero hand row (if known)
+        if self._hero_cards and len(self._hero_cards) == 2:
+            hero_row = QHBoxLayout()
+            hlbl = QLabel("Hero:")
+            hlbl.setStyleSheet("font-weight: bold; font-size: 11px;")
+            hero_row.addWidget(hlbl)
+            for card in self._hero_cards:
+                cl = QLabel(self._fmt_card(card))
+                color = self.SUIT_CLR.get(card[-1], '#111')
+                cl.setStyleSheet(
+                    f"font-size: 16px; font-weight: bold; color: {color}; padding: 0 5px;")
+                hero_row.addWidget(cl)
+            self._hero_hand_lbl = QLabel("")
+            self._hero_hand_lbl.setStyleSheet("font-size: 11px; color: #555; padding-left: 6px;")
+            hero_row.addWidget(self._hero_hand_lbl)
+            hero_row.addStretch()
+            layout.addLayout(hero_row)
+
+            # Equity summary bar
+            self._equity_bar = QLabel("")
+            self._equity_bar.setStyleSheet(
+                "font-size: 12px; font-weight: bold; padding: 4px 6px; "
+                "background: #f0f0f0; border-radius: 4px; border: 1px solid #ccc;")
+            layout.addWidget(self._equity_bar)
+        else:
+            self._hero_hand_lbl = None
+            self._equity_bar = None
+
+        if len(self._board) < 5:
+            warn = QLabel("⚠  A full 5-card river board is needed.")
+            warn.setStyleSheet("color: #aa6600; font-weight: bold; padding: 6px 0;")
+            layout.addWidget(warn)
+
+        # Tree: category → canonical hands
+        self._tree = QTreeWidget()
+        self._tree.setHeaderLabels(["Possible Hand / Hole Cards", "Combos", "% of Range"])
+        self._tree.setRootIsDecorated(True)
+        self._tree.setAlternatingRowColors(True)
+        self._tree.setIndentation(18)
+        hdr = self._tree.header()
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        layout.addWidget(self._tree)
+
+        close_btn = QPushButton("Close")
+        close_btn.setFixedWidth(80)
+        close_btn.clicked.connect(self.accept)
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        btn_row.addWidget(close_btn)
+        layout.addLayout(btn_row)
+
+    def _enumerate_hands(self):
+        if len(self._board) < 5:
+            return
+
+        # If the range is empty/unknown, fall back to all hands (full range)
+        range_has_hands = any(
+            self._weights[r][c] > 0
+            for r in range(13) for c in range(13)
+        )
+        weights = self._weights if range_has_hands else [[1.0] * 13 for _ in range(13)]
+        range_label = "" if range_has_hands else "  (full range — opponent range unknown)"
+
+        board_set = set(self._board)
+        all_cards = [f"{r}{s}" for r in RANKS for s in SUITS]
+
+        # category → { canonical → combo_count }
+        from collections import defaultdict
+        cat_canon: Dict[str, Dict[str, int]] = {c: defaultdict(int) for c in self.CATEGORY_ORDER}
+        total_combos = 0
+
+        # Compute Hero's hand value if cards are known
+        hero_val = None
+        hero_cat = None
+        hero_card_set = set(self._hero_cards)
+        if len(self._hero_cards) == 2:
+            hero_val = _eval_hand_value(self._hero_cards[0], self._hero_cards[1], self._board)
+            hero_cat, _ = classify_holding(self._hero_cards[0], self._hero_cards[1], self._board)
+            hero_label = self.CATEGORY_LABELS.get(hero_cat, hero_cat).replace('/', ' / ')
+            if self._hero_hand_lbl:
+                self._hero_hand_lbl.setText(f"→  {hero_label}")
+
+        beats = ties = loses = 0
+
+        for i, c1 in enumerate(all_cards):
+            if c1 in board_set or c1 in hero_card_set:
+                continue
+            for c2 in all_cards[i + 1:]:
+                if c2 in board_set or c2 in hero_card_set:
+                    continue
+                canon = cards_to_canonical(c1, c2)
+                grid_pos = HAND_GRID_INDEX.get(canon)
+                if grid_pos is None:
+                    continue
+                row, col = grid_pos
+                if weights[row][col] <= 0:
+                    continue
+
+                made, _ = classify_holding(c1, c2, self._board)
+                cat = made if made in cat_canon else 'no_pair'
+                cat_canon[cat][canon] += 1
+                total_combos += 1
+
+                if hero_val is not None:
+                    opp_val = _eval_hand_value(c1, c2, self._board)
+                    if opp_val > hero_val:
+                        beats += 1
+                    elif opp_val == hero_val:
+                        ties += 1
+                    else:
+                        loses += 1
+
+        # Equity summary
+        if hero_val is not None and total_combos > 0 and self._equity_bar:
+            b_pct = beats / total_combos * 100
+            t_pct = ties  / total_combos * 100
+            l_pct = loses / total_combos * 100
+            self._equity_bar.setText(
+                f"Opponent beats Hero: {b_pct:.1f}%   |   "
+                f"Tie: {t_pct:.1f}%   |   "
+                f"Hero wins: {l_pct:.1f}%"
+            )
+            bar_color = '#cc2222' if b_pct > 50 else '#2a9d2a' if l_pct > 50 else '#888'
+            self._equity_bar.setStyleSheet(
+                f"font-size: 12px; font-weight: bold; padding: 4px 8px; "
+                f"background: #f0f0f0; border-radius: 4px; border: 1px solid {bar_color}; "
+                f"color: {bar_color};")
+
+        if not range_has_hands:
+            note = QLabel("ℹ  Opponent range unknown — showing all possible hands")
+            note.setStyleSheet("color: #1565c0; font-style: italic; padding: 2px 0;")
+            self.layout().insertWidget(2, note)
+
+        bold_font = QFont("Segoe UI", 9)
+        bold_font.setBold(True)
+
+        for cat in self.CATEGORY_ORDER:
+            canon_counts = cat_canon[cat]
+            if not canon_counts:
+                continue
+
+            cat_total = sum(canon_counts.values())
+            pct = cat_total / total_combos * 100 if total_combos else 0
+            label = self.CATEGORY_LABELS[cat]
+            color = self.CATEGORY_COLORS.get(cat, '#333')
+
+            parent_item = QTreeWidgetItem(self._tree)
+            parent_item.setText(0, label)
+            parent_item.setText(1, str(cat_total))
+            parent_item.setText(2, f"{pct:.1f}%")
+            parent_item.setFont(0, bold_font)
+            for col_idx in range(3):
+                parent_item.setForeground(col_idx, QColor(color))
+
+            # Child rows: one per canonical hand, sorted by combo count desc
+            for canon, count in sorted(canon_counts.items(), key=lambda x: -x[1]):
+                child = QTreeWidgetItem(parent_item)
+                child.setText(0, f"  {canon}")
+                child.setText(1, str(count))
+                child.setFont(0, QFont("Consolas", 9))
+                child.setForeground(0, QColor('#333'))
+                child.setForeground(1, QColor('#555'))
+
+        self._tree.expandAll()
+
+
 class EditableRangePanel(QWidget):
     """Panel showing a hand range with street lock buttons and click-to-edit.
 
@@ -2304,7 +2605,7 @@ class EditableRangePanel(QWidget):
         self._build_ui()
 
     # Fixed column widths (px) — shared between hero and opponent modes so items align
-    _COL_PLAYER = 180   # player label / opponent label+combo
+    _COL_PLAYER = 130   # player label / opponent label+combo
     _COL_LOCK_BTN   = 32  # each individual lock button (PF / F / T / R)
 
     def _build_ui(self):
@@ -2315,7 +2616,8 @@ class EditableRangePanel(QWidget):
         # ── Header row — QGridLayout so columns stay the same width in both modes ──
         header_widget = QWidget()
         header_widget.setFixedHeight(28)   # same height hero vs villain (combo drives height)
-        header_grid = QGridLayout(header_widget)
+        self._header_grid = QGridLayout(header_widget)
+        header_grid = self._header_grid
         header_grid.setContentsMargins(0, 0, 0, 0)
         header_grid.setSpacing(0)
 
@@ -2428,6 +2730,7 @@ class EditableRangePanel(QWidget):
             sb.setStyleSheet(_btn_style)
             sb.clicked.connect(lambda _=False, lbl=label: self._apply_shortcut(lbl))
             shortcut_row.addWidget(sb)
+        shortcut_row.addStretch()
         grid_col.addLayout(shortcut_row)
 
         # Range text edit
@@ -2582,6 +2885,23 @@ class EditableRangePanel(QWidget):
     def _on_player_changed(self, name: str):
         if name:
             self.playerChanged.emit(name)
+
+    def set_hero_cards(self, cards: List[str]):
+        """Called by the parent tab to keep Hero's hole cards in sync."""
+        self._hero_cards_known = [c for c in cards if c]
+
+    def _open_breakdown(self):
+        """Open the RiverBreakdownDialog for the current range and board."""
+        name = self._combo.currentText() if self._combo else "Hero"
+        hero = getattr(self, '_hero_cards_known', [])
+        dlg = RiverBreakdownDialog(
+            weights=self._current_weights,
+            board_cards=self._board_cards,
+            player_name=name,
+            hero_cards=hero if len(hero) == 2 else None,
+            parent=self,
+        )
+        dlg.exec()
 
     def _apply_shortcut(self, label: str):
         """Fill the grid based on a named shortcut."""

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
     QTreeWidget, QTreeWidgetItem, QLineEdit, QTableWidget, QTableWidgetItem,
     QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog,
-    QCheckBox, QStyledItemDelegate, QApplication, QStyle
+    QCheckBox, QStyledItemDelegate, QApplication, QStyle, QFrame
 )
 from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QThread, QEvent
 from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush, QTextDocument
@@ -1088,7 +1088,7 @@ class ScenarioTab(QWidget):
         # -- Range Analysis (in scroll area so splitter can shrink it) --
         range_inner = QWidget()
         range_row = QHBoxLayout(range_inner)
-        range_row.setContentsMargins(4, 4, 4, 4)
+        range_row.setContentsMargins(4, 1, 4, 4)
         range_row.setSpacing(4)
 
         # LEFT: scrollable column of mini grids
@@ -1140,6 +1140,43 @@ class ScenarioTab(QWidget):
         panel_container = QWidget()
         panel_layout = QVBoxLayout(panel_container)
         panel_layout.setContentsMargins(0, 0, 0, 0)
+        panel_layout.setSpacing(0)
+
+        # Auto Equity checkbox — thin shared bar above both panels, always visible
+        cb_bar = QWidget()
+        cb_bar.setFixedHeight(20)
+        cb_bar_lay = QHBoxLayout(cb_bar)
+        cb_bar_lay.setContentsMargins(2, 0, 2, 3)
+        cb_bar_lay.setSpacing(0)
+        cb_bar_lay.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        self._auto_equity_cb = QCheckBox("Auto Equity")
+        self._auto_equity_cb.setChecked(True)
+        self._auto_equity_cb.setToolTip("Automatically calculate equity when range or board changes")
+        self._auto_equity_cb.setStyleSheet("font-size: 10px; color: #aaa;")
+        self._auto_equity_cb.toggled.connect(self._on_auto_equity_toggled)
+        cb_bar_lay.addWidget(self._auto_equity_cb)
+        cb_bar_lay.setSpacing(6)
+        _bd_style = (
+            "QPushButton { background-color: #2a5fa8; color: #fff; font-size: 9px; "
+            "font-weight: bold; border: 1px solid #1a3f80; border-radius: 3px; padding: 1px 6px; }"
+            "QPushButton:hover { background-color: #3a6fc8; }"
+            "QPushButton:pressed { background-color: #1a3f80; }"
+        )
+        _breakdown_shared_btn = QPushButton("Breakdown…")
+        _breakdown_shared_btn.setFixedHeight(18)
+        _breakdown_shared_btn.setStyleSheet(_bd_style)
+        _breakdown_shared_btn.setToolTip("Show all possible river hands and their final hand category")
+        _breakdown_shared_btn.clicked.connect(self._open_active_breakdown)
+        cb_bar_lay.addWidget(_breakdown_shared_btn)
+        cb_bar_lay.addStretch()
+        panel_layout.addWidget(cb_bar)
+
+        sep = QFrame()
+        sep.setFrameShape(QFrame.Shape.HLine)
+        sep.setStyleSheet("color: #666;")
+        sep.setFixedHeight(1)
+        panel_layout.addWidget(sep)
+
         panel_layout.addWidget(self._hero_panel)
         panel_layout.addWidget(self._opponent_panel)
         range_row.addWidget(panel_container, stretch=1)
@@ -1484,6 +1521,21 @@ class ScenarioTab(QWidget):
     # ==================================================================
     # Board card helpers
     # ==================================================================
+
+    def _push_hero_cards_to_panels(self):
+        """Push Hero's current hole cards to the opponent panel for breakdown equity calc."""
+        hero_key = self._get_hero_player_key()
+        cards = [c for c in self._card_assignments.get(hero_key, []) if c] if hero_key else []
+        self._opponent_panel.set_hero_cards(cards)
+
+    def _get_hero_player_key(self) -> Optional[str]:
+        """Return the card-assignment key for the Hero seat."""
+        hero_seat = None
+        for seat, d in self._player_data.items():
+            if d.get('name') == 'Hero':
+                hero_seat = seat
+                break
+        return f'player_{hero_seat}' if hero_seat else None
 
     def _sync_board_cards(self):
         """Update board card caches from card assignments (Nones filtered out)."""
@@ -2379,6 +2431,7 @@ class ScenarioTab(QWidget):
                  for c in self._card_assignments.get(key, []) if c]
         self._hero_panel.set_board_cards(board)
         self._opponent_panel.set_board_cards(board)
+        self._push_hero_cards_to_panels()
 
         # Pot odds: not applicable at showdown/win step
         if not is_showdown and num_actions > 0:
@@ -3348,8 +3401,27 @@ class ScenarioTab(QWidget):
 
         return normal_board
 
+    def _open_active_breakdown(self):
+        """Open breakdown dialog for whichever range panel is currently visible."""
+        if self._hero_panel.isVisible():
+            self._hero_panel._open_breakdown()
+        else:
+            self._opponent_panel._open_breakdown()
+
+    def _on_auto_equity_toggled(self, enabled: bool):
+        if not enabled:
+            self._equity_timer.stop()
+            self._hero_panel.set_equity(None)
+            self._opponent_panel.set_equity(None)
+            self._hero_panel._equity_label.setText("Equity: --")
+            self._opponent_panel._equity_label.setText("Equity: --")
+        else:
+            self._trigger_equity_calc()
+
     def _trigger_equity_calc(self):
         """Start debounce timer for equity calculation."""
+        if not self._auto_equity_cb.isChecked():
+            return
         self._equity_version += 1
         self._hero_panel.set_equity(None)
         self._opponent_panel.set_equity(None)
