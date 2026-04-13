@@ -608,6 +608,7 @@ class ScenarioTab(QWidget):
         self._all_board_cards: list = []
 
         # Equity state
+        self._runout_board_n: Optional[int] = None   # set when navigating to a runout node
         self._equity_version: int = 0
         self._equity_workers: list = []
         self._equity_timer = QTimer(self)
@@ -2211,7 +2212,8 @@ class ScenarioTab(QWidget):
     def _on_tree_clicked(self, item):
         idx = item.data(0, Qt.ItemDataRole.UserRole)
         if idx is not None:
-            self._go_to_action(idx)
+            board_n = item.data(0, Qt.ItemDataRole.UserRole + 1)
+            self._go_to_action(idx, runout_board_n=board_n)
 
     def _first_action(self):
         self._go_to_action(-1)
@@ -2232,9 +2234,20 @@ class ScenarioTab(QWidget):
             max_idx = len(self._actions) if awaiting else len(self._actions) + 1
             self._go_to_action(max_idx)
 
-    def _go_to_action(self, target_index: int):
+    @staticmethod
+    def _streets_beyond(street: str) -> set:
+        """Return the set of streets that come after *street*."""
+        order = ['preflop', 'flop', 'turn', 'river']
+        try:
+            idx = order.index(street)
+        except ValueError:
+            return set()
+        return set(order[idx + 1:])
+
+    def _go_to_action(self, target_index: int, runout_board_n: int = None):
         """Core replay: reset table then replay actions 0..target_index."""
         self._action_index = target_index
+        self._runout_board_n = runout_board_n  # save for _get_current_board()
         num_actions = len(self._actions)
 
         # Reset table to initial state
@@ -2338,12 +2351,21 @@ class ScenarioTab(QWidget):
 
         # All-in runout: at the final action the street-change loop may have set fewer
         # board cards than hand_info actually contains (e.g. flop all-in with 5 board
-        # cards, or preflop all-in with any board cards). Override with the full runout.
-        if target_index >= num_actions - 1 and self._all_board_card_strs:
+        # cards, or preflop all-in with any board cards). Override with the full runout,
+        # but ONLY when the extra board cards belong to streets with no recorded actions
+        # (i.e. a genuine runout, not simply a hand that ended early with more streets stored).
+        if target_index >= num_actions and self._all_board_card_strs:
             street_limit = {'river': 5, 'turn': 4, 'flop': 3}.get(current_street, 0)
             if len(self._all_board_card_strs) > street_limit:
-                self._table_widget.set_board_cards(
-                    self._get_display_board(len(self._all_board_card_strs)))
+                # Only apply runout if there are no recorded actions on the extra streets
+                beyond = self._streets_beyond(current_street)
+                extra_street_actions = any(
+                    a.get('street', '').lower() in beyond
+                    for a in self._actions
+                )
+                if not extra_street_actions:
+                    n = runout_board_n if runout_board_n is not None else len(self._all_board_card_strs)
+                    self._table_widget.set_board_cards(self._get_display_board(n))
 
         # When hero is awaiting action, there is no showdown/win — hand is unresolved
         _awaiting = getattr(self, '_hero_awaiting_action', None)
@@ -2427,8 +2449,13 @@ class ScenarioTab(QWidget):
         self._reorder_mini_grids()
         self._refresh_all_ranges()
 
-        board = [c for key in ('board_flop', 'board_turn', 'board_river')
-                 for c in self._card_assignments.get(key, []) if c]
+        all_board = [c for key in ('board_flop', 'board_turn', 'board_river')
+                     for c in self._card_assignments.get(key, []) if c]
+        _street_board_len = {'preflop': 0, 'flop': 3, 'turn': 4, 'river': 5}
+        if runout_board_n is not None:
+            board = all_board[:runout_board_n]
+        else:
+            board = all_board[:_street_board_len.get(current_street, len(all_board))]
         self._hero_panel.set_board_cards(board)
         self._opponent_panel.set_board_cards(board)
         self._push_hero_cards_to_panels()
@@ -2660,11 +2687,14 @@ class ScenarioTab(QWidget):
                 item = QTreeWidgetItem(snode, [self._fmt_action(a)])
                 item.setData(0, Qt.ItemDataRole.UserRole, idx)
                 self._tree_action_items.append((item, idx))
+            # Set street header's UserRole to its first action so clicking it navigates there
+            if street_actions[st]:
+                snode.setData(0, Qt.ItemDataRole.UserRole, street_actions[st][0][1])
 
         # All-in runout: add empty nodes for streets with board cards but no actions.
         # When an awaiting action exists, only show runout streets strictly before the
         # awaiting street (the awaiting street node is created below for the "?" child).
-        runout_idx = max(0, action_idx - 1)
+        runout_idx = action_idx  # use num_actions so full runout board is shown
         pot_str = f" ${final_pot:.2f}" if final_pot > 0 else ""
         for st, cards, full_board in [
             ('flop',  board_flop,  board_flop),
@@ -2681,6 +2711,7 @@ class ScenarioTab(QWidget):
             title = f"{st.title()}{pot_str} ({cards_str})"
             snode = QTreeWidgetItem(root, [title])
             snode.setData(0, Qt.ItemDataRole.UserRole, runout_idx)
+            snode.setData(0, Qt.ItemDataRole.UserRole + 1, len(full_board))  # board cards to show
             # Not added to _tree_action_items — runout headers are navigable but not highlighted
             last_snode = snode
             street_nodes[st] = snode
@@ -3393,11 +3424,15 @@ class ScenarioTab(QWidget):
         street_limit = {'river': 5, 'turn': 4, 'flop': 3}.get(current_street, 0)
         normal_board = self._all_board_card_strs[:street_limit] if street_limit else []
 
-        # All-in runout: at the final action, hand_info may have more cards than
-        # the current street normally reveals — show them all.
-        if self._action_index >= num_actions - 1 and self._all_board_card_strs:
+        # All-in runout: only show extra board cards when we're past the last action.
+        # If a specific runout_board_n was stored (from clicking a runout node), use that.
+        if self._action_index >= num_actions and self._all_board_card_strs:
+            if self._runout_board_n is not None:
+                return self._all_board_card_strs[:self._runout_board_n]
             if len(self._all_board_card_strs) > street_limit:
-                return list(self._all_board_card_strs)
+                beyond = self._streets_beyond(current_street)
+                if not any(a.get('street', '').lower() in beyond for a in self._actions):
+                    return list(self._all_board_card_strs)
 
         return normal_board
 
