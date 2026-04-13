@@ -3368,7 +3368,7 @@ class PokerTableWidget(QWidget):
 
         base_angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
 
-        # Seats in natural order — seat 1 at top centre, clockwise.
+        # Seats in clockwise order starting from seat 1.
         all_seats = sorted(base_angles.keys())
 
         # Seat ring: geometrically consistent pill shape.
@@ -3411,9 +3411,57 @@ class PokerTableWidget(QWidget):
             return cx - sx + t, cy - (hh + h_pad)
 
         n = len(all_seats)
+
+        # Heads-up (2 occupied seats): Hero on right (3 o'clock), villain on left (9 o'clock)
+        occupied_seats = [s for s in all_seats if s in self._seat_map]
+        if len(occupied_seats) == 2:
+            hero_seat = next(
+                (s for s, p in self._seat_map.items()
+                 if p.get('player_name') == 'Hero'),
+                occupied_seats[0]
+            )
+            positions = {}
+            for seat in all_seats:
+                if seat == hero_seat:
+                    positions[seat] = _ring_point(perim / 4)       # right (3 o'clock)
+                elif seat in occupied_seats:
+                    positions[seat] = _ring_point(3 * perim / 4)   # left (9 o'clock)
+                else:
+                    positions[seat] = _ring_point(0)               # unused seat
+            return positions
+
+        # Find Hero's seat for rotation (used by both 6-max and 9-max paths).
+        hero_seat = next(
+            (s for s, p in self._seat_map.items()
+             if p.get('player_name') == 'Hero'),
+            all_seats[0]
+        )
+        hero_idx = all_seats.index(hero_seat) if hero_seat in all_seats else 0
+
+        if n > 6:
+            # 9-max: non-uniform layout matching standard poker site style.
+            # 3 seats near top (~11-2 o'clock), 2 on sides, 4 near bottom (~4:30-7:30).
+            # Gaps at 12 o'clock (pot text) and 6 o'clock (board area).
+            # Index 0 = Hero position; sequence goes clockwise.
+            # Top 3 seats match bottom 4 span (0.32 of perim) with a dummy slot at
+            # ~0.94 (just left of 12 o'clock), keeping 12 o'clock clear.
+            fracs = [0.16, 0.25, 0.34, 0.44, 0.56, 0.66, 0.75, 0.84, 0.06]
+            positions = {}
+            for i, seat in enumerate(all_seats):
+                rotated_i = (i - hero_idx) % n
+                t = fracs[rotated_i % len(fracs)] * perim
+                x, y = _ring_point(t)
+                positions[seat] = (x, y)
+            return positions
+
+        # 6-max: equal spacing, Hero at perim/12 (~1 o'clock).
+        hero_t = perim / 12
+
         positions = {}
         for i, seat in enumerate(all_seats):
-            x, y = _ring_point(i * perim / n)
+            rotated_i = (i - hero_idx) % n
+            t = hero_t + rotated_i * perim / n
+            x, y = _ring_point(t)
             positions[seat] = (x, y)
         return positions
 
