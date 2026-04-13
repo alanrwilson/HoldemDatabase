@@ -3120,6 +3120,8 @@ class PokerTableWidget(QWidget):
     CARD_H = 58
     CARD_R = 5
     CARD_GAP = 5
+    BOARD_SCALE = 1.15   # community cards drawn larger than hole cards
+    HOLE_SCALE  = 0.85   # player hole cards drawn smaller than community cards
 
     SUIT_SYM = {'h': '\u2665', 'd': '\u2666', 'c': '\u2663', 's': '\u2660'}
     SUIT_CLR = {
@@ -3364,7 +3366,7 @@ class PokerTableWidget(QWidget):
         hw = table_rect.width()  / 2 + 12       # rail half-width
         hh = table_rect.height() / 2 + 12       # rail half-height
         rr = r + 12                              # rail corner radius
-        seat_pad = 56                            # pixels beyond rail to seat box center
+        seat_pad = 38                            # pixels beyond rail to seat box center
 
         base_angles = self.SEAT_ANGLES_9 if self._max_players > 6 else self.SEAT_ANGLES_6
 
@@ -3373,7 +3375,7 @@ class PokerTableWidget(QWidget):
 
         # Seat ring: geometrically consistent pill shape.
         # Arc radius = hh + h_pad so arcs connect the top/bottom straights correctly.
-        h_pad = 36                  # vertical distance from rail to seat box centre
+        h_pad = 24                  # vertical distance from rail to seat box centre
         sr = hh + h_pad             # arc radius — matches top/bottom straight y exactly
         sx = hw - rr                # half-extent of the top/bottom straight portions
 
@@ -3489,13 +3491,17 @@ class PokerTableWidget(QWidget):
         # Draw player bets (chips between player box edge and center)
         table_cx = rect.center().x()
         table_cy = rect.center().y()
-        box_w, box_h, box_shift = 100, 92, 6  # must match _draw_player constants
+        _hs = self.HOLE_SCALE
+        box_w = 2 * int(self.CARD_W * _hs) + 1
+        box_h = int(self.CARD_H * _hs) + 15 + 14 + 2
+        box_shift = 6
 
         # Bet ring geometry (matches the reference line drawn in _draw_table)
+        _bet_inset = 48
         t_rect = rect.adjusted(35, 25, -35, -25)   # table_rect
-        bet_hw = t_rect.width()  / 2 - 36          # bet ring half-width
-        bet_hh = t_rect.height() / 2 - 36          # bet ring half-height
-        bet_r  = max(t_rect.height() * 0.45 - 36, 0)  # bet ring corner radius
+        bet_hw = t_rect.width()  / 2 - _bet_inset          # bet ring half-width
+        bet_hh = t_rect.height() / 2 - _bet_inset          # bet ring half-height
+        bet_r  = max(t_rect.height() * 0.45 - _bet_inset, 0)  # bet ring corner radius
         bet_sx = max(bet_hw - bet_r, 0)            # straight x extent
         bet_sy = max(bet_hh - bet_r, 0)            # straight y extent
 
@@ -3551,7 +3557,7 @@ class PokerTableWidget(QWidget):
 
         # Draw player winnings — animated slide from pot centre when progress < 1
         pot_cx = rect.center().x()
-        pot_chips_y = rect.center().y() + self.CARD_H / 2 + 16
+        pot_chips_y = rect.center().y() + self.CARD_H * self.BOARD_SCALE / 2 + 16
         t = self._anim_progress
         # Ease out cubic: decelerate into final position
         ease = 1.0 - (1.0 - t) ** 3
@@ -3632,16 +3638,17 @@ class PokerTableWidget(QWidget):
 
         # ── Bet positioning reference line (yellow) ──
         if self._show_bet_guide:
-            bet_ring = table_rect.adjusted(36, 36, -36, -36)
-            bet_ring_r = max(corner_r - 36, 0)
+            _bi = 48
+            bet_ring = table_rect.adjusted(_bi, _bi, -_bi, -_bi)
+            bet_ring_r = max(corner_r - _bi, 0)
             painter.setPen(QPen(QColor(255, 220, 0), 2, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(bet_ring), bet_ring_r, bet_ring_r)
 
         # ── Player box alignment reference line (cyan) ──
         if self._show_box_guide:
-            box_ring = table_rect.adjusted(-12 - 56, -12 - 56, 12 + 56, 12 + 56)
-            box_ring_r = corner_r + 12 + 56
+            box_ring = table_rect.adjusted(-12 - 44, -12 - 44, 12 + 44, 12 + 44)
+            box_ring_r = corner_r + 12 + 44
             painter.setPen(QPen(QColor(0, 220, 255), 2, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(box_ring), box_ring_r, box_ring_r)
@@ -3704,8 +3711,10 @@ class PokerTableWidget(QWidget):
 
         pot_cx = rect.center().x()
 
+        bch = self.CARD_H * self.BOARD_SCALE
+
         # Pot text label just above community cards
-        text_y = rect.center().y() - self.CARD_H / 2 - 12
+        text_y = rect.center().y() - bch / 2 - 12
         painter.setPen(QColor(255, 255, 200))
         painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
         text_rect = QRectF(pot_cx - 80, text_y, 160, 22)
@@ -3713,7 +3722,7 @@ class PokerTableWidget(QWidget):
 
         # Draw chip stack for the main pot (hidden once chips start sliding to winner)
         if self._main_pot > 0 and not self._player_winnings:
-            chips_y = rect.center().y() + self.CARD_H / 2 + 16
+            chips_y = rect.center().y() + bch / 2 + 16
             self._draw_chip_stack(painter, pot_cx, chips_y, self._main_pot, large=True)
 
     def _draw_community_cards(self, painter: QPainter, rect):
@@ -3725,8 +3734,13 @@ class PokerTableWidget(QWidget):
             ('board_turn', 0), ('board_river', 0),
         ]
 
+        bs = self.BOARD_SCALE
+        bcw = self.CARD_W * bs
+        bch = self.CARD_H * bs
+        bcgap = self.CARD_GAP * bs
+
         board_cx = rect.center().x()
-        board_cy = rect.center().y() - self.CARD_H / 2 + 8
+        board_cy = rect.center().y() - bch / 2 + 8
         edit = self._edit_board_card  # Optional[Tuple[str, int]]
 
         # Determine absolute position of the edit slot (if any)
@@ -3745,35 +3759,35 @@ class PokerTableWidget(QWidget):
 
         if num_slots == 0:
             # Empty board — show a clickable empty flop area
-            empty_w = 3 * self.CARD_W + 2 * self.CARD_GAP
+            empty_w = 3 * bcw + 2 * bcgap
             self._board_hit_areas[('board_flop', 0)] = QRectF(
-                board_cx - empty_w / 2, board_cy, empty_w, self.CARD_H)
+                board_cx - empty_w / 2, board_cy, empty_w, bch)
             return
 
-        total_w = num_slots * self.CARD_W + (num_slots - 1) * self.CARD_GAP
+        total_w = num_slots * bcw + (num_slots - 1) * bcgap
         sx = board_cx - total_w / 2
 
         for i in range(num_slots):
             if i >= len(_POS_TO_KEY):
                 break
             slot_key = _POS_TO_KEY[i]
-            x = sx + i * (self.CARD_W + self.CARD_GAP)
-            hit_rect = QRectF(x, board_cy, self.CARD_W, self.CARD_H)
+            x = sx + i * (bcw + bcgap)
+            hit_rect = QRectF(x, board_cy, bcw, bch)
             self._board_hit_areas[slot_key] = hit_rect
 
             card = self._board_cards[i] if i < n else None
             if card is None:
-                self._draw_empty_card_slot(painter, x, board_cy, self.CARD_W, self.CARD_H)
+                self._draw_empty_card_slot(painter, x, board_cy, bcw, bch)
             else:
                 rank, suit = card
-                self._draw_card_face(painter, x, board_cy, rank, suit)
+                self._draw_card_face(painter, x, board_cy, rank, suit, scale=bs)
 
             # Red border on the active edit slot
             if edit and slot_key == edit:
-                r = self.CARD_R
+                r = self.CARD_R * bs
                 painter.setPen(QPen(QColor(220, 30, 30), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawRoundedRect(QRectF(x, board_cy, self.CARD_W, self.CARD_H), r, r)
+                painter.drawRoundedRect(QRectF(x, board_cy, bcw, bch), r, r)
 
     def _draw_card_face(self, painter: QPainter, x, y, rank, suit, scale=1.0):
         w = self.CARD_W * scale
@@ -3789,20 +3803,20 @@ class PokerTableWidget(QWidget):
         painter.setPen(color)
 
         # Rank — centred in top third
-        rank_size = max(7, int(13 * scale))
+        rank_size = max(9, int(16 * scale))
         if len(rank) > 1:
-            rank_size = max(6, int(11 * scale))
+            rank_size = max(8, int(13 * scale))
         painter.setFont(QFont("Segoe UI", rank_size, QFont.Weight.Bold))
-        rank_rect = QRectF(x + 1, y + h * 0.03, w - 2, h * 0.35)
+        rank_rect = QRectF(x + 1, y + h * 0.02, w - 2, h * 0.38)
         painter.drawText(rank_rect,
                          Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
                          | Qt.TextFlag.TextDontClip, rank)
 
         # Suit symbol — centred in lower two-thirds
-        suit_size = max(9, int(18 * scale))
+        suit_size = max(12, int(23 * scale))
         painter.setFont(QFont("Segoe UI", suit_size, QFont.Weight.Bold))
         sym = self.SUIT_SYM.get(suit, '?')
-        suit_rect = QRectF(x + 1, y + h * 0.36, w - 2, h * 0.62)
+        suit_rect = QRectF(x + 1, y + h * 0.37, w - 2, h * 0.61)
         painter.drawText(suit_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, sym)
 
     def _draw_card_back(self, painter: QPainter, x, y, scale=1.0):
@@ -3865,15 +3879,16 @@ class PokerTableWidget(QWidget):
         folded = bool(player.get('folded', False))
         participated = bool(player.get('participated', True))
 
-        # Layout: name bar (top) | two wide cards | stack bar (bottom)
-        name_h  = 15   # top bar height
+        # Layout: two wide cards (top) | name bar | stack bar (bottom)
+        name_h  = 15   # middle bar height
         stack_h = 14   # bottom bar height
         cgap = 1       # gap between the two cards
         pad  = 0       # outer horizontal padding
-        box_w = 88
-        cw = int((box_w - 2 * pad - cgap) / 2)   # ~43px wide cards
-        ch = 40        # card height
-        box_h = name_h + ch + stack_h + 2         # 2px total vertical gap around cards
+        hs = self.HOLE_SCALE
+        cw = int(self.CARD_W * hs)
+        ch = int(self.CARD_H * hs)
+        box_w = 2 * cw + cgap + 2 * pad
+        box_h = ch + name_h + stack_h + 2         # 2px total vertical gap
 
         box_x = cx - box_w / 2
         box_y = cy - box_h / 2
@@ -3889,7 +3904,7 @@ class PokerTableWidget(QWidget):
             box_y += dy / dist * shift
         box_rect = QRectF(box_x, box_y, box_w, box_h)
 
-        cards_y  = box_y + name_h + 1
+        cards_y  = box_y + 1
         card_x0  = box_x + pad
         card_x1  = card_x0 + cw + cgap
 
@@ -3923,96 +3938,36 @@ class PokerTableWidget(QWidget):
         painter.setBrush(box_bg)
         painter.drawRoundedRect(box_rect, 7, 7)
 
-        # ── Name bar (top, clipped) ──
+        # ── Name + stack bar (single merged bar below cards) ──
+        name_y = box_y + ch + 1
+        bar_total_h = box_h - ch - 1
         painter.save()
         painter.setClipPath(clip_path)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(bar_bg)
-        painter.drawRect(QRectF(box_x, box_y, box_w, name_h))
+        painter.drawRect(QRectF(box_x, name_y, box_w, bar_total_h))
         painter.restore()
 
         painter.setPen(QPen(QColor(55, 55, 55), 1))
-        painter.drawLine(QPointF(box_x + 4, box_y + name_h),
-                         QPointF(box_x + box_w - 4, box_y + name_h))
+        painter.drawLine(QPointF(box_x + 4, name_y),
+                         QPointF(box_x + box_w - 4, name_y))
 
         display_name = name[:13] + '..' if len(name) > 15 else name
         if name == hero_name:
             display_name = f"{display_name} (H)"
         painter.setPen(fg)
         painter.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
-        painter.drawText(QRectF(box_x + 2, box_y + 1, box_w - 4, name_h - 1),
+        painter.drawText(QRectF(box_x + 2, name_y + 1, box_w - 4, name_h - 1),
                          Qt.AlignmentFlag.AlignCenter, display_name)
 
-        # ── Stack bar (bottom, clipped) ──
-        stack_y = box_y + box_h - stack_h
-        painter.save()
-        painter.setClipPath(clip_path)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(bar_bg)
-        painter.drawRect(QRectF(box_x, stack_y, box_w, stack_h))
-        painter.restore()
-
-        painter.setPen(QPen(QColor(55, 55, 55), 1))
-        painter.drawLine(QPointF(box_x + 4, stack_y),
-                         QPointF(box_x + box_w - 4, stack_y))
-
-        painter.setPen(fg)
-        painter.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
-        painter.drawText(QRectF(box_x + 2, stack_y + 1, box_w - 4, stack_h - 1),
+        stack_y = name_y + name_h
+        painter.drawText(QRectF(box_x + 2, stack_y, box_w - 4, stack_h),
                          Qt.AlignmentFlag.AlignCenter, f"${stack:.2f}")
 
         # ── Hole cards ──
         hole_cards = self._parse_cards(hole_str)
         is_positional = ',' in hole_str
         parts = hole_str.split(',', 1) if is_positional else []
-
-        def _draw_pc(px, rank_s, suit_s):
-            """Draw a face-up player card, dimmed if the player has folded."""
-            cr = QRectF(px, cards_y, cw, ch)
-            sc = self.SUIT_CLR.get(suit_s, QColor(20, 20, 20))
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(255, 255, 255))
-            painter.drawRoundedRect(cr, 3, 3)
-            painter.setPen(sc)
-            painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-            painter.drawText(QRectF(px + 1, cards_y + 1, cw - 2, ch * 0.38),
-                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
-                             | Qt.TextFlag.TextDontClip, rank_s)
-            sym = self.SUIT_SYM.get(suit_s, '?')
-            painter.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
-            painter.drawText(QRectF(px + 1, cards_y + ch * 0.34, cw - 2, ch * 0.63),
-                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, sym)
-
-        def _draw_back(px):
-            """Draw a textured grey card back."""
-            cr = QRectF(px, cards_y, cw, ch)
-            # Base — very dark grey
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(40, 40, 40))
-            painter.drawRoundedRect(cr, 3, 3)
-            # Inner fill — mid grey
-            inner = cr.adjusted(2, 2, -2, -2)
-            painter.setBrush(QColor(72, 72, 72))
-            painter.drawRoundedRect(inner, 2, 2)
-            # Diagonal crosshatch texture — high contrast light lines
-            painter.save()
-            clip = QPainterPath()
-            clip.addRoundedRect(inner.adjusted(1, 1, -1, -1), 1, 1)
-            painter.setClipPath(clip)
-            painter.setPen(QPen(QColor(130, 130, 130), 0.8))
-            step = 5
-            x0, y0 = inner.left(), inner.top()
-            x1, y1 = inner.right(), inner.bottom()
-            dh = y1 - y0
-            span = int(x1 - x0) + int(dh) + step
-            for offset in range(-int(dh), span, step):
-                painter.drawLine(QPointF(x0 + offset, y0), QPointF(x0 + offset + dh, y1))  # \ lines
-                painter.drawLine(QPointF(x0 + offset, y1), QPointF(x0 + offset + dh, y0))  # / lines
-            painter.restore()
-            # Thin bright rim
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(QColor(140, 140, 140, 200), 1.0))
-            painter.drawRoundedRect(cr.adjusted(1, 1, -1, -1), 3, 3)
 
         for slot in range(2):
             px = card_x0 if slot == 0 else card_x1
@@ -4028,7 +3983,7 @@ class PokerTableWidget(QWidget):
                 card_str = r + s
 
             if len(card_str) >= 2:
-                _draw_pc(px, card_str[:-1], card_str[-1])
+                self._draw_card_face(painter, px, cards_y, card_str[:-1], card_str[-1], scale=hs)
             elif is_positional:
                 if not folded or self._edit_card == (seat, slot):
                     self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
@@ -4036,7 +3991,7 @@ class PokerTableWidget(QWidget):
                 if not folded:
                     self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
             elif participated and not folded:
-                _draw_back(px)
+                self._draw_card_back(painter, px, cards_y, scale=hs)
 
         # Red border on active edit slot
         if self._edit_card and seat > 0:
