@@ -1524,10 +1524,11 @@ class ScenarioTab(QWidget):
     # ==================================================================
 
     def _push_hero_cards_to_panels(self):
-        """Push Hero's current hole cards to the opponent panel for breakdown equity calc."""
+        """Push Hero's current hole cards to both panels."""
         hero_key = self._get_hero_player_key()
         cards = [c for c in self._card_assignments.get(hero_key, []) if c] if hero_key else []
         self._opponent_panel.set_hero_cards(cards)
+        self._hero_panel.set_known_hand(cards)  # restrict hero dist to exact combo
 
     def _get_hero_player_key(self) -> Optional[str]:
         """Return the card-assignment key for the Hero seat."""

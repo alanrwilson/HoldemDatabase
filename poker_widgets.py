@@ -2602,6 +2602,7 @@ class EditableRangePanel(QWidget):
         self._lock_buttons: Dict[str, QPushButton] = {}
         self._current_weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
         self._board_cards: List[str] = []
+        self._known_hand: Optional[Tuple[str, str]] = None  # exact hero cards when known
         self._build_ui()
 
     # Fixed column widths (px) — shared between hero and opponent modes so items align
@@ -3053,8 +3054,16 @@ class EditableRangePanel(QWidget):
         self._board_cards = list(cards)
         self._update_dist()
 
+    def set_known_hand(self, cards: List[str]):
+        """Set the exact known hole cards (hero mode) so distribution uses only that combo."""
+        self._known_hand = (cards[0], cards[1]) if len(cards) == 2 else None
+        self._update_dist()
+
     def _update_dist(self):
-        dist = calc_range_distribution(self._current_weights, self._board_cards)
+        dist = calc_range_distribution(
+            self._current_weights, self._board_cards,
+            known_hand=self._known_hand if not self.use_range() else None,
+        )
         self._hand_dist.update_distribution(dist, bool(self._board_cards))
 
     def set_equity(self, pct: Optional[float]):

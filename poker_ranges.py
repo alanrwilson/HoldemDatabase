@@ -643,14 +643,18 @@ def classify_holding(hole1: str, hole2: str, board: List[str]) -> Tuple[str, Lis
 
 
 def calc_range_distribution(weights_2d: List[List[float]],
-                             board_cards: List[str]) -> Dict[str, float]:
+                             board_cards: List[str],
+                             known_hand: Optional[Tuple[str, str]] = None) -> Dict[str, float]:
     """Compute hand-type distribution for a weighted range vs. a board.
 
     weights_2d: 13×13 grid matching HAND_GRID (0.0 = not in range, 1.0 = full).
     board_cards: list of card strings like ['8h', 'Jd', 'Kd'].
+    known_hand: if provided (c1, c2), only evaluate that specific combo for its
+                canonical hand (avoids false flush/draw detection from other suits).
     Returns dict mapping hand-type key → percentage of weighted combos (0–100).
     """
     board_set   = set(board_cards)
+    known_canonical = cards_to_canonical(*known_hand) if known_hand else None
     totals: Dict[str, float] = defaultdict(float)
     grand_total = 0.0
 
@@ -666,6 +670,11 @@ def calc_range_distribution(weights_2d: List[List[float]],
                 continue
             canonical = HAND_GRID[row][col]
             combos = get_available_combos(canonical, board_set)
+            # When a known specific hand is provided, restrict to that exact combo
+            if known_canonical and canonical == known_canonical and known_hand:
+                combos = [(known_hand[0], known_hand[1])] if (
+                    known_hand[0] not in board_set and known_hand[1] not in board_set
+                ) else []
             for c1, c2 in combos:
                 made, draw_cats = classify_holding(c1, c2, board_cards)
                 totals[made] += w
