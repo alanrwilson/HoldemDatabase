@@ -3307,16 +3307,14 @@ class PokerTableWidget(QWidget):
         self.update()
 
     def set_player_winnings(self, player_name: str, amount: float):
-        """Set winnings for a player (chips pushed from pot toward them)."""
+        """Set winnings for a player — shown instantly at their seat."""
         self._player_winnings[player_name] = amount
-        # Start chip-slide animation from pot centre to winner
-        self._anim_progress = 0.0
-        self._anim_timer.start()
+        self._anim_progress = 1.0   # skip animation
         self.update()
 
     def set_player_stack(self, player_name: str, amount: float):
         """Override the displayed stack for a player."""
-        self._display_stacks[player_name] = amount
+        self._display_stacks[player_name] = max(0.0, amount)
         self.update()
 
     def reset_players(self):
@@ -3961,8 +3959,9 @@ class PokerTableWidget(QWidget):
                          Qt.AlignmentFlag.AlignCenter, display_name)
 
         stack_y = name_y + name_h
+        stack_disp = max(0.0, stack)   # prevent -0.0 or tiny negatives
         painter.drawText(QRectF(box_x + 2, stack_y, box_w - 4, stack_h),
-                         Qt.AlignmentFlag.AlignCenter, f"${stack:.2f}")
+                         Qt.AlignmentFlag.AlignCenter, f"${stack_disp:.2f}")
 
         # ── Hole cards ──
         hole_cards = self._parse_cards(hole_str)
