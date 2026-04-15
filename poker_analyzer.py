@@ -520,7 +520,7 @@ class HandBrowserTab(QWidget):
     SORT_KEYS = {
         0: 'date', 1: 'blinds', 2: 'hole_cards', 3: 'board',
         4: 'result', 5: 'pot_size', 6: 'players', 7: 'type',
-        8: 'position', 9: None,  # Notes (not sortable server-side)
+        8: 'position', 9: 'notes',
     }
 
     def __init__(self, connection_string_getter, parent=None):

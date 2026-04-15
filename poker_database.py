@@ -363,6 +363,7 @@ class HandBrowserQuery(PokerDatabase):
         'players': 'h.total_players',
         'type': 'result_type',
         'position': 'hero_position',
+        'notes': 'CASE WHEN hn.hand_id IS NOT NULL THEN 1 ELSE 0 END',
     }
 
     _POSITION_EXPR = """
@@ -526,6 +527,7 @@ class HandBrowserQuery(PokerDatabase):
             END as result_type
         FROM hands h
         JOIN hand_players hp ON h.hand_id = hp.hand_id
+        LEFT JOIN hand_notes hn ON hn.hand_id = h.hand_id
         WHERE {where_clause}
         ORDER BY {order_col} {sort_order}
         LIMIT {limit} OFFSET {offset}
@@ -593,6 +595,7 @@ class HandBrowserQuery(PokerDatabase):
         SELECT h.hand_id
         FROM hands h
         JOIN hand_players hp ON h.hand_id = hp.hand_id
+        LEFT JOIN hand_notes hn ON hn.hand_id = h.hand_id
         WHERE {where_clause}
         ORDER BY {order_col} {sort_order}
         """
