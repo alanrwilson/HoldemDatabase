@@ -520,7 +520,7 @@ class HandBrowserTab(QWidget):
     SORT_KEYS = {
         0: 'date', 1: 'blinds', 2: 'hole_cards', 3: 'board',
         4: 'result', 5: 'pot_size', 6: 'players', 7: 'type',
-        8: 'position',
+        8: 'position', 9: None,  # Notes (not sortable server-side)
     }
 
     def __init__(self, connection_string_getter, parent=None):
@@ -614,7 +614,7 @@ class HandBrowserTab(QWidget):
         tp_layout.addWidget(page_bar)
 
         # Data table
-        cols = ["Date", "Blinds", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Final Hand", "Raw Data"]
+        cols = ["Date", "Blinds", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Notes", "Final Hand", "Raw Data"]
         self._table = DataTable(columns=cols)
         self._table.view.setSortingEnabled(False)
         self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
@@ -623,6 +623,9 @@ class HandBrowserTab(QWidget):
         players_col = cols.index("Players")
         hdr.setSectionResizeMode(players_col, QHeaderView.ResizeMode.Fixed)
         self._table.view.setColumnWidth(players_col, 55)
+        notes_col = cols.index("Notes")
+        hdr.setSectionResizeMode(notes_col, QHeaderView.ResizeMode.Fixed)
+        self._table.view.setColumnWidth(notes_col, 46)
         self._table.view.setShowGrid(False)
         self._table.view.setAlternatingRowColors(True)
         self._table.view.setStyleSheet(
@@ -674,10 +677,21 @@ class HandBrowserTab(QWidget):
             self._update_pagination_buttons(0)
             return
 
-        hand_ids = []
+        hand_ids = [str(row['hand_id']) for row in hands_data]
+
+        # Fetch which hands have saved notes
+        noted_ids: set = set()
+        try:
+            from poker_database import HandNotesQuery
+            q = HandNotesQuery(self._get_conn_str())
+            q.ensure_table()
+            noted_ids = q.get_noted_hand_ids(hand_ids)
+        except Exception:
+            pass
+
         display_rows = []
         for row in hands_data:
-            hand_ids.append(str(row['hand_id']))
+            hid = str(row['hand_id'])
             ts = row.get('game_timestamp')
             date_str = ts.strftime('%Y-%m-%d %H:%M') if ts else 'N/A'
             sb = row.get('small_blind')
@@ -696,6 +710,7 @@ class HandBrowserTab(QWidget):
                 'Players': str(row.get('max_players', '') or row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
                 'Position': row.get('hero_position') or '',
+                'Notes': '✎' if hid in noted_ids else '',
                 'Final Hand': row.get('final_hand') or '',
             })
         row_offset = self._page * self._page_size

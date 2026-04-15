@@ -1482,6 +1482,24 @@ class ScenarioTab(QWidget):
         self._ai_notes_btn.clicked.connect(self._generate_notes)
         row3.addWidget(self._ai_notes_btn)
 
+        self._save_notes_btn = QPushButton("Save Notes")
+        self._save_notes_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #1a6e2e; color: #ffffff;
+                border: 1px solid #27913e; border-radius: 4px;
+                padding: 4px 10px; font-family: 'Segoe UI'; font-weight: bold;
+            }
+            QPushButton:hover { background-color: #228b3b; border-color: #4caf68; }
+            QPushButton:pressed { background-color: #145a26; }
+            QPushButton:disabled {
+                background-color: #2e2e2e; color: #555555;
+                border: 1px solid #444444;
+            }
+        """)
+        self._save_notes_btn.clicked.connect(self._save_notes_to_db)
+        self._save_notes_btn.setEnabled(False)
+        row3.addWidget(self._save_notes_btn)
+
         solver_btn = QPushButton("Solver Tree…")
         solver_btn.setStyleSheet(dark_btn_style)
         solver_btn.clicked.connect(self._open_solver_tree)
@@ -1543,6 +1561,7 @@ class ScenarioTab(QWidget):
             "font-size: 11px; background: #f8f8f0; border: none;"
         )
         self._notes_text.mouseDoubleClickEvent = self._open_notes_window
+        self._notes_text.textChanged.connect(self._update_save_notes_btn)
         notes_content.addWidget(self._notes_text)
 
         self._notes_wrapper = QWidget()
@@ -4217,6 +4236,11 @@ class ScenarioTab(QWidget):
             sizes = self._right_sidebar.sizes()
             if len(sizes) >= 3:
                 self._card_frame_expanded_height = sizes[2]
+            self._card_frame_wrapper.setMinimumHeight(0)
+        else:
+            # Ensure enough height for full card picker content
+            hint = self._card_frame.sizeHint().height() + 4
+            self._card_frame_wrapper.setMinimumHeight(hint)
         self._card_frame_wrapper.setMaximumHeight(
             self._card_frame.maximumHeight() + 4 if collapsed else 16777215
         )
@@ -4290,6 +4314,13 @@ class ScenarioTab(QWidget):
         else:
             self._notes_wrapper.hide()
             self._right_sidebar.setStretchFactor(3, 0)
+        self._update_save_notes_btn()
+
+    def _update_save_notes_btn(self):
+        """Enable Save Notes only when notes are populated and a DB hand is loaded."""
+        has_notes = bool(self._notes_text.toPlainText().strip())
+        has_hand = bool(self._current_hand_id) and self._get_conn_str is not None
+        self._save_notes_btn.setEnabled(has_notes and has_hand)
 
     def _generate_notes(self):
         """Submit current scenario JSON to Claude API to generate notes."""
@@ -4399,6 +4430,29 @@ class ScenarioTab(QWidget):
         self._notes_workers = getattr(self, '_notes_workers', [])
         self._notes_workers.append(worker)
         worker.start()
+
+    def _save_notes_to_db(self):
+        """Save the current notes text to the database for the loaded hand."""
+        if not self._current_hand_id or not self._get_conn_str:
+            QMessageBox.warning(self, "Cannot Save",
+                                "No database-backed hand is currently loaded.")
+            return
+        note_text = self._notes_text.toPlainText().strip()
+        if not note_text:
+            QMessageBox.warning(self, "Nothing to Save", "Notes are empty.")
+            return
+        try:
+            from poker_database import HandNotesQuery
+            q = HandNotesQuery(self._get_conn_str())
+            q.ensure_table()
+            if q.save_note(self._current_hand_id, note_text):
+                self._save_notes_btn.setText("Saved ✓")
+                QTimer.singleShot(2000, lambda: self._save_notes_btn.setText("Save Notes"))
+            else:
+                QMessageBox.critical(self, "Save Failed",
+                                     "Could not save notes to the database.")
+        except Exception as e:
+            QMessageBox.critical(self, "Save Failed", str(e))
 
     def load_hand_data(self, hand_data: Dict,
                        connection_string_getter=None,
@@ -4569,6 +4623,24 @@ class ScenarioTab(QWidget):
         # Load showdown data for better range estimation
         if self._get_conn_str:
             self._load_showdown_data()
+
+        # Load any previously saved AI notes for this hand from the database
+        if self._current_hand_id and self._get_conn_str:
+            try:
+                from poker_database import HandNotesQuery
+                q = HandNotesQuery(self._get_conn_str())
+                q.ensure_table()
+                saved_note = q.load_note(self._current_hand_id)
+                if saved_note and saved_note.strip():
+                    self._notes_text.setPlainText(saved_note)
+                    self._notes_frame.set_collapsed(False)
+                    self._notes_frame.show()
+                    self._set_notes_visible(True)
+                    self._card_frame.set_collapsed(True)
+                    self._card_frame_user_collapsed = True
+            except Exception as e:
+                import traceback
+                print(f"[Notes load error] {e}\n{traceback.format_exc()}")
 
     def _update_hand_nav(self):
         """Show/hide hand navigation bar, action panel, and update button states."""

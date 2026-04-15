@@ -775,3 +775,66 @@ class OpponentAnalysisQuery(PokerDatabase):
         ORDER BY count DESC
         """
         return self.execute_query(query, (preflop_action,))
+
+
+class HandNotesQuery(PokerDatabase):
+    """Save and load AI-generated notes for hands."""
+
+    def ensure_table(self):
+        """Create hand_notes table if it doesn't exist."""
+        try:
+            with psycopg2.connect(self.connection_string) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS hand_notes (
+                            hand_id VARCHAR(50) PRIMARY KEY
+                                REFERENCES hands(hand_id) ON DELETE CASCADE,
+                            note_text TEXT NOT NULL DEFAULT '',
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """)
+                conn.commit()
+            return True
+        except Exception as e:
+            self.logger.error(f"ensure_table failed: {e}")
+            return False
+
+    def save_note(self, hand_id: str, note_text: str) -> bool:
+        """Insert or update the note for a hand. Returns True on success."""
+        try:
+            with psycopg2.connect(self.connection_string) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        INSERT INTO hand_notes (hand_id, note_text, updated_at)
+                        VALUES (%s, %s, CURRENT_TIMESTAMP)
+                        ON CONFLICT (hand_id) DO UPDATE
+                            SET note_text  = EXCLUDED.note_text,
+                                updated_at = CURRENT_TIMESTAMP
+                    """, (hand_id, note_text))
+                conn.commit()
+            return True
+        except Exception as e:
+            self.logger.error(f"save_note failed: {e}")
+            return False
+
+    def load_note(self, hand_id: str) -> Optional[str]:
+        """Return the note text for a hand, or None if none exists."""
+        rows = self.execute_query(
+            "SELECT note_text FROM hand_notes WHERE hand_id = %s", (hand_id,))
+        return rows[0]['note_text'] if rows else None
+
+    def get_noted_hand_ids(self, hand_ids: List[str]) -> set:
+        """Return the subset of hand_ids that have saved notes."""
+        if not hand_ids:
+            return set()
+        try:
+            with psycopg2.connect(self.connection_string) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT hand_id FROM hand_notes WHERE hand_id = ANY(%s)",
+                        (hand_ids,))
+                    return {row[0] for row in cur.fetchall()}
+        except Exception as e:
+            self.logger.error(f"get_noted_hand_ids failed: {e}")
+            return set()
