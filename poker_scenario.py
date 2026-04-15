@@ -2922,7 +2922,17 @@ class ScenarioTab(QWidget):
                 else:
                     player_bets[player] = player_bets.get(player, 0) + amount
                     player_stacks[player] = player_stacks.get(player, 0) - amount
-            elif action_type in ('bet', 'call', 'post_sb', 'post_bb'):
+            elif action_type == 'call':
+                player_bets[player] = player_bets.get(player, 0) + amount
+                player_stacks[player] = player_stacks.get(player, 0) - amount
+                # All-in for less: return uncalled portion to the bettor(s)
+                my_bet = player_bets[player]
+                for other, other_bet in list(player_bets.items()):
+                    if other != player and other_bet > my_bet:
+                        excess = other_bet - my_bet
+                        player_bets[other] = my_bet
+                        player_stacks[other] = max(0.0, player_stacks.get(other, 0) + excess)
+            elif action_type in ('bet', 'post_sb', 'post_bb'):
                 player_bets[player] = player_bets.get(player, 0) + amount
                 player_stacks[player] = player_stacks.get(player, 0) - amount
 
@@ -3433,7 +3443,7 @@ class ScenarioTab(QWidget):
         name = a['player_name']
         atype = a['action_type']
         amount = float(a.get('amount', 0) or 0)
-        allin = " (all in)" if a.get('all_in') else ""
+        allin = " (all-in)" if a.get('all_in') else ""
         if atype == 'post_sb':
             return f"{name} posts SB ${amount:.2f}"
         if atype == 'post_bb':

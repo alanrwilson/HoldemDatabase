@@ -3185,6 +3185,7 @@ class PokerTableWidget(QWidget):
         self._player_bets: Dict[str, float] = {}
         self._player_winnings: Dict[str, float] = {}
         self._display_stacks: Dict[str, float] = {}
+        self._folded_players: set = set()
         self._main_pot: float = 0.0
         self._big_blind: float = float(info.get('big_blind', 0) or 0) or 1.0
 
@@ -3272,10 +3273,7 @@ class PokerTableWidget(QWidget):
 
     def set_player_folded(self, player_name: str):
         """Mark a player as folded on the table."""
-        for seat_data in self._seat_map.values():
-            if seat_data.get('player_name') == player_name:
-                seat_data['folded'] = True
-                break
+        self._folded_players.add(player_name)
         self.update()
 
     def set_active_player(self, name: Optional[str]):
@@ -3319,8 +3317,7 @@ class PokerTableWidget(QWidget):
 
     def reset_players(self):
         """Reset all players to unfolded, clear active player, board, pot, and bets."""
-        for seat_data in self._seat_map.values():
-            seat_data['folded'] = False
+        self._folded_players.clear()
         self._active_player = None
         self._board_cards = []
         self._pot_size = 0.0
@@ -3874,7 +3871,7 @@ class PokerTableWidget(QWidget):
         name = player.get('player_name', '???')
         stack = self._display_stacks.get(name, float(player.get('starting_stack', 0) or 0))
         hole_str = player.get('hole_cards', '') or ''
-        folded = bool(player.get('folded', False))
+        folded = name in self._folded_players
         participated = bool(player.get('participated', True))
 
         # Layout: two wide cards (top) | name bar | stack bar (bottom)
@@ -3983,6 +3980,12 @@ class PokerTableWidget(QWidget):
 
             if len(card_str) >= 2:
                 self._draw_card_face(painter, px, cards_y, card_str[:-1], card_str[-1], scale=hs)
+                if folded:
+                    cw_ = int(self.CARD_W * hs)
+                    ch_ = int(self.CARD_H * hs)
+                    painter.setBrush(QColor(0, 0, 0, 210))
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    painter.drawRoundedRect(QRectF(px, cards_y, cw_, ch_), self.CARD_R * hs, self.CARD_R * hs)
             elif is_positional:
                 if not folded or self._edit_card == (seat, slot):
                     self._draw_empty_card_slot(painter, px, cards_y, cw, ch)
