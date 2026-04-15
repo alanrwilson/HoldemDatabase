@@ -3979,11 +3979,14 @@ class PokerTableWidget(QWidget):
                 card_str = r + s
 
             if len(card_str) >= 2:
+                if folded:
+                    painter.setOpacity(0.55)
                 self._draw_card_face(painter, px, cards_y, card_str[:-1], card_str[-1], scale=hs)
                 if folded:
+                    painter.setOpacity(1.0)
                     cw_ = int(self.CARD_W * hs)
                     ch_ = int(self.CARD_H * hs)
-                    painter.setBrush(QColor(0, 0, 0, 210))
+                    painter.setBrush(QColor(90, 90, 90, 160))
                     painter.setPen(Qt.PenStyle.NoPen)
                     painter.drawRoundedRect(QRectF(px, cards_y, cw_, ch_), self.CARD_R * hs, self.CARD_R * hs)
             elif is_positional:
