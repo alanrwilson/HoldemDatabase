@@ -3980,7 +3980,7 @@ class PokerTableWidget(QWidget):
 
             if len(card_str) >= 2:
                 if folded:
-                    painter.setOpacity(0.60)
+                    painter.setOpacity(0.50)
                 self._draw_card_face(painter, px, cards_y, card_str[:-1], card_str[-1], scale=hs)
                 if folded:
                     painter.setOpacity(1.0)
