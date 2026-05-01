@@ -150,14 +150,16 @@ def _build_solver_tree(
 
         # Add default alternatives (0% frequency)
         alts: List[_SolverAction] = []
-        if at in ('bet', 'raise'):
-            alts = [_SolverAction('fold'), _SolverAction('call')]
+        if at == 'bet':
+            alts = [_SolverAction('check')]           # first aggressor — could have checked
+        elif at == 'raise':
+            alts = [_SolverAction('call'), _SolverAction('fold')]  # facing a bet
         elif at == 'call':
             alts = [_SolverAction('fold'), _SolverAction('raise')]
         elif at == 'check':
             alts = [_SolverAction('bet')]
         elif at == 'fold':
-            alts = [_SolverAction('call')]
+            alts = [_SolverAction('call'), _SolverAction('raise')]
         for alt in alts:
             alt.parent_node = node
         node.actions += alts
@@ -571,7 +573,8 @@ _TREE_STYLE = (
 
 _DRAW_SHORT = {
     'flush_draw': 'FD', 'oesd': 'OESD', 'gutshot': 'GS',
-    'bdfd': 'BDFD', 'bdsd': 'BDSD',
+    'backdoor_fd': 'BFD', 'overcards': 'OC',
+    'bdfd': 'BFD', 'bdsd': 'BDSD',
 }
 
 
@@ -692,9 +695,16 @@ class _ComboTree(QTreeWidget):
         total_w = sum(c['w'] for c in combos)
         total_p = sum(c['prob'] for c in combos)
         made_set  = {c['made'] for c in combos}
-        draws_set = {tuple(c['draws']) for c in combos}
         made_txt = self._hand_label(list(made_set)[0]) if len(made_set) == 1 else '—'
-        draw_txt = self._draw_str(list(draws_set)[0]) if len(draws_set) == 1 else '—'
+        # Union of all draw types across combos in this group
+        all_draws: list = []
+        seen_draws: set = set()
+        for c in combos:
+            for d in c['draws']:
+                if d not in seen_draws:
+                    seen_draws.add(d)
+                    all_draws.append(d)
+        draw_txt = self._draw_str(all_draws) if all_draws else '—'
         label = hand if len(combos) == 1 else f"{hand} ({len(combos)})"
         it = _SortableItem([label, f"{total_w:.1f}", f"{total_p:.1f}%", made_txt, draw_txt])
         f = QFont(); f.setBold(True); f.setPointSize(8)
@@ -745,9 +755,9 @@ class _ComboTree(QTreeWidget):
                 grp.addChild(self._make_leaf(c))
             # Auto-expand single-combo hands (e.g. already fully specific)
             grp.setExpanded(len(gcs) == 1)
-        # Default sort: Cards column by preflop strength (ascending = best first)
+        # Default sort: Made hand strength (ascending = best hand first)
         self.setSortingEnabled(True)
-        self.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+        self.sortByColumn(3, Qt.SortOrder.AscendingOrder)
 
     @staticmethod
     def _pairs_from_items(items) -> List[str]:
@@ -877,6 +887,8 @@ class _ComboPanelWidget(QWidget):
     Selections are keyed by card pair so they survive node/street switches.
     """
 
+    selectionChanged = Signal()   # emitted whenever the Selected set changes
+
     _STREET_ORDER = ['preflop', 'flop', 'turn', 'river']
 
     def __init__(self, parent=None):
@@ -886,9 +898,15 @@ class _ComboPanelWidget(QWidget):
         # First visit inherits from the previous street's kept set.
         # The left pane is dynamically restricted to the previous street's kept set,
         # so you can only select from what was carried forward.
-        self._kept: Dict[Tuple[str, str], Set[Tuple[str, str]]] = {}
+        self._kept: Dict[Tuple[str, str, str], Set[Tuple[str, str]]] = {}
+        # Effective reachable pool per (player, street) — the combos that actually
+        # made it to this street (either from explicit prior selections or cascaded).
+        self._reachable: Dict[Tuple[str, str], Set[Tuple[str, str]]] = {}
         self._current_player: str = ''
         self._current_street: str = 'preflop'
+        self._current_action: str = ''
+        self._prior_action: str = ''    # player's most-recent ancestor action type
+        self._prior_street: str = ''    # street on which that action occurred
         # Ordered display list for the sink table (rebuilt in _populate_selected)
         self._sel_display: List[Dict] = []
         self._setup_ui()
@@ -917,9 +935,10 @@ class _ComboPanelWidget(QWidget):
         bar.addWidget(btn_clear)
         lay.addLayout(bar)
 
-        # Horizontal splitter: left = all combos, right = selected
-        hsplit = QSplitter(Qt.Orientation.Horizontal)
-        hsplit.setStyleSheet("QSplitter::handle { background:#333; width:3px; }")
+        # Three-column layout: left tree | buttons | right tree
+        cols = QHBoxLayout()
+        cols.setContentsMargins(0, 0, 0, 0)
+        cols.setSpacing(2)
 
         # Left pane
         left_w = QWidget()
@@ -932,6 +951,34 @@ class _ComboPanelWidget(QWidget):
         self._all_tree = _SourceComboTree()
         self._all_tree.pair_removed.connect(self._on_pair_removed)
         left_lay.addWidget(self._all_tree)
+
+        _btn_ss = (
+            "QPushButton { background:#2a3a2a; color:#8c8; border:1px solid #484;"
+            " border-radius:3px; padding:4px 6px; font-size:8pt; }"
+            "QPushButton:hover { background:#3a4a3a; }"
+            "QPushButton:pressed { background:#1a2a1a; }"
+        )
+
+        # Middle button column
+        mid_w = QWidget()
+        mid_w.setFixedWidth(44)
+        mid_lay = QVBoxLayout(mid_w)
+        mid_lay.setContentsMargins(2, 0, 2, 0)
+        mid_lay.setSpacing(3)
+        mid_lay.addStretch()
+        for label, tip, slot in [
+            ('>>', "Move all available → Selected",    self._move_all),
+            ('>',  "Move highlighted → Selected",      self._move_highlighted),
+            ('<',  "Move highlighted ← Selected",      self._remove_highlighted),
+            ('<<', "Move all ← Selected (clear)",      self._clear_selection),
+        ]:
+            b = QPushButton(label)
+            b.setToolTip(tip)
+            b.setStyleSheet(_btn_ss)
+            b.clicked.connect(slot)
+            b.setFixedWidth(38)
+            mid_lay.addWidget(b)
+        mid_lay.addStretch()
 
         # Right pane
         right_w = QWidget()
@@ -946,49 +993,58 @@ class _ComboPanelWidget(QWidget):
         self._sel_tree.pair_removed.connect(self._on_pair_removed)
         right_lay.addWidget(self._sel_tree)
 
-        hsplit.addWidget(left_w)
-        hsplit.addWidget(right_w)
-        hsplit.setSizes([220, 220])
-        lay.addWidget(hsplit)
+        cols.addWidget(left_w, stretch=1)
+        cols.addWidget(mid_w)
+        cols.addWidget(right_w, stretch=1)
+        lay.addLayout(cols)
 
     # ── data ──────────────────────────────────────────────────────────────
 
-    def _cur_key(self) -> Tuple[str, str]:
-        return (self._current_player, self._current_street)
+    def _cur_key(self) -> Tuple[str, str, str]:
+        return (self._current_player, self._current_street, self._current_action)
 
     def _prev_kept(self) -> Optional[Set[Tuple[str, str]]]:
-        """The previous street's kept set for the current player.
+        """Return the pool of combos that can reach the current node for this player.
 
-        Returns None when there is no restriction (first street, or previous
-        street has no selections yet), which causes the left pane to show all
-        available combos.  Only returns a non-empty set when the user has
-        explicitly selected combos on the previous street.
+        Uses the player's most recent ancestor action (any street, including same
+        street — e.g. IP bet then called on the same street).
+
+        Priority:
+        1. Explicit user selections for that prior action bucket
+        2. Cached reachable pool for the prior street (cascade fallback)
+        Returns None = no restriction.
         """
-        idx = self._STREET_ORDER.index(self._current_street) \
-            if self._current_street in self._STREET_ORDER else -1
-        if idx <= 1:
-            return None  # preflop or flop — no carry-forward restriction
-        prev = (self._current_player, self._STREET_ORDER[idx - 1])
-        kept = self._kept.get(prev)
-        # Treat empty-or-missing as "no restriction" so an unvisited/empty
-        # previous street never blacks out the current street's left pane.
-        return kept if kept else None
+        if not self._prior_action or not self._prior_street:
+            return None
+
+        # 1. Explicit selection for the prior action on its street
+        key = (self._current_player, self._prior_street, self._prior_action)
+        kept = self._kept.get(key)
+        if kept:
+            return kept
+
+        # 2. Cascade: fall back to whatever was reachable at that street
+        reachable = self._reachable.get((self._current_player, self._prior_street))
+        return reachable if reachable else None
 
     def _cur_kept(self) -> Set[Tuple[str, str]]:
-        """Current street's kept set, initialising from the previous street on first visit."""
+        """Current action's kept set — starts empty; user drags combos in."""
         key = self._cur_key()
         if key not in self._kept:
-            prev = self._prev_kept()
-            self._kept[key] = set(prev) if prev is not None else set()
+            self._kept[key] = set()
         return self._kept[key]
 
     def set_range(self, weights_2d: Optional[List[List[float]]],
                   board_cards: List[str], street: str = 'preflop',
-                  player: str = ''):
+                  player: str = '', action_type: str = '',
+                  prior_action: str = '', prior_street: str = ''):
         from poker_ranges import get_available_combos, classify_holding, HAND_GRID
         self._combos = []
         self._current_player = player
         self._current_street = street
+        self._current_action = action_type
+        self._prior_action  = prior_action
+        self._prior_street  = prior_street
 
         if not weights_2d:
             self._all_tree.clear()
@@ -1017,6 +1073,14 @@ class _ComboPanelWidget(QWidget):
             d['prob'] = d['w'] / total_w * 100 if total_w > 0 else 0
 
         self._combos = raw
+
+        # Cache the effective reachable pool for this (player, street) so later
+        # streets can cascade from it when no explicit selection exists.
+        pool = self._prev_kept()
+        all_pairs = {(c['c1'], c['c2']) for c in raw}
+        reachable = {p for p in all_pairs if p in pool} if pool is not None else all_pairs
+        self._reachable[(player, street)] = reachable
+
         self._populate_all()
         self._populate_selected()
 
@@ -1036,21 +1100,130 @@ class _ComboPanelWidget(QWidget):
         self._sel_tree.populate(self._sel_display)
         n = len(sel)
         self._lbl_sel.setText(f"Selected ({n})")
+        self.selectionChanged.emit()
+
+    def _combos_to_grid(self, pair_set: Set[Tuple[str, str]]) -> Optional[List[List[float]]]:
+        """Convert a set of (c1,c2) pairs to a 13×13 weight grid.
+
+        Each cell = (pairs in set for that hand) / (total combos for that hand).
+        Returns None if pair_set is empty.
+        """
+        if not pair_set:
+            return None
+        from poker_ranges import HAND_GRID_INDEX
+        hand_in: Dict[str, int] = {}
+        hand_tot: Dict[str, int] = {}
+        for c in self._combos:
+            h = c['hand']
+            hand_tot[h] = hand_tot.get(h, 0) + 1
+            if (c['c1'], c['c2']) in pair_set:
+                hand_in[h] = hand_in.get(h, 0) + 1
+        grid = [[0.0] * 13 for _ in range(13)]
+        for h, cnt in hand_in.items():
+            tot = hand_tot.get(h, 0)
+            if tot and h in HAND_GRID_INDEX:
+                r, col = HAND_GRID_INDEX[h]
+                grid[r][col] = cnt / tot
+        return grid
+
+    def selected_grid(self) -> Optional[List[List[float]]]:
+        """Grid for the currently Selected combos. None when nothing selected."""
+        return self._combos_to_grid(self._cur_kept())
+
+    def reachable_grid(self) -> Optional[List[List[float]]]:
+        """Grid for the carry-forward reachable pool (what Available shows).
+
+        Returns None when there is no restriction (all combos reachable),
+        so the caller can fall back to the original entering-range grid.
+        """
+        pool = self._reachable.get((self._current_player, self._current_street))
+        if pool is None:
+            return None
+        all_pairs = {(c['c1'], c['c2']) for c in self._combos}
+        if pool >= all_pairs:          # no restriction — full range
+            return None
+        return self._combos_to_grid(pool)
+
+    # ── helpers ───────────────────────────────────────────────────────────
+
+    def _sync_reachable(self):
+        """Update _reachable[(player, street)] to match the current kept set.
+
+        Called after every modification to _kept so that downstream nodes
+        get an accurate cascade pool even if the user skips re-visiting
+        intermediate streets.
+
+        Only updates for cross-street transitions.  When prior_street ==
+        current_street (same-street carry-forward, e.g. IP bet → IP call),
+        _reachable[(player, street)] is the cascade pool for the current node
+        itself, so overwriting it would cause _prev_kept() to return the
+        newly-selected set as the pool, making the Available pane empty.
+        """
+        if self._prior_street == self._current_street:
+            return   # same-street: _reachable was set correctly by set_range; leave it
+        player, street = self._current_player, self._current_street
+        kept = self._cur_kept()
+        if kept:
+            self._reachable[(player, street)] = frozenset(kept)
+        else:
+            # No explicit selection — reachable = full available pool for this street
+            pool = self._prev_kept()
+            all_pairs = {(c['c1'], c['c2']) for c in self._combos}
+            self._reachable[(player, street)] = (
+                {p for p in all_pairs if p in pool} if pool is not None else all_pairs
+            )
 
     # ── event handlers ────────────────────────────────────────────────────
 
     def _on_pair_dropped(self, c1: str, c2: str):
         self._cur_kept().add((c1, c2))
+        self._sync_reachable()
         self._populate_selected()
         self._populate_all()
 
     def _on_pair_removed(self, c1: str, c2: str):
         self._cur_kept().discard((c1, c2))
+        self._sync_reachable()
         self._populate_selected()
         self._populate_all()
 
     def _clear_selection(self):
         self._cur_kept().clear()
+        self._sync_reachable()
+        self._populate_selected()
+        self._populate_all()
+
+    def _move_all(self):
+        """Move every combo currently shown in Available → Selected."""
+        pool = self._prev_kept()
+        sel = self._cur_kept()
+        base = ([c for c in self._combos if (c['c1'], c['c2']) in pool]
+                if pool is not None else self._combos)
+        for c in base:
+            sel.add((c['c1'], c['c2']))
+        self._sync_reachable()
+        self._populate_selected()
+        self._populate_all()
+
+    def _move_highlighted(self):
+        """Move combos highlighted in the Available tree → Selected."""
+        pairs = self._all_tree._pairs_from_items(self._all_tree.selectedItems())
+        kept = self._cur_kept()
+        for pair in pairs:
+            c1, c2 = pair.split('|', 1)
+            kept.add((c1, c2))
+        self._sync_reachable()
+        self._populate_selected()
+        self._populate_all()
+
+    def _remove_highlighted(self):
+        """Remove combos highlighted in the Selected tree → back to Available."""
+        pairs = self._sel_tree._pairs_from_items(self._sel_tree.selectedItems())
+        kept = self._cur_kept()
+        for pair in pairs:
+            c1, c2 = pair.split('|', 1)
+            kept.discard((c1, c2))
+        self._sync_reachable()
         self._populate_selected()
         self._populate_all()
 
@@ -1296,6 +1469,7 @@ class SolverTreeDialog(QDialog):
         self._nodes: List[_SolverNode] = []
         self._sel_node:   Optional[_SolverNode]   = None
         self._sel_action: Optional[_SolverAction] = None
+        self._swap_preflop:   bool                = False
         self._player_positions: Dict[str, str]    = {}
         self._build_ui()
         self._rebuild()
@@ -1346,6 +1520,19 @@ class SolverTreeDialog(QDialog):
         self._board_edit.setText(' '.join(self._board))
         self._board_edit.editingFinished.connect(self._on_board_edited)
         tb.addWidget(self._board_edit)
+
+        tb.addSpacing(16)
+        self._btn_swap = QPushButton("⇌  IP raises")
+        self._btn_swap.setCheckable(True)
+        self._btn_swap.setToolTip(
+            "Toggle preflop aggressor: OFF = OP raises (default), ON = IP raises")
+        self._btn_swap.setStyleSheet(
+            "QPushButton { background:#2a2a2a; color:#aaa; border:1px solid #555;"
+            " border-radius:4px; padding:4px 10px; font-size:9pt; }"
+            "QPushButton:hover { background:#3a3a3a; }"
+            "QPushButton:checked { background:#1e3a1e; color:#8f8; border-color:#484; }")
+        self._btn_swap.toggled.connect(self._on_swap_toggled)
+        tb.addWidget(self._btn_swap)
 
         tb.addStretch()
         lv.addLayout(tb)
@@ -1405,10 +1592,12 @@ class SolverTreeDialog(QDialog):
 
         # ── bottom: combo panel ───────────────────────────────────────────
         self._combo_panel = _ComboPanelWidget()
+        self._combo_panel.selectionChanged.connect(self._on_combo_selection_changed)
         vsplit.addWidget(self._combo_panel)
         vsplit.setSizes([460, 320])
         vsplit.setStretchFactor(0, 2)
         vsplit.setStretchFactor(1, 1)
+        self._base_grid: Optional[List[List[float]]] = None   # grid before selection overlay
 
     # ── Logic ─────────────────────────────────────────────────────────────
 
@@ -1434,10 +1623,39 @@ class SolverTreeDialog(QDialog):
         if self._sel_node:
             self._on_node(self._sel_node)
 
+    def _on_swap_toggled(self, checked: bool):
+        self._swap_preflop = checked
+        self._rebuild()
+
+    def _effective_actions(self) -> List[Dict]:
+        """Return actions with preflop raiser/caller swapped if _swap_preflop is set."""
+        if not self._swap_preflop:
+            return self._actions
+        # Identify the two players from blind posts
+        sb_player = bb_player = ''
+        for a in self._actions:
+            if a.get('action_type', '').lower() == 'post_sb':
+                sb_player = a.get('player_name', '')
+            elif a.get('action_type', '').lower() == 'post_bb':
+                bb_player = a.get('player_name', '')
+        if not sb_player or not bb_player:
+            return self._actions
+        # Swap player names on non-blind preflop actions only
+        swapped = []
+        for a in self._actions:
+            street = a.get('street', 'preflop').lower()
+            atype  = a.get('action_type', '').lower()
+            if street == 'preflop' and atype not in ('post_sb', 'post_bb'):
+                p = a.get('player_name', '')
+                new_p = bb_player if p == sb_player else (sb_player if p == bb_player else p)
+                a = dict(a, player_name=new_p)
+            swapped.append(a)
+        return swapped
+
     def _rebuild(self):
         self._player_positions = self._infer_positions()
         self._nodes = _build_solver_tree(
-            self._actions, self._hero_name, self._initial_stacks,
+            self._effective_actions(), self._hero_name, self._initial_stacks,
             self._player_positions)
         self._canvas.set_nodes(self._nodes, board=self._board)
 
@@ -1478,7 +1696,11 @@ class SolverTreeDialog(QDialog):
         # Seed: use provided range, or fall back to theoretical opening range
         base: Dict[str, float] = dict(self._current_ranges.get(node.player, {}))
         if not base:
-            _pos_map = {'OP': 'SB', 'IP': 'BB'}
+            # When IP raises preflop, IP uses a BTN open range and OP uses a BB defend range
+            if self._swap_preflop:
+                _pos_map = {'IP': 'BTN', 'OP': 'BB'}
+            else:
+                _pos_map = {'OP': 'SB', 'IP': 'BB'}
             pos = self._player_positions.get(node.player, 'BTN')
             pos = _pos_map.get(pos, pos)
             base = TheoreticalRanges.get_preflop_range(pos, 'open')
@@ -1502,7 +1724,8 @@ class SolverTreeDialog(QDialog):
                 # User manually assigned — override
                 narrower.set_range(dict(a.range_weights))
             elif a.is_actual:
-                _pos_map = {'OP': 'SB', 'IP': 'BB'}
+                _pos_map = ({'IP': 'BTN', 'OP': 'BB'} if self._swap_preflop
+                            else {'OP': 'SB', 'IP': 'BB'})
                 pos = self._player_positions.get(pnode.player, 'BTN')
                 pos = _pos_map.get(pos, pos)
                 if pnode.street == 'preflop' and node.street == 'preflop':
@@ -1536,8 +1759,11 @@ class SolverTreeDialog(QDialog):
             f"({node.street.capitalize()})  "
             f"&nbsp;Pot: <b>${node.pot:.2f}</b>")
         grid = self._entering_range_grid(node)
+        self._base_grid = grid
         self._update_range_panel(grid, node.street)
-        self._combo_panel.set_range(grid, self._board, node.street, node.player)
+        _pat, _pst = self._player_prior_action(node)
+        self._combo_panel.set_range(grid, self._board, node.street, node.player, '',
+                                    _pat, _pst)
 
     def _on_action(self, node: _SolverNode, action: _SolverAction):
         self._sel_node   = node
@@ -1554,14 +1780,52 @@ class SolverTreeDialog(QDialog):
             grid = _range_dict_to_grid(action.range_weights)
         else:
             grid = self._entering_range_grid(node)
-        self._update_range_panel(grid, node.street)
-        self._combo_panel.set_range(grid, self._board, node.street, node.player)
-
-    def _update_range_panel(self, grid: List[List[float]], street: str):
-        """Push a new weight grid into the range panel."""
+        self._base_grid = grid
         self._range_panel.set_weights(grid)
         self._range_panel.set_board(self._board)
+        self._range_panel.set_readonly(node.street != 'preflop')
+        _pat, _pst = self._player_prior_action(node)
+        self._combo_panel.set_range(grid, self._board, node.street, node.player,
+                                    action.action_type, _pat, _pst)
+
+    def _update_range_panel(self, grid: List[List[float]], street: str):
+        """Push a new weight grid into the range panel (node entering-range view)."""
+        self._range_panel.set_weights(grid)
+        self._range_panel.set_board(self._board)
+        # Entering-range view: read-only after preflop (reflects what came in)
         self._range_panel.set_readonly(street != 'preflop')
+
+    def _on_combo_selection_changed(self):
+        """Update the range grid to reflect selection or carry-forward pool."""
+        sel_grid = self._combo_panel.selected_grid()
+        if sel_grid is not None:
+            self._range_panel.set_weights(sel_grid)
+            return
+        pool_grid = self._combo_panel.reachable_grid()
+        if pool_grid is not None:
+            self._range_panel.set_weights(pool_grid)
+        elif self._base_grid is not None:
+            self._range_panel.set_weights(self._base_grid)
+
+    def _player_prior_action(self, node: _SolverNode) -> Tuple[str, str]:
+        """Return (action_type, street) of this player's most recent ancestor action.
+
+        Walks the parent_action chain upward, skipping other players' nodes,
+        until it finds the first node belonging to this player — then returns
+        the action taken there and the street it was on.
+
+        Works both within a street (IP bet → OP raise → IP call: prior = 'bet', 'flop')
+        and across streets (flop-IP-call → turn-IP-check: prior = 'call', 'flop').
+        """
+        act = node.parent_action
+        while act is not None:
+            pnode = act.parent_node
+            if pnode is None:
+                break
+            if pnode.player == node.player:
+                return (act.action_type, pnode.street)
+            act = pnode.parent_action
+        return ('', '')
 
     def _on_range_changed(self, grid: list):
         """Range edited by user — save to selected action."""
@@ -1576,11 +1840,11 @@ class SolverTreeDialog(QDialog):
     def _legal_alts(actual_type: str) -> List[str]:
         """Return legal alternative action types given what the player actually did."""
         return {
-            'bet':   ['check', 'fold'],
-            'check': ['bet'],
-            'call':  ['fold', 'raise'],
-            'raise': ['call', 'fold'],
-            'fold':  ['call'],
+            'bet':   ['check'],           # first aggressor — could have checked
+            'check': ['bet'],             # passive — could have bet
+            'call':  ['fold', 'raise'],   # facing aggression
+            'raise': ['call', 'fold'],    # facing aggression (re-raise)
+            'fold':  ['call', 'raise'],   # facing aggression
         }.get(actual_type, [])
 
     def _rebuild_node_alts(self, node: _SolverNode, actual_type: str):
@@ -1669,9 +1933,12 @@ class SolverTreeDialog(QDialog):
                 action.child = None
             self._extend_next_street(node, action)
         else:
-            # OP checked — add IP response if not already there
-            has_same_st_after = any(n.street == node.street for n in self._nodes[node_idx + 1:])
-            if not has_same_st_after:
+            # OP checked — add IP response if no other player already has a node this street
+            other_has_node = any(
+                n.street == node.street and n.player != node.player
+                for n in self._nodes
+            )
+            if not other_has_node:
                 self._insert_check_response_node(node, action)
 
     def _insert_response_node(self, bet_node: _SolverNode, bet_action: _SolverAction):
