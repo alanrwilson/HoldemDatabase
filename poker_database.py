@@ -83,9 +83,32 @@ class PokerDatabase:
             conditions.append("COALESCE(hp.net_result, 0) <= %s")
             params.append(filters['max_result'])
         if filters.get('showdown'):
-            conditions.append(
-                "EXISTS (SELECT 1 FROM hand_players hp2 "
-                "WHERE hp2.hand_id = h.hand_id AND hp2.final_hand IS NOT NULL)")
+            # Showdown = hand ended with a call (any street) OR river was reached
+            # and the last action was a check (all remaining players checked down).
+            # Also require Hero didn't fold.
+            conditions.append("""
+                EXISTS (
+                    SELECT 1
+                    FROM (
+                        SELECT hx.action_type,
+                               EXISTS (
+                                   SELECT 1 FROM hand_actions hr
+                                   WHERE hr.hand_id = hx.hand_id AND hr.street = 'river'
+                               ) AS has_river
+                        FROM hand_actions hx
+                        WHERE hx.hand_id = h.hand_id
+                        ORDER BY hx.action_sequence DESC
+                        LIMIT 1
+                    ) last_act
+                    WHERE last_act.action_type = 'call'
+                       OR (last_act.action_type = 'check' AND last_act.has_river)
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM hand_actions ha_fold
+                    WHERE ha_fold.hand_id = h.hand_id
+                      AND ha_fold.player_name = 'Hero'
+                      AND ha_fold.action_type = 'fold'
+                )""")
         if filters.get('opp_cards_known'):
             conditions.append(
                 "EXISTS (SELECT 1 FROM hand_players hp3 "
@@ -381,6 +404,48 @@ class HeroAnalysisQuery(PokerDatabase):
             result_category
         """
         return self.execute_query(query, params)
+
+    def get_bet_when_checked_to(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """For each postflop street: opportunities where no prior bet/raise, and how often Hero bets."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_postflop AS (
+            SELECT ha.hand_id, ha.street, ha.action_sequence, ha.action_type
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.street IN ('flop', 'turn', 'river')
+              AND ha.action_type IN ('bet', 'check')
+        ),
+        checked_to AS (
+            SELECT hp2.hand_id, hp2.street, hp2.action_type
+            FROM hero_postflop hp2
+            WHERE NOT EXISTS (
+                SELECT 1 FROM hand_actions ha2
+                WHERE ha2.hand_id = hp2.hand_id
+                  AND ha2.street = hp2.street
+                  AND ha2.action_sequence < hp2.action_sequence
+                  AND ha2.action_type IN ('bet', 'raise')
+            )
+        )
+        SELECT
+            street,
+            COUNT(*) AS opportunities,
+            SUM(CASE WHEN action_type = 'bet' THEN 1 ELSE 0 END) AS bets,
+            ROUND(SUM(CASE WHEN action_type = 'bet' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS bet_pct
+        FROM checked_to
+        GROUP BY street
+        ORDER BY
+            CASE street WHEN 'flop' THEN 1 WHEN 'turn' THEN 2 WHEN 'river' THEN 3 END
+        """
+        return self.execute_query(query, tuple(params))
 
     def get_action_frequencies_by_street(self, filters: Optional[Dict] = None) -> List[Dict]:
         """Get percentage of time Hero took each action on each street."""

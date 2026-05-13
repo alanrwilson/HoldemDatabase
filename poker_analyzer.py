@@ -68,6 +68,7 @@ class DataLoadWorker(QThread):
                 'profit_over_time': hero_q.get_profit_over_time(),
                 'action_patterns': hero_q.get_action_patterns_by_street(),
                 'action_frequencies': hero_q.get_action_frequencies_by_street(),
+                'bet_when_checked': hero_q.get_bet_when_checked_to(),
                 'position_breakdown': hero_q.get_position_breakdown(),
                 'sessions': hero_q.get_session_summary(),
                 'opponent_stats': hero_q.get_opponent_stats(),
@@ -529,6 +530,7 @@ class HandBrowserTab(QWidget):
         self._get_conn_str = connection_string_getter
         self._worker: Optional[QueryWorker] = None
         self._detail_worker: Optional[QueryWorker] = None
+        self._retiring_workers: List[QueryWorker] = []
         self._page = 0
         self._page_size = 20
         self._total_hands = 0
@@ -972,6 +974,7 @@ class RiverAnalysisTab(QWidget):
         self._sort_ascending = True
         self._worker: Optional[QueryWorker] = None
         self._detail_worker: Optional[QueryWorker] = None
+        self._retiring_workers: List[QueryWorker] = []
         self._build_ui()
 
     def _build_ui(self):
@@ -1162,6 +1165,7 @@ class ActionPatternsTab(QWidget):
         super().__init__(parent)
         self._data: list = []
         self._freq_data: list = []
+        self._bwct_data: list = []
         self._build_ui()
 
     def _build_ui(self):
@@ -1176,7 +1180,7 @@ class ActionPatternsTab(QWidget):
         freq_lay.setSpacing(4)
 
         actions_shown = self._ACTIONS
-        cols = ['Street'] + [a.title() for a in actions_shown]
+        cols = ['Street'] + [a.title() for a in actions_shown] + ['Bet%\n(checked to)']
         self._freq_table = QTableWidget(0, len(cols))
         self._freq_table.setHorizontalHeaderLabels(cols)
         self._freq_table.horizontalHeader().setSectionResizeMode(
@@ -1215,13 +1219,14 @@ class ActionPatternsTab(QWidget):
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self._table.setAlternatingRowColors(True)
+        self._table.setAlternatingRowColors(False)
         detail_lay.addWidget(self._table)
         layout.addWidget(detail_box, 1)
 
-    def update_data(self, patterns_data: list, freq_data: list = None):
+    def update_data(self, patterns_data: list, freq_data: list = None, bwct_data: list = None):
         self._data = patterns_data
         self._freq_data = freq_data or []
+        self._bwct_data = bwct_data or []
         self._display_freq()
         self._display(patterns_data)
 
@@ -1238,16 +1243,26 @@ class ActionPatternsTab(QWidget):
             a = row['action_type']
             freq_map.setdefault(s, {})[a] = (int(row['action_count']), float(row['pct']))
 
+        # Build BWCT lookup: {street: bet_pct}
+        bwct_map: dict = {row['street']: float(row['bet_pct']) for row in self._bwct_data}
+
         bold = QFont()
         bold.setBold(True)
-        # Subtle muted tones — readable on dark or light backgrounds
         act_bg = {
-            'bet':   QColor('#2c4a6e'),   # muted blue
-            'check': QColor('#3a3a3a'),   # dark grey
-            'call':  QColor('#2e4a2e'),   # muted green
-            'raise': QColor('#5a3a1a'),   # muted amber
-            'fold':  QColor('#4a2020'),   # muted red
+            'bet':   QColor('#d0e8f8'),
+            'check': QColor('#eeeeee'),
+            'call':  QColor('#d0ecd0'),
+            'raise': QColor('#fde8cc'),
+            'fold':  QColor('#fad8d8'),
         }
+        act_fg = {
+            'bet':   QColor('#1a5276'),
+            'check': QColor('#444444'),
+            'call':  QColor('#1e6b1e'),
+            'raise': QColor('#b34700'),
+            'fold':  QColor('#b71c1c'),
+        }
+        bwct_col = 1 + len(self._ACTIONS)   # index of the BWCT% column
 
         for street in self._STREETS:
             if street not in freq_map:
@@ -1258,7 +1273,8 @@ class ActionPatternsTab(QWidget):
             lbl = QTableWidgetItem(street.title())
             lbl.setFont(bold)
             lbl.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            lbl.setForeground(QColor('#cccccc'))
+            lbl.setForeground(QColor('#222222'))
+            lbl.setBackground(QColor('#e8e8e8'))
             self._freq_table.setItem(r, 0, lbl)
 
             street_data = freq_map[street]
@@ -1267,10 +1283,27 @@ class ActionPatternsTab(QWidget):
                 cell_text = f"{pct:.1f}%  ({count:,})" if count else "—"
                 item = QTableWidgetItem(cell_text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                item.setForeground(QColor('#e0e0e0'))
                 if count:
-                    item.setBackground(act_bg.get(action, QColor('#2a2a2a')))
+                    item.setBackground(act_bg.get(action, QColor('#f5f5f5')))
+                    item.setForeground(act_fg.get(action, QColor('#333333')))
+                else:
+                    item.setBackground(QColor('#f5f5f5'))
+                    item.setForeground(QColor('#bbbbbb'))
                 self._freq_table.setItem(r, col_idx, item)
+
+            # BWCT% column — only for postflop streets
+            if street in bwct_map:
+                bwct_pct = bwct_map[street]
+                bwct_item = QTableWidgetItem(f"{bwct_pct:.1f}%")
+                bwct_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                bwct_item.setBackground(QColor('#e8d8f0'))
+                bwct_item.setForeground(QColor('#6a0dad'))
+            else:
+                bwct_item = QTableWidgetItem("—")
+                bwct_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                bwct_item.setBackground(QColor('#f5f5f5'))
+                bwct_item.setForeground(QColor('#bbbbbb'))
+            self._freq_table.setItem(r, bwct_col, bwct_item)
 
         self._freq_table.resizeRowsToContents()
 
@@ -1304,16 +1337,20 @@ class ActionPatternsTab(QWidget):
             ]
 
             if row['result_category'] == 'Win':
-                bg = QColor('#1a3a1a')
+                bg = QColor('#d4edda')
+                fg = QColor('#1e6b1e')
             elif row['result_category'] == 'Loss':
-                bg = QColor('#3a1a1a')
+                bg = QColor('#fad8d8')
+                fg = QColor('#b71c1c')
             else:
-                bg = QColor('#2a2a1a')
+                bg = QColor('#fff8e1')
+                fg = QColor('#7a5800')
 
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 item.setBackground(bg)
+                item.setForeground(fg)
                 self._table.setItem(r, c, item)
 
 
@@ -1407,6 +1444,7 @@ class PokerAnalyzerGUI(QMainWindow):
         self._db: Optional[PokerDatabase] = None
         self._load_worker: Optional[DataLoadWorker] = None
         self._filter_worker: Optional[QueryWorker] = None
+        self._retiring_workers: List[QueryWorker] = []   # keep GC-unsafe running workers alive
         self._progress: Optional[ProgressDialog] = None
 
         logging.basicConfig(level=logging.INFO,
@@ -1705,7 +1743,8 @@ class PokerAnalyzerGUI(QMainWindow):
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
             ('river_init', lambda: self._river_tab.load_initial()),
             ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'],
-                                                                   data['action_frequencies'])),
+                                                                   data['action_frequencies'],
+                                                                   data.get('bet_when_checked'))),
         ]
         for name, fn in steps:
             try:
@@ -1737,10 +1776,18 @@ class PokerAnalyzerGUI(QMainWindow):
                 'opponent_stats':     hero_q.get_opponent_stats(filters=_filters),
                 'action_patterns':    hero_q.get_action_patterns_by_street(filters=_filters),
                 'action_frequencies': hero_q.get_action_frequencies_by_street(filters=_filters),
+                'bet_when_checked':   hero_q.get_bet_when_checked_to(filters=_filters),
                 'river_summary':      river_q.get_river_summary(filters=_filters),
             }
 
-        # Store on self to keep the thread alive until it finishes.
+        # If a previous filter worker is still running, move it to the retire list
+        # so it isn't GC'd mid-thread (PySide6 segfaults if a running QThread is deleted).
+        if self._filter_worker and self._filter_worker.isRunning():
+            old = self._filter_worker
+            self._retiring_workers.append(old)
+            old.finished.connect(lambda w=old: self._retiring_workers.remove(w)
+                                 if w in self._retiring_workers else None)
+
         self._filter_worker = QueryWorker(run_all_filtered)
         self._filter_worker.resultReady.connect(self._on_filtered_data_loaded)
         self._filter_worker.error.connect(lambda _: None)
@@ -1759,7 +1806,8 @@ class PokerAnalyzerGUI(QMainWindow):
             ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
             ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
             ('patterns',   lambda: self._patterns_tab.update_data(
-                               data['action_patterns'], data['action_frequencies'])),
+                               data['action_patterns'], data['action_frequencies'],
+                               data.get('bet_when_checked'))),
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
         ]
         for name, fn in steps:
