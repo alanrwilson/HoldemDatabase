@@ -67,6 +67,7 @@ class DataLoadWorker(QThread):
                 'starting_hands': hero_q.get_starting_hands_performance(),
                 'profit_over_time': hero_q.get_profit_over_time(),
                 'action_patterns': hero_q.get_action_patterns_by_street(),
+                'action_frequencies': hero_q.get_action_frequencies_by_street(),
                 'position_breakdown': hero_q.get_position_breakdown(),
                 'sessions': hero_q.get_session_summary(),
                 'opponent_stats': hero_q.get_opponent_stats(),
@@ -1154,26 +1155,47 @@ class RiverAnalysisTab(QWidget):
 class ActionPatternsTab(QWidget):
     """Action patterns analysis tab."""
 
+    _ACTIONS   = ['bet', 'check', 'call', 'raise', 'fold']
+    _STREETS   = ['preflop', 'flop', 'turn', 'river']
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._data: list = []
+        self._freq_data: list = []
         self._build_ui()
 
     def _build_ui(self):
+        from PySide6.QtGui import QColor, QFont
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(2, 10, 2, 6)
+        layout.setContentsMargins(6, 8, 6, 6)
+        layout.setSpacing(8)
 
-        # Info
-        info_group = QGroupBox("About")
-        info_layout = QVBoxLayout()
-        info_group.setLayout(info_layout)
-        info_layout.addWidget(QLabel(
-            "This tab shows Hero's action patterns by street, comparing wins vs losses for each action type."))
-        layout.addWidget(info_group)
+        # ── Action frequency summary grid ────────────────────────────────
+        freq_box = QGroupBox("Action Frequency by Street")
+        freq_lay = QVBoxLayout(freq_box)
+        freq_lay.setSpacing(4)
 
-        # Street filter
+        actions_shown = self._ACTIONS
+        cols = ['Street'] + [a.title() for a in actions_shown]
+        self._freq_table = QTableWidget(0, len(cols))
+        self._freq_table.setHorizontalHeaderLabels(cols)
+        self._freq_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
+        self._freq_table.verticalHeader().setVisible(False)
+        self._freq_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._freq_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self._freq_table.setMaximumHeight(140)
+        self._freq_table.setAlternatingRowColors(True)
+        freq_lay.addWidget(self._freq_table)
+        layout.addWidget(freq_box)
+
+        # ── Win/loss detail table ────────────────────────────────────────
+        detail_box = QGroupBox("Win / Loss Breakdown by Action")
+        detail_lay = QVBoxLayout(detail_box)
+        detail_lay.setSpacing(4)
+
         filter_row = QHBoxLayout()
-        filter_row.addWidget(QLabel("Filter by street:"))
+        filter_row.addWidget(QLabel("Street:"))
         self._street_group = QButtonGroup(self)
         for idx, street in enumerate(["All", "preflop", "flop", "turn", "river"]):
             rb = QRadioButton(street.title())
@@ -1183,20 +1205,74 @@ class ActionPatternsTab(QWidget):
             filter_row.addWidget(rb)
         filter_row.addStretch()
         self._street_group.idClicked.connect(self._on_filter_changed)
-        layout.addLayout(filter_row)
+        detail_lay.addLayout(filter_row)
 
-        # Table
-        cols = ["Street", "Action", "Result", "Count", "Avg Result", "Total Result"]
-        self._table = QTableWidget(0, len(cols))
-        self._table.setHorizontalHeaderLabels(cols)
-        self._table.horizontalHeader().setStretchLastSection(True)
+        detail_cols = ["Street", "Action", "Result", "Count", "Avg Result", "Total Result"]
+        self._table = QTableWidget(0, len(detail_cols))
+        self._table.setHorizontalHeaderLabels(detail_cols)
+        self._table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
+        self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        layout.addWidget(self._table)
+        self._table.setAlternatingRowColors(True)
+        detail_lay.addWidget(self._table)
+        layout.addWidget(detail_box, 1)
 
-    def update_data(self, patterns_data: list):
+    def update_data(self, patterns_data: list, freq_data: list = None):
         self._data = patterns_data
+        self._freq_data = freq_data or []
+        self._display_freq()
         self._display(patterns_data)
+
+    def _display_freq(self):
+        from PySide6.QtGui import QColor, QFont
+        self._freq_table.setRowCount(0)
+        if not self._freq_data:
+            return
+
+        # Build lookup: {street: {action: (count, pct)}}
+        freq_map: dict = {}
+        for row in self._freq_data:
+            s = row['street']
+            a = row['action_type']
+            freq_map.setdefault(s, {})[a] = (int(row['action_count']), float(row['pct']))
+
+        bold = QFont()
+        bold.setBold(True)
+        # Subtle muted tones — readable on dark or light backgrounds
+        act_bg = {
+            'bet':   QColor('#2c4a6e'),   # muted blue
+            'check': QColor('#3a3a3a'),   # dark grey
+            'call':  QColor('#2e4a2e'),   # muted green
+            'raise': QColor('#5a3a1a'),   # muted amber
+            'fold':  QColor('#4a2020'),   # muted red
+        }
+
+        for street in self._STREETS:
+            if street not in freq_map:
+                continue
+            r = self._freq_table.rowCount()
+            self._freq_table.insertRow(r)
+
+            lbl = QTableWidgetItem(street.title())
+            lbl.setFont(bold)
+            lbl.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl.setForeground(QColor('#cccccc'))
+            self._freq_table.setItem(r, 0, lbl)
+
+            street_data = freq_map[street]
+            for col_idx, action in enumerate(self._ACTIONS, start=1):
+                count, pct = street_data.get(action, (0, 0.0))
+                cell_text = f"{pct:.1f}%  ({count:,})" if count else "—"
+                item = QTableWidgetItem(cell_text)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                item.setForeground(QColor('#e0e0e0'))
+                if count:
+                    item.setBackground(act_bg.get(action, QColor('#2a2a2a')))
+                self._freq_table.setItem(r, col_idx, item)
+
+        self._freq_table.resizeRowsToContents()
 
     def _on_filter_changed(self, btn_id: int):
         if not self._data:
@@ -1209,6 +1285,7 @@ class ActionPatternsTab(QWidget):
             self._display([r for r in self._data if r['street'] == street])
 
     def _display(self, data: list):
+        from PySide6.QtGui import QColor
         self._table.setRowCount(0)
         if not data:
             return
@@ -1226,19 +1303,17 @@ class ActionPatternsTab(QWidget):
                 f"${float(row['total_result']):.2f}",
             ]
 
-            # Color by result category
             if row['result_category'] == 'Win':
-                bg = '#d4edda'
+                bg = QColor('#1a3a1a')
             elif row['result_category'] == 'Loss':
-                bg = '#f8d7da'
+                bg = QColor('#3a1a1a')
             else:
-                bg = '#fff3cd'
+                bg = QColor('#2a2a1a')
 
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                from PySide6.QtGui import QColor
-                item.setBackground(QColor(bg))
+                item.setBackground(bg)
                 self._table.setItem(r, c, item)
 
 
@@ -1331,6 +1406,7 @@ class PokerAnalyzerGUI(QMainWindow):
         self._connection_string = ""
         self._db: Optional[PokerDatabase] = None
         self._load_worker: Optional[DataLoadWorker] = None
+        self._filter_worker: Optional[QueryWorker] = None
         self._progress: Optional[ProgressDialog] = None
 
         logging.basicConfig(level=logging.INFO,
@@ -1485,6 +1561,9 @@ class PokerAnalyzerGUI(QMainWindow):
         self._river_tab._scenario_tab = self._scenario_tab
         self._river_tab._parent_tabs = self._stack
 
+        # When browser filters change, refresh the patterns tab too
+        self._browser_tab._filter_frame.filtersApplied.connect(self._on_browser_filters_changed)
+
         main_layout.addWidget(self._nav_bar)
         main_layout.addWidget(self._stack)
 
@@ -1625,7 +1704,8 @@ class PokerAnalyzerGUI(QMainWindow):
             ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
             ('river_init', lambda: self._river_tab.load_initial()),
-            ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'])),
+            ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'],
+                                                                   data['action_frequencies'])),
         ]
         for name, fn in steps:
             try:
@@ -1633,6 +1713,60 @@ class PokerAnalyzerGUI(QMainWindow):
             except Exception as e:
                 log.error(f"_on_data_loaded [{name}] failed: {e}", exc_info=True)
                 QMessageBox.warning(self, "Load Warning", f"Error loading '{name}' data:\n{e}")
+
+    def _on_browser_filters_changed(self, filters: dict):
+        """Re-query all summary data using the browser's current filters."""
+        conn_str = self._get_connection_string()
+        if not conn_str:
+            return
+
+        _filters = dict(filters)   # snapshot; closure must not capture a mutable ref
+
+        def run_all_filtered():
+            from poker_database import PokerStatsQuery, HeroAnalysisQuery, RiverAnalysisQuery
+            stats_q = PokerStatsQuery(conn_str)
+            hero_q  = HeroAnalysisQuery(conn_str)
+            river_q = RiverAnalysisQuery(conn_str)
+            return {
+                'overview_stats':     stats_q.get_overall_stats(filters=_filters),
+                'street_stats':       stats_q.get_street_statistics(filters=_filters),
+                'hero_summary':       hero_q.get_hero_summary(filters=_filters),
+                'starting_hands':     hero_q.get_starting_hands_performance(filters=_filters),
+                'position_breakdown': hero_q.get_position_breakdown(filters=_filters),
+                'sessions':           hero_q.get_session_summary(filters=_filters),
+                'opponent_stats':     hero_q.get_opponent_stats(filters=_filters),
+                'action_patterns':    hero_q.get_action_patterns_by_street(filters=_filters),
+                'action_frequencies': hero_q.get_action_frequencies_by_street(filters=_filters),
+                'river_summary':      river_q.get_river_summary(filters=_filters),
+            }
+
+        # Store on self to keep the thread alive until it finishes.
+        self._filter_worker = QueryWorker(run_all_filtered)
+        self._filter_worker.resultReady.connect(self._on_filtered_data_loaded)
+        self._filter_worker.error.connect(lambda _: None)
+        self._filter_worker.start()
+
+    def _on_filtered_data_loaded(self, data: dict):
+        """Apply filtered query results to all summary tabs."""
+        import logging
+        log = logging.getLogger(__name__)
+        steps = [
+            ('overview',   lambda: self._overview_tab.update_data(
+                               data['overview_stats'], data['street_stats'])),
+            ('hero',       lambda: self._hero_tab.update_data(
+                               data['hero_summary'], data['starting_hands'])),
+            ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
+            ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
+            ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('patterns',   lambda: self._patterns_tab.update_data(
+                               data['action_patterns'], data['action_frequencies'])),
+            ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
+        ]
+        for name, fn in steps:
+            try:
+                fn()
+            except Exception as e:
+                log.error(f"_on_filtered_data_loaded [{name}] failed: {e}", exc_info=True)
 
     def _on_load_error(self, message: str):
         if self._progress:

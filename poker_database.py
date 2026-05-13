@@ -42,330 +42,6 @@ class PokerDatabase:
             self.logger.error(f"Query execution failed: {e}")
             return []
 
-
-class PokerStatsQuery(PokerDatabase):
-    """Queries for overall poker statistics."""
-
-    def get_overall_stats(self, start_date: Optional[datetime] = None,
-                         end_date: Optional[datetime] = None) -> Dict:
-        """Get overall poker statistics."""
-
-        date_filter = ""
-        params = []
-
-        if start_date and end_date:
-            if start_date > end_date:
-                start_date, end_date = end_date, start_date
-            date_filter = "AND h.game_timestamp BETWEEN %s AND %s"
-            params = [start_date, end_date]
-
-        query = f"""
-        SELECT
-            COUNT(DISTINCT h.hand_id) as total_hands,
-            COUNT(DISTINCT CASE WHEN hp.player_name = 'Hero' THEN h.hand_id END) as hero_hands,
-            ROUND(SUM(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE 0 END), 2) as total_profit,
-            ROUND(AVG(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE NULL END), 2) as avg_profit_per_hand,
-            ROUND(AVG(h.pot_size), 2) as avg_pot_size,
-            COUNT(DISTINCT h.table_name) as tables_played,
-            MIN(h.game_timestamp) as first_hand,
-            MAX(h.game_timestamp) as last_hand
-        FROM hands h
-        LEFT JOIN hand_players hp ON h.hand_id = hp.hand_id
-        WHERE 1=1 {date_filter}
-        """
-
-        rows = self.execute_query(query, tuple(params))
-        if not rows:
-            return {}
-
-        row = rows[0]
-        return {
-            'total_hands': int(row.get('total_hands') or 0),
-            'hero_hands': int(row.get('hero_hands') or 0),
-            'total_profit': float(row.get('total_profit') or 0),
-            'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
-            'avg_pot_size': float(row.get('avg_pot_size') or 0),
-            'tables_played': int(row.get('tables_played') or 0),
-            'first_hand': row.get('first_hand'),
-            'last_hand': row.get('last_hand')
-        }
-
-    def get_street_statistics(self) -> List[Dict]:
-        """Get statistics by street where Hero acted."""
-        query = """
-        WITH hero_actions AS (
-            SELECT
-                h.hand_id,
-                hp.net_result,
-                ha.street,
-                ha.action_type,
-                ROW_NUMBER() OVER (PARTITION BY h.hand_id ORDER BY ha.action_sequence DESC) as last_action
-            FROM hands h
-            JOIN hand_players hp ON h.hand_id = hp.hand_id
-            JOIN hand_actions ha ON h.hand_id = ha.hand_id
-            WHERE hp.player_name = 'Hero' AND ha.player_name = 'Hero'
-        )
-        SELECT
-            street,
-            COUNT(*) as hands,
-            COUNT(CASE WHEN net_result > 0 THEN 1 END) as wins,
-            COUNT(CASE WHEN net_result < 0 THEN 1 END) as losses,
-            ROUND(SUM(net_result), 2) as total_result,
-            ROUND(AVG(net_result), 2) as avg_result
-        FROM hero_actions
-        WHERE last_action = 1
-        GROUP BY street
-        ORDER BY
-            CASE street
-                WHEN 'preflop' THEN 1
-                WHEN 'flop' THEN 2
-                WHEN 'turn' THEN 3
-                WHEN 'river' THEN 4
-                ELSE 5
-            END
-        """
-        return self.execute_query(query)
-
-
-class HeroAnalysisQuery(PokerDatabase):
-    """Queries for Hero-specific analysis."""
-
-    def get_hero_summary(self) -> Dict:
-        """Get Hero's overall performance summary."""
-        query = """
-        SELECT
-            COUNT(*) as total_hands,
-            COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) as winning_hands,
-            COUNT(CASE WHEN COALESCE(hero_net_result, 0) < 0 THEN 1 END) as losing_hands,
-            COUNT(CASE WHEN COALESCE(hero_net_result, 0) = 0 THEN 1 END) as break_even_hands,
-            ROUND(SUM(COALESCE(hero_net_result, 0)), 2) as total_profit,
-            ROUND(AVG(COALESCE(hero_net_result, 0)), 2) as avg_profit_per_hand,
-            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) / NULLIF(COUNT(*), 0), 1) as win_rate,
-            MAX(COALESCE(hero_net_result, 0)) as biggest_win,
-            MIN(COALESCE(hero_net_result, 0)) as biggest_loss
-        FROM hero_hands
-        """
-
-        rows = self.execute_query(query)
-        if not rows:
-            return {}
-
-        row = rows[0]
-        return {
-            'total_hands': int(row.get('total_hands') or 0),
-            'winning_hands': int(row.get('winning_hands') or 0),
-            'losing_hands': int(row.get('losing_hands') or 0),
-            'break_even_hands': int(row.get('break_even_hands') or 0),
-            'total_profit': float(row.get('total_profit') or 0),
-            'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
-            'win_rate': float(row.get('win_rate') or 0),
-            'biggest_win': float(row.get('biggest_win') or 0),
-            'biggest_loss': float(row.get('biggest_loss') or 0)
-        }
-
-    def get_starting_hands_performance(self, limit: int = 20) -> List[Dict]:
-        """Get performance by starting hand."""
-        query = f"""
-        SELECT
-            hole_cards,
-            COUNT(*) as hands_played,
-            COUNT(CASE WHEN hero_net_result > 0 THEN 1 END) as wins,
-            ROUND(SUM(hero_net_result), 2) as total_profit,
-            ROUND(AVG(hero_net_result), 2) as avg_profit,
-            ROUND(100.0 * COUNT(CASE WHEN hero_net_result > 0 THEN 1 END) / COUNT(*), 1) as win_rate
-        FROM hero_hands
-        WHERE hole_cards IS NOT NULL AND hole_cards != ''
-        GROUP BY hole_cards
-        HAVING COUNT(*) >= 3
-        ORDER BY total_profit DESC
-        LIMIT {limit}
-        """
-        return self.execute_query(query)
-
-    def get_profit_over_time(self, period: str = 'day') -> List[Dict]:
-        """Get cumulative profit over time."""
-        if period == 'day':
-            date_trunc = 'day'
-        elif period == 'week':
-            date_trunc = 'week'
-        elif period == 'month':
-            date_trunc = 'month'
-        else:
-            date_trunc = 'day'
-
-        query = f"""
-        SELECT
-            DATE_TRUNC('{date_trunc}', game_timestamp) as period,
-            COUNT(*) as hands,
-            ROUND(SUM(hero_net_result), 2) as profit,
-            ROUND(SUM(SUM(hero_net_result)) OVER (ORDER BY DATE_TRUNC('{date_trunc}', game_timestamp)), 2) as cumulative_profit
-        FROM hero_hands
-        GROUP BY DATE_TRUNC('{date_trunc}', game_timestamp)
-        ORDER BY period
-        """
-        return self.execute_query(query)
-
-    def get_action_patterns_by_street(self) -> List[Dict]:
-        """Get Hero's action patterns by street with win/loss breakdown."""
-        query = """
-        WITH hero_street_actions AS (
-            SELECT
-                h.hand_id,
-                ha.street,
-                ha.action_type,
-                hp.net_result,
-                CASE
-                    WHEN hp.net_result > 0 THEN 'Win'
-                    WHEN hp.net_result < 0 THEN 'Loss'
-                    ELSE 'Push'
-                END as result_category
-            FROM hands h
-            JOIN hand_players hp ON h.hand_id = hp.hand_id
-            JOIN hand_actions ha ON h.hand_id = ha.hand_id AND ha.player_name = 'Hero'
-            WHERE hp.player_name = 'Hero'
-        )
-        SELECT
-            street,
-            action_type,
-            result_category,
-            COUNT(*) as action_count,
-            ROUND(AVG(net_result), 2) as avg_result,
-            ROUND(SUM(net_result), 2) as total_result
-        FROM hero_street_actions
-        GROUP BY street, action_type, result_category
-        ORDER BY
-            CASE street
-                WHEN 'preflop' THEN 1
-                WHEN 'flop' THEN 2
-                WHEN 'turn' THEN 3
-                WHEN 'river' THEN 4
-                ELSE 5
-            END,
-            action_type,
-            result_category
-        """
-        return self.execute_query(query)
-
-
-    def get_position_breakdown(self) -> List[Dict]:
-        """Get Hero's P&L broken down by position."""
-        query = """
-        WITH positioned AS (
-            SELECT
-                hp.net_result,
-                CASE (hp.seat_number - h.button_seat + h.total_players) % h.total_players
-                    WHEN 0 THEN 'BTN'
-                    WHEN 1 THEN 'SB'
-                    WHEN 2 THEN 'BB'
-                    WHEN 3 THEN 'UTG'
-                    WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
-                    WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
-                    WHEN 6 THEN 'LJ'
-                    WHEN 7 THEN 'CO'
-                    ELSE 'UTG'
-                END AS position,
-                MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players) AS pos_steps
-            FROM hand_players hp
-            JOIN hands h ON h.hand_id = hp.hand_id
-            WHERE hp.player_name = 'Hero'
-        )
-        SELECT
-            position,
-            COUNT(*) AS hands,
-            COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END) AS wins,
-            ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
-            ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit,
-            ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
-                  / NULLIF(COUNT(*), 0), 1) AS win_rate
-        FROM positioned
-        GROUP BY position
-        ORDER BY MIN(pos_steps)
-        """
-        return self.execute_query(query)
-
-    def get_session_summary(self, session_gap_hours: int = 4) -> List[Dict]:
-        """Group hands into sessions and summarise P&L per session."""
-        query = f"""
-        WITH hero_ordered AS (
-            SELECT hand_id, game_timestamp, hero_net_result
-            FROM hero_hands
-            ORDER BY game_timestamp
-        ),
-        with_prev AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
-                LAG(game_timestamp) OVER (ORDER BY game_timestamp) AS prev_ts
-            FROM hero_ordered
-        ),
-        session_starts AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
-                CASE
-                    WHEN prev_ts IS NULL
-                      OR game_timestamp - prev_ts > INTERVAL '{session_gap_hours} hours'
-                    THEN 1 ELSE 0
-                END AS is_new_session
-            FROM with_prev
-        ),
-        with_session_id AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
-                SUM(is_new_session) OVER (
-                    ORDER BY game_timestamp
-                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-                ) AS session_id
-            FROM session_starts
-        )
-        SELECT
-            session_id,
-            MIN(game_timestamp) AS session_start,
-            MAX(game_timestamp) AS session_end,
-            COUNT(*) AS hands,
-            COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) AS wins,
-            ROUND(SUM(COALESCE(hero_net_result, 0)), 2) AS total_profit,
-            ROUND(AVG(COALESCE(hero_net_result, 0)), 2) AS avg_profit
-        FROM with_session_id
-        GROUP BY session_id
-        ORDER BY session_start DESC
-        """
-        return self.execute_query(query)
-
-    def get_opponent_stats(self, min_hands: int = 5) -> List[Dict]:
-        """Get Hero's P&L stats against each opponent (min_hands together)."""
-        query = """
-        SELECT
-            hp_opp.player_name AS opponent,
-            COUNT(DISTINCT hp_opp.hand_id) AS hands_together,
-            COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END) AS hero_wins,
-            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END)
-                  / NULLIF(COUNT(*), 0), 1) AS hero_win_rate,
-            ROUND(SUM(COALESCE(hp_hero.net_result, 0)), 2) AS hero_profit_vs,
-            ROUND(AVG(COALESCE(hp_hero.net_result, 0)), 2) AS hero_avg_vs
-        FROM hand_players hp_opp
-        JOIN hand_players hp_hero
-            ON hp_hero.hand_id = hp_opp.hand_id
-           AND hp_hero.player_name = 'Hero'
-        WHERE hp_opp.player_name != 'Hero'
-        GROUP BY hp_opp.player_name
-        HAVING COUNT(DISTINCT hp_opp.hand_id) >= %s
-        ORDER BY hands_together DESC
-        """
-        return self.execute_query(query, (min_hands,))
-
-
-class HandBrowserQuery(PokerDatabase):
-    """Queries for browsing individual hands."""
-
-    SORT_MAP = {
-        'date': 'h.game_timestamp',
-        'blinds': 'h.big_blind',
-        'hole_cards': 'hp.hole_cards',
-        'board': 'h.board_cards',
-        'result': 'COALESCE(hp.net_result, 0)',
-        'pot_size': 'h.pot_size',
-        'players': 'h.total_players',
-        'type': 'result_type',
-        'position': 'hero_position',
-        'notes': 'CASE WHEN hn.hand_id IS NOT NULL THEN 1 ELSE 0 END',
-    }
-
     _POSITION_EXPR = """
         CASE MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players)
             WHEN 0 THEN 'BTN'
@@ -383,7 +59,8 @@ class HandBrowserQuery(PokerDatabase):
     @staticmethod
     def _build_filter_conditions(filters: Optional[Dict] = None):
         """Build WHERE conditions and params from a filters dict.
-        Returns (conditions_list, params_list)."""
+        Returns (conditions_list, params_list).
+        All conditions reference table aliases h (hands) and hp (hand_players)."""
         conditions = ["hp.player_name = 'Hero'"]
         params = []
         if not filters:
@@ -428,18 +105,14 @@ class HandBrowserQuery(PokerDatabase):
             r2 = "SUBSTRING(hp.hole_cards, 4, 1)"
             s2 = "SUBSTRING(hp.hole_cards, 5, 1)"
             broadway = "ANY(ARRAY['T','J','Q','K','A'])"
-            rnk = "STRPOS('23456789TJQKA', {r})"
             if cat == 'Pocket Pairs':
                 conditions.append(f"{r1} = {r2} AND hp.hole_cards IS NOT NULL")
             elif cat == 'Premium Pairs (AA-QQ)':
-                conditions.append(
-                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['A','K','Q'])")
+                conditions.append(f"{r1} = {r2} AND {r1} = ANY(ARRAY['A','K','Q'])")
             elif cat == 'Medium Pairs (JJ-77)':
-                conditions.append(
-                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['J','T','9','8','7'])")
+                conditions.append(f"{r1} = {r2} AND {r1} = ANY(ARRAY['J','T','9','8','7'])")
             elif cat == 'Small Pairs (66-22)':
-                conditions.append(
-                    f"{r1} = {r2} AND {r1} = ANY(ARRAY['6','5','4','3','2'])")
+                conditions.append(f"{r1} = {r2} AND {r1} = ANY(ARRAY['6','5','4','3','2'])")
             elif cat == 'Suited':
                 conditions.append(f"{s1} = {s2} AND {r1} != {r2}")
             elif cat == 'Suited Connectors':
@@ -447,11 +120,9 @@ class HandBrowserQuery(PokerDatabase):
                     f"{s1} = {s2} AND {r1} != {r2} AND "
                     f"ABS(STRPOS('23456789TJQKA', {r1}) - STRPOS('23456789TJQKA', {r2})) = 1")
             elif cat == 'Suited Aces':
-                conditions.append(
-                    f"{s1} = {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
+                conditions.append(f"{s1} = {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
             elif cat == 'Suited Kings':
-                conditions.append(
-                    f"{s1} = {s2} AND ({r1} = 'K' OR {r2} = 'K') AND {r1} != {r2}")
+                conditions.append(f"{s1} = {s2} AND ({r1} = 'K' OR {r2} = 'K') AND {r1} != {r2}")
             elif cat == 'Broadway Suited':
                 conditions.append(
                     f"{s1} = {s2} AND {r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
@@ -464,12 +135,10 @@ class HandBrowserQuery(PokerDatabase):
                 conditions.append(
                     f"{s1} != {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
             elif cat == 'Broadway':
-                conditions.append(
-                    f"{r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
+                conditions.append(f"{r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
         pos = filters.get('hero_position', '')
         if pos and pos != 'Any':
-            conditions.append(
-                f"({HandBrowserQuery._POSITION_EXPR.strip()}) = %s")
+            conditions.append(f"({PokerDatabase._POSITION_EXPR.strip()}) = %s")
             params.append(pos)
         result = filters.get('result', '')
         if result == 'Won':
@@ -477,7 +146,6 @@ class HandBrowserQuery(PokerDatabase):
         elif result == 'Lost':
             conditions.append("COALESCE(hp.net_result, 0) < 0")
         elif result == 'PFF':
-            # Hero folded preflop without investing (net result = 0)
             conditions.append(
                 "COALESCE(hp.net_result, 0) = 0 AND hp.final_hand IS NULL "
                 "AND EXISTS (SELECT 1 FROM hand_actions ha "
@@ -491,6 +159,402 @@ class HandBrowserQuery(PokerDatabase):
         elif num_players == '6+':
             conditions.append("h.max_players > 6")
         return conditions, params
+
+
+class PokerStatsQuery(PokerDatabase):
+    """Queries for overall poker statistics."""
+
+    def get_overall_stats(self, filters: Optional[Dict] = None) -> Dict:
+        """Get overall poker statistics."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        # For overall stats we want all hands, not just Hero's; use the hero filter
+        # only to identify which player is Hero for profit aggregation.
+        # Build date/result conditions without the player restriction.
+        date_cond = ""
+        date_params = []
+        if filters:
+            start_date = filters.get('start_date')
+            end_date   = filters.get('end_date')
+            if start_date and end_date and start_date > end_date:
+                start_date, end_date = end_date, start_date
+            if start_date:
+                date_cond += " AND h.game_timestamp >= %s"
+                date_params.append(start_date)
+            if end_date:
+                date_cond += " AND h.game_timestamp <= %s"
+                date_params.append(end_date)
+
+        # Hero-scoped conditions for the profit/hand-count sub-expressions
+        hero_where_clause = " AND ".join(where_conditions)
+
+        query = f"""
+        SELECT
+            COUNT(DISTINCT h.hand_id) as total_hands,
+            COUNT(DISTINCT CASE WHEN hp.player_name = 'Hero' THEN h.hand_id END) as hero_hands,
+            ROUND(SUM(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE 0 END), 2) as total_profit,
+            ROUND(AVG(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE NULL END), 2) as avg_profit_per_hand,
+            ROUND(AVG(h.pot_size), 2) as avg_pot_size,
+            COUNT(DISTINCT h.table_name) as tables_played,
+            MIN(h.game_timestamp) as first_hand,
+            MAX(h.game_timestamp) as last_hand
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {hero_where_clause}
+        """
+
+        rows = self.execute_query(query, tuple(params))
+        if not rows:
+            return {}
+
+        row = rows[0]
+        return {
+            'total_hands': int(row.get('total_hands') or 0),
+            'hero_hands': int(row.get('hero_hands') or 0),
+            'total_profit': float(row.get('total_profit') or 0),
+            'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
+            'avg_pot_size': float(row.get('avg_pot_size') or 0),
+            'tables_played': int(row.get('tables_played') or 0),
+            'first_hand': row.get('first_hand'),
+            'last_hand': row.get('last_hand')
+        }
+
+    def get_street_statistics(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get statistics by street where Hero acted."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        WITH hero_actions AS (
+            SELECT
+                h.hand_id,
+                hp.net_result,
+                ha.street,
+                ha.action_type,
+                ROW_NUMBER() OVER (PARTITION BY h.hand_id ORDER BY ha.action_sequence DESC) as last_action
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            JOIN hand_actions ha ON h.hand_id = ha.hand_id
+            WHERE {where_clause} AND ha.player_name = 'Hero'
+        )
+        SELECT
+            street,
+            COUNT(*) as hands,
+            COUNT(CASE WHEN net_result > 0 THEN 1 END) as wins,
+            COUNT(CASE WHEN net_result < 0 THEN 1 END) as losses,
+            ROUND(SUM(net_result), 2) as total_result,
+            ROUND(AVG(net_result), 2) as avg_result
+        FROM hero_actions
+        WHERE last_action = 1
+        GROUP BY street
+        ORDER BY
+            CASE street
+                WHEN 'preflop' THEN 1
+                WHEN 'flop' THEN 2
+                WHEN 'turn' THEN 3
+                WHEN 'river' THEN 4
+                ELSE 5
+            END
+        """
+        return self.execute_query(query, tuple(params))
+
+
+class HeroAnalysisQuery(PokerDatabase):
+    """Queries for Hero-specific analysis."""
+
+    def get_hero_summary(self, filters: Optional[Dict] = None) -> Dict:
+        """Get Hero's overall performance summary."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        SELECT
+            COUNT(*) as total_hands,
+            COUNT(CASE WHEN COALESCE(hp.net_result, 0) > 0 THEN 1 END) as winning_hands,
+            COUNT(CASE WHEN COALESCE(hp.net_result, 0) < 0 THEN 1 END) as losing_hands,
+            COUNT(CASE WHEN COALESCE(hp.net_result, 0) = 0 THEN 1 END) as break_even_hands,
+            ROUND(SUM(COALESCE(hp.net_result, 0)), 2) as total_profit,
+            ROUND(AVG(COALESCE(hp.net_result, 0)), 2) as avg_profit_per_hand,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp.net_result, 0) > 0 THEN 1 END) / NULLIF(COUNT(*), 0), 1) as win_rate,
+            MAX(COALESCE(hp.net_result, 0)) as biggest_win,
+            MIN(COALESCE(hp.net_result, 0)) as biggest_loss
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {where_clause}
+        """
+
+        rows = self.execute_query(query, tuple(params))
+        if not rows:
+            return {}
+
+        row = rows[0]
+        return {
+            'total_hands': int(row.get('total_hands') or 0),
+            'winning_hands': int(row.get('winning_hands') or 0),
+            'losing_hands': int(row.get('losing_hands') or 0),
+            'break_even_hands': int(row.get('break_even_hands') or 0),
+            'total_profit': float(row.get('total_profit') or 0),
+            'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
+            'win_rate': float(row.get('win_rate') or 0),
+            'biggest_win': float(row.get('biggest_win') or 0),
+            'biggest_loss': float(row.get('biggest_loss') or 0)
+        }
+
+    def get_starting_hands_performance(self, limit: int = 20, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get performance by starting hand."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        SELECT
+            hp.hole_cards,
+            COUNT(*) as hands_played,
+            COUNT(CASE WHEN hp.net_result > 0 THEN 1 END) as wins,
+            ROUND(SUM(hp.net_result), 2) as total_profit,
+            ROUND(AVG(hp.net_result), 2) as avg_profit,
+            ROUND(100.0 * COUNT(CASE WHEN hp.net_result > 0 THEN 1 END) / COUNT(*), 1) as win_rate
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {where_clause} AND hp.hole_cards IS NOT NULL AND hp.hole_cards != ''
+        GROUP BY hp.hole_cards
+        HAVING COUNT(*) >= 3
+        ORDER BY total_profit DESC
+        LIMIT {limit}
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_profit_over_time(self, period: str = 'day', filters: Optional[Dict] = None) -> List[Dict]:
+        """Get cumulative profit over time."""
+        if period not in ('day', 'week', 'month'):
+            period = 'day'
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        SELECT
+            DATE_TRUNC('{period}', h.game_timestamp) as period,
+            COUNT(*) as hands,
+            ROUND(SUM(hp.net_result), 2) as profit,
+            ROUND(SUM(SUM(hp.net_result)) OVER (ORDER BY DATE_TRUNC('{period}', h.game_timestamp)), 2) as cumulative_profit
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        WHERE {where_clause}
+        GROUP BY DATE_TRUNC('{period}', h.game_timestamp)
+        ORDER BY period
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_action_patterns_by_street(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get Hero's action patterns by street with win/loss breakdown."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH hero_street_actions AS (
+            SELECT
+                h.hand_id,
+                ha.street,
+                ha.action_type,
+                hp.net_result,
+                CASE
+                    WHEN hp.net_result > 0 THEN 'Win'
+                    WHEN hp.net_result < 0 THEN 'Loss'
+                    ELSE 'Push'
+                END as result_category
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            JOIN hand_actions ha ON h.hand_id = ha.hand_id AND ha.player_name = 'Hero'
+            WHERE {where_clause}
+        )
+        SELECT
+            street,
+            action_type,
+            result_category,
+            COUNT(*) as action_count,
+            ROUND(AVG(net_result), 2) as avg_result,
+            ROUND(SUM(net_result), 2) as total_result
+        FROM hero_street_actions
+        GROUP BY street, action_type, result_category
+        ORDER BY
+            CASE street
+                WHEN 'preflop' THEN 1
+                WHEN 'flop' THEN 2
+                WHEN 'turn' THEN 3
+                WHEN 'river' THEN 4
+                ELSE 5
+            END,
+            action_type,
+            result_category
+        """
+        return self.execute_query(query, params)
+
+    def get_action_frequencies_by_street(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get percentage of time Hero took each action on each street."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_actions AS (
+            SELECT
+                ha.street,
+                ha.action_type,
+                COUNT(*) AS action_count
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.action_type NOT IN ('post_sb', 'post_bb', 'post_ante')
+            GROUP BY ha.street, ha.action_type
+        ),
+        street_totals AS (
+            SELECT street, SUM(action_count) AS total
+            FROM hero_actions
+            GROUP BY street
+        )
+        SELECT
+            ha.street,
+            ha.action_type,
+            ha.action_count,
+            st.total AS street_total,
+            ROUND(ha.action_count * 100.0 / st.total, 1) AS pct
+        FROM hero_actions ha
+        JOIN street_totals st ON ha.street = st.street
+        ORDER BY
+            CASE ha.street
+                WHEN 'preflop' THEN 1
+                WHEN 'flop'    THEN 2
+                WHEN 'turn'    THEN 3
+                WHEN 'river'   THEN 4
+                ELSE 5
+            END,
+            ha.action_count DESC
+        """
+        return self.execute_query(query, params)
+
+    def get_position_breakdown(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get Hero's P&L broken down by position."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        WITH positioned AS (
+            SELECT
+                hp.net_result,
+                CASE MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players)
+                    WHEN 0 THEN 'BTN'
+                    WHEN 1 THEN 'SB'
+                    WHEN 2 THEN 'BB'
+                    WHEN 3 THEN 'UTG'
+                    WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
+                    WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
+                    WHEN 6 THEN 'LJ'
+                    WHEN 7 THEN 'CO'
+                    ELSE 'UTG'
+                END AS position,
+                MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players) AS pos_steps
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        )
+        SELECT
+            position,
+            COUNT(*) AS hands,
+            COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END) AS wins,
+            ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
+            ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
+                  / NULLIF(COUNT(*), 0), 1) AS win_rate
+        FROM positioned
+        GROUP BY position
+        ORDER BY MIN(pos_steps)
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_session_summary(self, session_gap_hours: int = 4, filters: Optional[Dict] = None) -> List[Dict]:
+        """Group hands into sessions and summarise P&L per session."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        WITH hero_ordered AS (
+            SELECT h.hand_id, h.game_timestamp, hp.net_result AS hero_net_result
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+            ORDER BY h.game_timestamp
+        ),
+        with_prev AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                LAG(game_timestamp) OVER (ORDER BY game_timestamp) AS prev_ts
+            FROM hero_ordered
+        ),
+        session_starts AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                CASE
+                    WHEN prev_ts IS NULL
+                      OR game_timestamp - prev_ts > INTERVAL '{session_gap_hours} hours'
+                    THEN 1 ELSE 0
+                END AS is_new_session
+            FROM with_prev
+        ),
+        with_session_id AS (
+            SELECT hand_id, game_timestamp, hero_net_result,
+                SUM(is_new_session) OVER (
+                    ORDER BY game_timestamp
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                ) AS session_id
+            FROM session_starts
+        )
+        SELECT
+            session_id,
+            MIN(game_timestamp) AS session_start,
+            MAX(game_timestamp) AS session_end,
+            COUNT(*) AS hands,
+            COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) AS wins,
+            ROUND(SUM(COALESCE(hero_net_result, 0)), 2) AS total_profit,
+            ROUND(AVG(COALESCE(hero_net_result, 0)), 2) AS avg_profit
+        FROM with_session_id
+        GROUP BY session_id
+        ORDER BY session_start DESC
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_opponent_stats(self, min_hands: int = 5, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get Hero's P&L stats against each opponent (min_hands together)."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        SELECT
+            hp_opp.player_name AS opponent,
+            COUNT(DISTINCT hp_opp.hand_id) AS hands_together,
+            COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END) AS hero_wins,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END)
+                  / NULLIF(COUNT(*), 0), 1) AS hero_win_rate,
+            ROUND(SUM(COALESCE(hp_hero.net_result, 0)), 2) AS hero_profit_vs,
+            ROUND(AVG(COALESCE(hp_hero.net_result, 0)), 2) AS hero_avg_vs
+        FROM hands h
+        JOIN hand_players hp ON h.hand_id = hp.hand_id
+        JOIN hand_players hp_hero ON hp_hero.hand_id = h.hand_id AND hp_hero.player_name = 'Hero'
+        JOIN hand_players hp_opp  ON hp_opp.hand_id  = h.hand_id AND hp_opp.player_name != 'Hero'
+        WHERE {where_clause}
+        GROUP BY hp_opp.player_name
+        HAVING COUNT(DISTINCT h.hand_id) >= %s
+        ORDER BY hands_together DESC
+        """
+        return self.execute_query(query, tuple(params) + (min_hands,))
+
+
+class HandBrowserQuery(PokerDatabase):
+    """Queries for browsing individual hands."""
+
+    SORT_MAP = {
+        'date': 'h.game_timestamp',
+        'blinds': 'h.big_blind',
+        'hole_cards': 'hp.hole_cards',
+        'board': 'h.board_cards',
+        'result': 'COALESCE(hp.net_result, 0)',
+        'pot_size': 'h.pot_size',
+        'players': 'h.total_players',
+        'type': 'result_type',
+        'position': 'hero_position',
+        'notes': 'CASE WHEN hn.hand_id IS NOT NULL THEN 1 ELSE 0 END',
+    }
 
     def get_hands_list(self, limit: int = 100, offset: int = 0,
                        filters: Optional[Dict] = None,
@@ -633,9 +697,11 @@ class HandBrowserQuery(PokerDatabase):
 class RiverAnalysisQuery(PokerDatabase):
     """Queries for river hand analysis."""
 
-    def get_river_summary(self) -> Dict:
+    def get_river_summary(self, filters: Optional[Dict] = None) -> Dict:
         """Get summary of Hero's river performance."""
-        query = """
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
         WITH river_hands AS (
             SELECT
                 h.hand_id,
@@ -649,7 +715,7 @@ class RiverAnalysisQuery(PokerDatabase):
                 ) as went_to_showdown
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
-            WHERE hp.player_name = 'Hero'
+            WHERE {where_clause}
                 AND LENGTH(h.board_cards) - LENGTH(REPLACE(h.board_cards, ',', '')) = 4
         )
         SELECT
@@ -663,7 +729,7 @@ class RiverAnalysisQuery(PokerDatabase):
         FROM river_hands
         """
 
-        rows = self.execute_query(query)
+        rows = self.execute_query(query, tuple(params))
         if not rows:
             return {}
 
