@@ -447,6 +447,194 @@ class HeroAnalysisQuery(PokerDatabase):
         """
         return self.execute_query(query, tuple(params))
 
+    def get_cbet_stats(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Continuation bet stats per postflop street after Hero raised preflop.
+        Opportunity = Hero's first action on that street was bet or check (no prior aggression).
+        Cbet = Hero's first action was a bet."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_pf_raiser AS (
+            SELECT DISTINCT ha.hand_id
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.street = 'preflop'
+              AND ha.action_type = 'raise'
+        ),
+        hero_first_postflop AS (
+            SELECT DISTINCT ON (ha.hand_id, ha.street)
+                   ha.hand_id, ha.street, ha.action_type
+            FROM hand_actions ha
+            JOIN hero_pf_raiser pfr ON ha.hand_id = pfr.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.street IN ('flop', 'turn', 'river')
+            ORDER BY ha.hand_id, ha.street, ha.action_sequence
+        )
+        SELECT
+            street,
+            COUNT(*) FILTER (WHERE action_type IN ('bet', 'check')) AS opportunities,
+            COUNT(*) FILTER (WHERE action_type = 'bet')             AS cbets,
+            ROUND(
+                COUNT(*) FILTER (WHERE action_type = 'bet') * 100.0 /
+                NULLIF(COUNT(*) FILTER (WHERE action_type IN ('bet', 'check')), 0),
+                1
+            ) AS cbet_pct
+        FROM hero_first_postflop
+        GROUP BY street
+        ORDER BY CASE street WHEN 'flop' THEN 1 WHEN 'turn' THEN 2 WHEN 'river' THEN 3 END
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_barrel_stats(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """How often Hero bets the next street after having bet the previous street.
+        Turn row = flop-bet → turn-bet%; River row = turn-bet → river-bet%.
+        Opportunity requires Hero's first action on the next street was bet or check
+        (i.e. no prior aggression — Hero had the option to be the aggressor)."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_first_action AS (
+            SELECT DISTINCT ON (ha.hand_id, ha.street)
+                   ha.hand_id, ha.street, ha.action_type
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.street IN ('flop', 'turn', 'river')
+            ORDER BY ha.hand_id, ha.street, ha.action_sequence
+        ),
+        barrel_opps AS (
+            SELECT
+                nxt.street,
+                nxt.action_type AS next_action
+            FROM hero_first_action prev
+            JOIN hero_first_action nxt ON prev.hand_id = nxt.hand_id
+            WHERE prev.action_type = 'bet'
+              AND (   (prev.street = 'flop'  AND nxt.street = 'turn')
+                   OR (prev.street = 'turn'  AND nxt.street = 'river'))
+              AND nxt.action_type IN ('bet', 'check')
+        )
+        SELECT
+            street,
+            COUNT(*) AS opportunities,
+            COUNT(*) FILTER (WHERE next_action = 'bet') AS barrels,
+            ROUND(
+                COUNT(*) FILTER (WHERE next_action = 'bet') * 100.0 / COUNT(*),
+                1
+            ) AS barrel_pct
+        FROM barrel_opps
+        GROUP BY street
+        ORDER BY CASE street WHEN 'turn' THEN 1 WHEN 'river' THEN 2 END
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_call_continuation_stats(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """How often Hero calls again on the next street after having called the previous street.
+        Turn row = called flop → call% facing bet on turn.
+        River row = called turn → call% facing bet on river.
+        Opportunity requires Hero faces a bet (first action is call/fold/raise, not bet/check)."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_first_action AS (
+            SELECT DISTINCT ON (ha.hand_id, ha.street)
+                   ha.hand_id, ha.street, ha.action_type
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.street IN ('flop', 'turn', 'river')
+            ORDER BY ha.hand_id, ha.street, ha.action_sequence
+        ),
+        call_opps AS (
+            SELECT
+                nxt.street,
+                nxt.action_type AS next_action
+            FROM hero_first_action prev
+            JOIN hero_first_action nxt ON prev.hand_id = nxt.hand_id
+            WHERE prev.action_type = 'call'
+              AND (   (prev.street = 'flop'  AND nxt.street = 'turn')
+                   OR (prev.street = 'turn'  AND nxt.street = 'river'))
+              AND nxt.action_type IN ('call', 'fold', 'raise')
+        )
+        SELECT
+            street,
+            COUNT(*) AS opportunities,
+            COUNT(*) FILTER (WHERE next_action = 'call') AS calls,
+            ROUND(
+                COUNT(*) FILTER (WHERE next_action = 'call') * 100.0 / COUNT(*),
+                1
+            ) AS call_pct
+        FROM call_opps
+        GROUP BY street
+        ORDER BY CASE street WHEN 'turn' THEN 1 WHEN 'river' THEN 2 END
+        """
+        return self.execute_query(query, tuple(params))
+
+    def get_opponent_fold_to_bet(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Per street: when Hero bets, what % of the time do all opponents fold
+        (no call or raise follows Hero's bet on that street)."""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH filtered_hands AS (
+            SELECT h.hand_id
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero_bets AS (
+            SELECT ha.hand_id, ha.street, ha.action_sequence
+            FROM hand_actions ha
+            JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.action_type = 'bet'
+              AND ha.street IN ('preflop', 'flop', 'turn', 'river')
+        ),
+        bet_results AS (
+            SELECT
+                hb.street,
+                CASE WHEN EXISTS (
+                    SELECT 1 FROM hand_actions ha2
+                    WHERE ha2.hand_id = hb.hand_id
+                      AND ha2.street = hb.street
+                      AND ha2.action_sequence > hb.action_sequence
+                      AND ha2.player_name != 'Hero'
+                      AND ha2.action_type IN ('call', 'raise')
+                ) THEN 0 ELSE 1 END AS all_folded
+            FROM hero_bets hb
+        )
+        SELECT
+            street,
+            COUNT(*)        AS bets,
+            SUM(all_folded) AS folds,
+            ROUND(SUM(all_folded) * 100.0 / COUNT(*), 1) AS fold_pct
+        FROM bet_results
+        GROUP BY street
+        ORDER BY CASE street
+            WHEN 'preflop' THEN 1 WHEN 'flop' THEN 2
+            WHEN 'turn'    THEN 3 WHEN 'river' THEN 4
+        END
+        """
+        return self.execute_query(query, tuple(params))
+
     def get_action_frequencies_by_street(self, filters: Optional[Dict] = None) -> List[Dict]:
         """Get percentage of time Hero took each action on each street."""
         where_conditions, params = self._build_filter_conditions(filters)

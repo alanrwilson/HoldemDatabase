@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QFormLayout, QGridLayout, QGroupBox, QLabel, QPushButton,
     QLineEdit, QRadioButton, QButtonGroup, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
-    QAbstractItemView, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
+    QAbstractItemView, QAbstractScrollArea, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
     QTextEdit, QStyledItemDelegate
 )
 from PySide6.QtCore import Qt, QThread, Signal, QSettings, QTimer
@@ -69,6 +69,10 @@ class DataLoadWorker(QThread):
                 'action_patterns': hero_q.get_action_patterns_by_street(),
                 'action_frequencies': hero_q.get_action_frequencies_by_street(),
                 'bet_when_checked': hero_q.get_bet_when_checked_to(),
+                'cbet_stats': hero_q.get_cbet_stats(),
+                'barrel_stats': hero_q.get_barrel_stats(),
+                'call_continuation': hero_q.get_call_continuation_stats(),
+                'opp_fold_to_bet': hero_q.get_opponent_fold_to_bet(),
                 'position_breakdown': hero_q.get_position_breakdown(),
                 'sessions': hero_q.get_session_summary(),
                 'opponent_stats': hero_q.get_opponent_stats(),
@@ -1166,6 +1170,10 @@ class ActionPatternsTab(QWidget):
         self._data: list = []
         self._freq_data: list = []
         self._bwct_data: list = []
+        self._cbet_data: list = []
+        self._barrel_data: list = []
+        self._call_cont_data: list = []
+        self._opp_fold_data: list = []
         self._build_ui()
 
     def _build_ui(self):
@@ -1180,18 +1188,35 @@ class ActionPatternsTab(QWidget):
         freq_lay.setSpacing(4)
 
         actions_shown = self._ACTIONS
-        cols = ['Street'] + [a.title() for a in actions_shown] + ['Bet%\n(checked to)']
+        cols = ['Street'] + [a.title() for a in actions_shown] + ['Bet%\n(checked to)', 'C-Bet%\n(PF raiser)', 'Barrel%\n(prev bet)', 'Call%\n(prev call)']
         self._freq_table = QTableWidget(0, len(cols))
         self._freq_table.setHorizontalHeaderLabels(cols)
-        self._freq_table.horizontalHeader().setSectionResizeMode(
-            QHeaderView.ResizeMode.Stretch)
+        hdr = self._freq_table.horizontalHeader()
+        hdr.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        hdr.setStretchLastSection(True)
         self._freq_table.verticalHeader().setVisible(False)
         self._freq_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._freq_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self._freq_table.setMaximumHeight(140)
+        self._freq_table.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
         self._freq_table.setAlternatingRowColors(True)
         freq_lay.addWidget(self._freq_table)
         layout.addWidget(freq_box)
+
+        # ── Opponent fold to bet ─────────────────────────────────────────
+        opp_fold_box = QGroupBox("Opponent Fold % When Hero Bets")
+        opp_fold_lay = QVBoxLayout(opp_fold_box)
+        opp_fold_lay.setSpacing(4)
+        opp_fold_cols = ['Street', 'Bets', 'Opp Folds', 'Fold %']
+        self._opp_fold_table = QTableWidget(0, len(opp_fold_cols))
+        self._opp_fold_table.setHorizontalHeaderLabels(opp_fold_cols)
+        self._opp_fold_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._opp_fold_table.verticalHeader().setVisible(False)
+        self._opp_fold_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._opp_fold_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self._opp_fold_table.setMaximumHeight(130)
+        self._opp_fold_table.setAlternatingRowColors(False)
+        opp_fold_lay.addWidget(self._opp_fold_table)
+        layout.addWidget(opp_fold_box)
 
         # ── Win/loss detail table ────────────────────────────────────────
         detail_box = QGroupBox("Win / Loss Breakdown by Action")
@@ -1223,17 +1248,27 @@ class ActionPatternsTab(QWidget):
         detail_lay.addWidget(self._table)
         layout.addWidget(detail_box, 1)
 
-    def update_data(self, patterns_data: list, freq_data: list = None, bwct_data: list = None):
+    def update_data(self, patterns_data: list, freq_data: list = None,
+                    bwct_data: list = None, cbet_data: list = None,
+                    barrel_data: list = None, call_cont_data: list = None,
+                    opp_fold_data: list = None):
         self._data = patterns_data
         self._freq_data = freq_data or []
         self._bwct_data = bwct_data or []
+        self._cbet_data = cbet_data or []
+        self._barrel_data = barrel_data or []
+        self._call_cont_data = call_cont_data or []
+        self._opp_fold_data = opp_fold_data or []
         self._display_freq()
+        self._display_opp_fold()
         self._display(patterns_data)
 
     def _display_freq(self):
         from PySide6.QtGui import QColor, QFont
+        self._freq_table.setUpdatesEnabled(False)
         self._freq_table.setRowCount(0)
         if not self._freq_data:
+            self._freq_table.setUpdatesEnabled(True)
             return
 
         # Build lookup: {street: {action: (count, pct)}}
@@ -1245,6 +1280,15 @@ class ActionPatternsTab(QWidget):
 
         # Build BWCT lookup: {street: bet_pct}
         bwct_map: dict = {row['street']: float(row['bet_pct']) for row in self._bwct_data}
+
+        # Build C-Bet lookup: {street: cbet_pct}
+        cbet_map: dict = {row['street']: float(row['cbet_pct']) for row in self._cbet_data}
+
+        # Build barrel lookup: {street: barrel_pct}  (turn=flop→turn, river=turn→river)
+        barrel_map: dict = {row['street']: float(row['barrel_pct']) for row in self._barrel_data}
+
+        # Build call-continuation lookup: {street: call_pct}
+        call_cont_map: dict = {row['street']: float(row['call_pct']) for row in self._call_cont_data}
 
         bold = QFont()
         bold.setBold(True)
@@ -1262,7 +1306,10 @@ class ActionPatternsTab(QWidget):
             'raise': QColor('#b34700'),
             'fold':  QColor('#b71c1c'),
         }
-        bwct_col = 1 + len(self._ACTIONS)   # index of the BWCT% column
+        bwct_col     = 1 + len(self._ACTIONS)     # index of the BWCT% column
+        cbet_col     = bwct_col + 1               # index of the C-Bet% column
+        barrel_col   = cbet_col + 1               # index of the Barrel% column
+        call_cont_col = barrel_col + 1            # index of the Call% (prev call) column
 
         for street in self._STREETS:
             if street not in freq_map:
@@ -1305,7 +1352,117 @@ class ActionPatternsTab(QWidget):
                 bwct_item.setForeground(QColor('#bbbbbb'))
             self._freq_table.setItem(r, bwct_col, bwct_item)
 
+            # C-Bet% column — only for postflop streets
+            if street in cbet_map:
+                cbet_item = QTableWidgetItem(f"{cbet_map[street]:.1f}%")
+                cbet_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                cbet_item.setBackground(QColor('#fef0d0'))
+                cbet_item.setForeground(QColor('#7a4800'))
+            else:
+                cbet_item = QTableWidgetItem("—")
+                cbet_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                cbet_item.setBackground(QColor('#f5f5f5'))
+                cbet_item.setForeground(QColor('#bbbbbb'))
+            self._freq_table.setItem(r, cbet_col, cbet_item)
+
+            # Barrel% column — turn (flop→turn) and river (turn→river) only
+            if street in barrel_map:
+                barrel_item = QTableWidgetItem(f"{barrel_map[street]:.1f}%")
+                barrel_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                barrel_item.setBackground(QColor('#d0f0f0'))
+                barrel_item.setForeground(QColor('#006060'))
+            else:
+                barrel_item = QTableWidgetItem("—")
+                barrel_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                barrel_item.setBackground(QColor('#f5f5f5'))
+                barrel_item.setForeground(QColor('#bbbbbb'))
+            self._freq_table.setItem(r, barrel_col, barrel_item)
+
+            # Call% (prev call) column — turn and river only
+            if street in call_cont_map:
+                cc_item = QTableWidgetItem(f"{call_cont_map[street]:.1f}%")
+                cc_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                cc_item.setBackground(QColor('#ddeeff'))
+                cc_item.setForeground(QColor('#003880'))
+            else:
+                cc_item = QTableWidgetItem("—")
+                cc_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                cc_item.setBackground(QColor('#f5f5f5'))
+                cc_item.setForeground(QColor('#bbbbbb'))
+            self._freq_table.setItem(r, call_cont_col, cc_item)
+
+        self._freq_table.setUpdatesEnabled(True)
         self._freq_table.resizeRowsToContents()
+        # Set sensible column widths once after populate (avoids per-resize recalc)
+        hdr = self._freq_table.horizontalHeader()
+        hdr.resizeSection(0, 70)   # Street
+        for c in range(1, len(self._ACTIONS) + 1):
+            hdr.resizeSection(c, 100)  # action columns
+        for c in range(len(self._ACTIONS) + 1, self._freq_table.columnCount() - 1):
+            hdr.resizeSection(c, 110)  # derived stat columns
+
+    def _display_opp_fold(self):
+        from PySide6.QtGui import QColor
+        t = self._opp_fold_table
+        t.setUpdatesEnabled(False)
+        t.setRowCount(0)
+
+        street_colors = {
+            'preflop': ('#e8d5f5', '#5a1a8a'),
+            'flop':    ('#d5e8f5', '#1a4a8a'),
+            'turn':    ('#d5f5e8', '#1a6a3a'),
+            'river':   ('#f5e8d5', '#8a4a1a'),
+        }
+
+        fold_map = {row['street']: row for row in (self._opp_fold_data or [])}
+
+        for street in ('preflop', 'flop', 'turn', 'river'):
+            r = t.rowCount()
+            t.insertRow(r)
+            bg, fg = street_colors[street]
+
+            street_item = QTableWidgetItem(street.title())
+            street_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            street_item.setBackground(QColor(bg))
+            street_item.setForeground(QColor(fg))
+            t.setItem(r, 0, street_item)
+
+            if street in fold_map:
+                row = fold_map[street]
+                bets = row.get('bets', 0) or 0
+                folds = row.get('folds', 0) or 0
+                fold_pct = float(row.get('fold_pct', 0) or 0)
+
+                # Color fold% cell: green tint for high fold%, red tint for low
+                if fold_pct >= 60:
+                    pct_bg, pct_fg = '#c8f0c8', '#1a6a1a'
+                elif fold_pct >= 40:
+                    pct_bg, pct_fg = '#e8f5e8', '#2a7a2a'
+                elif fold_pct >= 20:
+                    pct_bg, pct_fg = '#fff8e1', '#7a5800'
+                else:
+                    pct_bg, pct_fg = '#fad8d8', '#b71c1c'
+
+                for col, val in enumerate([str(bets), str(folds), f"{fold_pct:.1f}%"]):
+                    item = QTableWidgetItem(val)
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    if col == 2:
+                        item.setBackground(QColor(pct_bg))
+                        item.setForeground(QColor(pct_fg))
+                    else:
+                        item.setBackground(QColor(bg))
+                        item.setForeground(QColor(fg))
+                    t.setItem(r, col + 1, item)
+            else:
+                for col in range(1, 4):
+                    item = QTableWidgetItem("—")
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    item.setBackground(QColor('#f5f5f5'))
+                    item.setForeground(QColor('#bbbbbb'))
+                    t.setItem(r, col, item)
+
+        t.setUpdatesEnabled(True)
+        t.resizeRowsToContents()
 
     def _on_filter_changed(self, btn_id: int):
         if not self._data:
@@ -1744,7 +1901,11 @@ class PokerAnalyzerGUI(QMainWindow):
             ('river_init', lambda: self._river_tab.load_initial()),
             ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'],
                                                                    data['action_frequencies'],
-                                                                   data.get('bet_when_checked'))),
+                                                                   data.get('bet_when_checked'),
+                                                                   data.get('cbet_stats'),
+                                                                   data.get('barrel_stats'),
+                                                                   data.get('call_continuation'),
+                                                                   data.get('opp_fold_to_bet'))),
         ]
         for name, fn in steps:
             try:
@@ -1777,6 +1938,10 @@ class PokerAnalyzerGUI(QMainWindow):
                 'action_patterns':    hero_q.get_action_patterns_by_street(filters=_filters),
                 'action_frequencies': hero_q.get_action_frequencies_by_street(filters=_filters),
                 'bet_when_checked':   hero_q.get_bet_when_checked_to(filters=_filters),
+                'cbet_stats':         hero_q.get_cbet_stats(filters=_filters),
+                'barrel_stats':       hero_q.get_barrel_stats(filters=_filters),
+                'call_continuation':  hero_q.get_call_continuation_stats(filters=_filters),
+                'opp_fold_to_bet':    hero_q.get_opponent_fold_to_bet(filters=_filters),
                 'river_summary':      river_q.get_river_summary(filters=_filters),
             }
 
@@ -1807,7 +1972,9 @@ class PokerAnalyzerGUI(QMainWindow):
             ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
             ('patterns',   lambda: self._patterns_tab.update_data(
                                data['action_patterns'], data['action_frequencies'],
-                               data.get('bet_when_checked'))),
+                               data.get('bet_when_checked'), data.get('cbet_stats'),
+                               data.get('barrel_stats'), data.get('call_continuation'),
+                               data.get('opp_fold_to_bet'))),
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
         ]
         for name, fn in steps:
