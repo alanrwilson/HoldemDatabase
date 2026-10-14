@@ -9,7 +9,8 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QTableWidget, QTableWidgetItem, QTextEdit,
     QWidget, QHeaderView, QProgressBar, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
-    QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider, QSizePolicy
+    QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider, QSizePolicy, QCompleter,
+    QFrame
 )
 from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
 from PySide6.QtGui import (
@@ -1298,6 +1299,9 @@ class FilterFrame(QGroupBox):
 
     _BTN_STYLE = "QPushButton { padding: 0px 6px; min-height: 22px; max-height: 22px; }"
 
+    _LAST_ACTIONS = [("Any", ""), ("Fold", "fold"), ("Check", "check"), ("Call", "call"),
+                     ("Bet", "bet"), ("Raise", "raise"), ("No action", "none")]
+
     def _build_ui(self):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(4, 2, 4, 2)
@@ -1310,86 +1314,73 @@ class FilterFrame(QGroupBox):
             title_lbl.setFont(font)
             outer.addWidget(title_lbl)
 
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(4)
-        grid.setVerticalSpacing(3)
-        # Label columns don't stretch; input/button columns take available space
-        for col in (0, 2, 4, 6, 8):      # label columns
-            grid.setColumnStretch(col, 0)
-        for col in (1, 3):                # date/spin columns
-            grid.setColumnStretch(col, 0)
-        grid.setColumnStretch(10, 1)      # trailing stretch
-        outer.addLayout(grid)
+        # Filters are grouped into labelled sections laid out side by side:
+        #   Dates | Hero | Hand | Result | Show Only | buttons
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        outer.addLayout(row)
 
-        # ── Row 0: date range + quick buttons ────────────────────────────────
-        grid.addWidget(QLabel("Start:"), 0, 0)
+        # ── Dates ────────────────────────────────────────────────────────────
+        dates = self._add_section(row, "Dates")
         self.start_date_edit = QDateEdit()
         self.start_date_edit.setCalendarPopup(True)
         self.start_date_edit.setDisplayFormat("yyyy-MM-dd")
         self.start_date_edit.setMinimumDate(QDate(2000, 1, 1))
         self.start_date_edit.setDate(QDate.currentDate().addDays(-30))
         self.start_date_edit.setFixedWidth(110)
-        grid.addWidget(self.start_date_edit, 0, 1)
 
-        grid.addWidget(QLabel("End:"), 0, 2)
         self.end_date_edit = QDateEdit()
         self.end_date_edit.setCalendarPopup(True)
         self.end_date_edit.setDisplayFormat("yyyy-MM-dd")
         self.end_date_edit.setMinimumDate(QDate(2000, 1, 1))
         self.end_date_edit.setDate(QDate.currentDate())
         self.end_date_edit.setFixedWidth(110)
-        grid.addWidget(self.end_date_edit, 0, 3)
 
-        quick_layout = QHBoxLayout()
-        quick_layout.setSpacing(3)
-        quick_layout.setContentsMargins(0, 0, 0, 0)
-        quick_layout.addWidget(QLabel("Quick Time:"))
+        range_row = QHBoxLayout()
+        range_row.setSpacing(4)
+        range_row.addWidget(self.start_date_edit)
+        range_row.addWidget(QLabel("to"))
+        range_row.addWidget(self.end_date_edit)
+        range_row.addStretch()
+        dates.addLayout(range_row)
+
+        quick_row = QHBoxLayout()
+        quick_row.setSpacing(3)
         for label, days in [("24h", 1), ("Week", 7), ("Month", 30)]:
             btn = QPushButton(label)
             btn.setStyleSheet(self._BTN_STYLE)
             btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
             btn.clicked.connect(lambda checked, d=days: self._set_quick_range(d))
-            quick_layout.addWidget(btn)
+            quick_row.addWidget(btn)
         all_time_btn = QPushButton("All Time")
         all_time_btn.setStyleSheet(self._BTN_STYLE)
         all_time_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         all_time_btn.clicked.connect(self._set_all_time)
-        quick_layout.addWidget(all_time_btn)
-        quick_layout.addStretch()
-        grid.addLayout(quick_layout, 0, 4, 1, 4)
+        quick_row.addWidget(all_time_btn)
+        quick_row.addStretch()
+        dates.addLayout(quick_row)
+        dates.addStretch()
 
-        # ── Row 1: result range + checkboxes ─────────────────────────────────
-        grid.addWidget(QLabel("Min $:"), 1, 0)
-        self.min_result_spin = QDoubleSpinBox()
-        self.min_result_spin.setRange(-99999.99, 99999.99)
-        self.min_result_spin.setDecimals(2)
-        self.min_result_spin.setSpecialValueText(" ")
-        self.min_result_spin.setValue(self.min_result_spin.minimum())
-        self.min_result_spin.setFixedWidth(80)
-        grid.addWidget(self.min_result_spin, 1, 1)
+        # ── Hero ─────────────────────────────────────────────────────────────
+        hero = self._add_form_section(row, "Hero")
+        self._position_combo = QComboBox()
+        self._position_combo.addItems(
+            ["Any", "BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"])
+        self._position_combo.setFixedWidth(95)
+        hero.addRow("Position:", self._position_combo)
 
-        grid.addWidget(QLabel("Max $:"), 1, 2)
-        self.max_result_spin = QDoubleSpinBox()
-        self.max_result_spin.setRange(-99999.99, 99999.99)
-        self.max_result_spin.setDecimals(2)
-        self.max_result_spin.setSpecialValueText(" ")
-        self.max_result_spin.setValue(self.max_result_spin.minimum())
-        self.max_result_spin.setFixedWidth(80)
-        grid.addWidget(self.max_result_spin, 1, 3)
+        # Hero's last action in the hand (display text -> filter value)
+        self._last_action_combo = QComboBox()
+        for text, value in self._LAST_ACTIONS:
+            self._last_action_combo.addItem(text, value)
+        self._last_action_combo.setToolTip(
+            "Hero's final action in the hand (blind posts ignored).\n"
+            "'No action' = Hero never acted, e.g. everyone folded to the big blind.")
+        self._last_action_combo.setFixedWidth(95)
+        hero.addRow("Last Action:", self._last_action_combo)
 
-        self._showdown_cb = QCheckBox("Showdown")
-        grid.addWidget(self._showdown_cb, 1, 4)
-
-        self._opp_cards_cb = QCheckBox("Opp Cards Known")
-        grid.addWidget(self._opp_cards_cb, 1, 5)
-
-        self._final_hand_cb = QCheckBox("Has Final Hand")
-        grid.addWidget(self._final_hand_cb, 1, 6)
-
-        self._saw_flop_cb = QCheckBox("Saw Flop")
-        grid.addWidget(self._saw_flop_cb, 1, 7)
-
-        grid.addWidget(QLabel("Category:"), 1, 8)
+        # ── Hand ─────────────────────────────────────────────────────────────
+        hand = self._add_form_section(row, "Hand")
         self._hand_cat_combo = QComboBox()
         self._hand_cat_combo.addItems([
             "Any",
@@ -1407,58 +1398,123 @@ class FilterFrame(QGroupBox):
         for i in range(self._hand_cat_combo.count()):
             if self._hand_cat_combo.itemText(i).startswith('──'):
                 self._hand_cat_combo.model().item(i).setFlags(_sep_flags)
-        grid.addWidget(self._hand_cat_combo, 1, 9)
+        self._hand_cat_combo.setFixedWidth(155)
+        hand.addRow("Cards:", self._hand_cat_combo)
 
-        # ── Row 2: position + result + action buttons (individual cells → column-aligned)
-        grid.addWidget(QLabel("Position:"), 2, 0)
-        self._position_combo = QComboBox()
-        self._position_combo.addItems(
-            ["Any", "BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"])
-        self._position_combo.setFixedWidth(90)
-        grid.addWidget(self._position_combo, 2, 1)
-
-        grid.addWidget(QLabel("Result:"), 2, 2)
-        self._result_combo = QComboBox()
-        self._result_combo.addItems(["Any", "Won", "Lost", "PFF"])
-        self._result_combo.setFixedWidth(90)
-        grid.addWidget(self._result_combo, 2, 3)
-
-        players_w = QWidget()
-        players_l = QHBoxLayout(players_w)
-        players_l.setContentsMargins(0, 0, 0, 0)
-        players_l.setSpacing(4)
-        players_l.addWidget(QLabel("Players:"))
         self._players_combo = QComboBox()
         self._players_combo.addItems(["Any", "2 (HU)", "6-max", "6+"])
-        self._players_combo.setFixedWidth(80)
-        players_l.addWidget(self._players_combo)
-        players_l.addStretch()
-        grid.addWidget(players_w, 2, 4, 1, 2)
+        self._players_combo.setFixedWidth(95)
+        hand.addRow("Players:", self._players_combo)
 
-        btn_layout = QHBoxLayout()
-        btn_layout.setSpacing(4)
-        btn_layout.setContentsMargins(0, 0, 0, 0)
+        # Opponent: type any name (autocompletes from set_opponent_names); blank = any
+        self._opponent_edit = QLineEdit()
+        self._opponent_edit.setPlaceholderText("Any")
+        self._opponent_edit.setClearButtonEnabled(True)
+        self._opponent_edit.setFixedWidth(155)
+        self._opponent_edit.returnPressed.connect(self.apply_filters)
+        hand.addRow("Opponent:", self._opponent_edit)
+
+        # ── Result ───────────────────────────────────────────────────────────
+        result = self._add_form_section(row, "Result")
+        self._result_combo = QComboBox()
+        self._result_combo.addItems(["Any", "Won", "Lost", "PFF"])
+        self._result_combo.setToolTip("PFF = Hero folded preflop without putting money in")
+        self._result_combo.setFixedWidth(90)
+        result.addRow("Outcome:", self._result_combo)
+
+        self.min_result_spin = QDoubleSpinBox()
+        self.min_result_spin.setRange(-99999.99, 99999.99)
+        self.min_result_spin.setDecimals(2)
+        self.min_result_spin.setSpecialValueText(" ")
+        self.min_result_spin.setValue(self.min_result_spin.minimum())
+        self.min_result_spin.setFixedWidth(90)
+        result.addRow("Min $:", self.min_result_spin)
+
+        self.max_result_spin = QDoubleSpinBox()
+        self.max_result_spin.setRange(-99999.99, 99999.99)
+        self.max_result_spin.setDecimals(2)
+        self.max_result_spin.setSpecialValueText(" ")
+        self.max_result_spin.setValue(self.max_result_spin.minimum())
+        self.max_result_spin.setFixedWidth(90)
+        result.addRow("Max $:", self.max_result_spin)
+
+        # ── Show only ────────────────────────────────────────────────────────
+        show = self._add_section(row, "Show Only")
+        self._showdown_cb = QCheckBox("Showdown")
+        self._saw_flop_cb = QCheckBox("Saw Flop")
+        self._opp_cards_cb = QCheckBox("Opp Cards Known")
+        self._final_hand_cb = QCheckBox("Has Final Hand")
+        # 2 × 2 so the pane stays three rows high
+        cb_grid = QGridLayout()
+        cb_grid.setHorizontalSpacing(8)
+        cb_grid.setVerticalSpacing(3)
+        for i, cb in enumerate((self._showdown_cb, self._saw_flop_cb,
+                                self._opp_cards_cb, self._final_hand_cb)):
+            cb_grid.addWidget(cb, i // 2, i % 2)
+        show.addLayout(cb_grid)
+        show.addStretch()
+
+        row.addStretch()
+
+        # ── Buttons ──────────────────────────────────────────────────────────
+        btn_col = QVBoxLayout()
+        btn_col.setSpacing(4)
         apply_btn = QPushButton("Apply")
-        apply_btn.setStyleSheet(self._BTN_STYLE)
+        apply_btn.setStyleSheet(self._BTN_STYLE + " QPushButton { font-weight: bold; }")
         apply_btn.clicked.connect(self.apply_filters)
-        btn_layout.addWidget(apply_btn)
+        btn_col.addWidget(apply_btn)
 
         clear_btn = QPushButton("Clear")
         clear_btn.setStyleSheet(self._BTN_STYLE)
         clear_btn.clicked.connect(self.clear_filters)
-        btn_layout.addWidget(clear_btn)
+        btn_col.addWidget(clear_btn)
 
         self._export_btn = QPushButton("Export CSV")
         self._export_btn.setStyleSheet(self._BTN_STYLE)
         self._export_btn.setVisible(False)
         self._export_btn.clicked.connect(self.exportRequested)
-        btn_layout.addWidget(self._export_btn)
-        btn_layout.addStretch()
-        grid.addLayout(btn_layout, 2, 6, 1, 4)
+        btn_col.addWidget(self._export_btn)
+        btn_col.addStretch()
+        row.addLayout(btn_col)
 
+    _SECTION_TITLE_STYLE = "color: #666; font-size: 10px; font-weight: bold;"
+
+    def _add_section(self, row: QHBoxLayout, title: str) -> QVBoxLayout:
+        """Append a titled section (with a divider before it) to row; return its layout."""
+        if row.count():
+            line = QFrame()
+            line.setFrameShape(QFrame.Shape.VLine)
+            line.setStyleSheet("color: #d0d0d0;")
+            row.addWidget(line)
+        col = QVBoxLayout()
+        col.setSpacing(3)
+        lbl = QLabel(title.upper())
+        lbl.setStyleSheet(self._SECTION_TITLE_STYLE)
+        col.addWidget(lbl)
+        row.addLayout(col)
+        return col
+
+    def _add_form_section(self, row: QHBoxLayout, title: str) -> QFormLayout:
+        """A titled section holding right-aligned 'Label: control' rows."""
+        col = self._add_section(row, title)
+        form = QFormLayout()
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        form.setHorizontalSpacing(4)
+        form.setVerticalSpacing(3)
+        form.setContentsMargins(0, 0, 0, 0)
+        col.addLayout(form)
+        col.addStretch()
+        return form
 
     def show_export_button(self, visible: bool = True):
         self._export_btn.setVisible(visible)
+
+    def set_opponent_names(self, names: List[str]):
+        """Populate the Opponent field's autocomplete list."""
+        completer = QCompleter(names, self._opponent_edit)
+        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self._opponent_edit.setCompleter(completer)
 
     def _set_quick_range(self, days: int):
         """Set date range to last N days and auto-apply."""
@@ -1492,6 +1548,8 @@ class FilterFrame(QGroupBox):
         self._position_combo.setCurrentIndex(0)
         self._result_combo.setCurrentIndex(0)
         self._players_combo.setCurrentIndex(0)
+        self._opponent_edit.clear()
+        self._last_action_combo.setCurrentIndex(0)
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1543,7 +1601,31 @@ class FilterFrame(QGroupBox):
         if players and players != 'Any':
             filters['num_players'] = players
 
+        opponent = self._opponent_edit.text().strip()
+        if opponent:
+            filters['opponent'] = opponent
+
+        last_action = self._last_action_combo.currentData()
+        if last_action:
+            filters['last_action'] = last_action
+
         return filters
+
+    def apply_quick_filter(self, key: str, value: str):
+        """Set one filter (keeping the others) and apply.
+
+        key is 'last_action' (fold/check/call/bet/raise/none), 'hero_position'
+        (e.g. 'BTN') or 'opponent' (player name).
+        """
+        if key == 'last_action':
+            idx = self._last_action_combo.findData(value)
+            self._last_action_combo.setCurrentIndex(max(idx, 0))
+        elif key == 'hero_position':
+            idx = self._position_combo.findText(value)
+            self._position_combo.setCurrentIndex(max(idx, 0))
+        elif key == 'opponent':
+            self._opponent_edit.setText(value)
+        self.apply_filters()
 
 
 class NumericSortProxyModel(QSortFilterProxyModel):
@@ -2603,6 +2685,13 @@ class EditableRangePanel(QWidget):
         self._current_weights: List[List[float]] = [[0.0] * 13 for _ in range(13)]
         self._board_cards: List[str] = []
         self._known_hand: Optional[Tuple[str, str]] = None  # exact hero cards when known
+        # EV inputs: pot share (win + half of ties, 0-1), pot before the decision,
+        # amount to call, and which player faces that call
+        self._eq_share: Optional[float] = None
+        self._ev_pot = 0.0
+        self._ev_call = 0.0
+        self._ev_actor = ''
+        self._ev_bb = 0.0
         self._build_ui()
 
     # Fixed column widths (px) — shared between hero and opponent modes so items align
@@ -2660,6 +2749,10 @@ class EditableRangePanel(QWidget):
         header_grid.addWidget(self._pot_odds_label, 0, 2)
 
         # Col 3 – stretch: pushes use-range and lock buttons to the right
+        # Col 3 – EV label; also the stretch column, which pushes the buttons right
+        self._ev_label = QLabel("")
+        self._ev_label.setStyleSheet("font-weight: bold; font-size: 11px; color: #222222;")
+        header_grid.addWidget(self._ev_label, 0, 3, Qt.AlignmentFlag.AlignLeft)
         header_grid.setColumnStretch(3, 1)
 
         # Col 4 – "Use range" toggle (retains space when hidden so layout stays stable)
@@ -2884,6 +2977,7 @@ class EditableRangePanel(QWidget):
             self.cellWeightChanged.emit(row, col, weight)
 
     def _on_player_changed(self, name: str):
+        self._update_ev()   # EV call applies only if the new player faces the bet
         if name:
             self.playerChanged.emit(name)
 
@@ -3066,8 +3160,13 @@ class EditableRangePanel(QWidget):
         )
         self._hand_dist.update_distribution(dist, bool(self._board_cards))
 
-    def set_equity(self, pct: Optional[float]):
-        """Set the equity label. None or negative → '--', else show percentage."""
+    def set_equity(self, pct: Optional[float], tie_pct: float = 0.0):
+        """Set the equity label. None or negative → '--', else show percentage.
+
+        tie_pct (0-100) isn't shown but counts as half a win in the EV figure.
+        """
+        self._eq_share = None if pct is None or pct < 0 else (pct + tie_pct / 2) / 100
+        self._update_ev()
         if pct is None or pct < 0:
             self._equity_label.setText("Equity: --")
             self._equity_label.setStyleSheet(
@@ -3095,6 +3194,51 @@ class EditableRangePanel(QWidget):
             ratio = pot / call_amount if call_amount > 0 else 0
             self._pot_odds_label.setText(f"PO: {ratio:.1f}:1 ({pct:.0f}%)")
 
+    def set_ev_context(self, pot: float, call_amount: float, actor: str,
+                       big_blind: float = 0.0):
+        """Pot before the current decision, the amount to call, who faces it,
+        and the big blind (for the EV in BBs; 0 hides it)."""
+        self._ev_pot = pot
+        self._ev_call = call_amount
+        self._ev_actor = actor
+        self._ev_bb = big_blind
+        self._update_ev()
+
+    def _fmt_bb(self, amount: float, signed: bool = False) -> str:
+        """' (+2.4 BB)' style suffix for a dollar amount, or '' when the BB is unknown."""
+        if self._ev_bb <= 0:
+            return ''
+        bbs = amount / self._ev_bb
+        return f" ({bbs:+.1f} BB)" if signed else f" ({bbs:.1f} BB)"
+
+    def _player_name(self) -> str:
+        return 'Hero' if self._mode == 'hero' else self.current_opponent()
+
+    def _update_ev(self):
+        """Show EV of calling when this panel's player faces a bet, else their pot share."""
+        eq, pot = self._eq_share, self._ev_pot
+        if eq is None or pot <= 0:
+            self._ev_label.setText("")
+            self._ev_label.setToolTip("")
+            return
+        call = self._ev_call
+        if call > 0 and self._ev_actor == self._player_name():
+            ev = eq * (pot + call) - call
+            sign = '+' if ev >= 0 else '-'
+            color = "#4CAF50" if ev >= 0 else "#F44336"
+            self._ev_label.setText(f"EV call: {sign}${abs(ev):.2f}{self._fmt_bb(ev, signed=True)}")
+            self._ev_label.setToolTip(
+                f"Equity × (pot + call) − call = {eq:.1%} × ${pot + call:.2f} − ${call:.2f}\n"
+                "Assumes the hand is checked down after calling (no further betting).")
+        else:
+            ev = eq * pot
+            color = "#222222"
+            self._ev_label.setText(f"EV: ${ev:.2f}{self._fmt_bb(ev)}")
+            self._ev_label.setToolTip(
+                f"Pot share = equity × pot = {eq:.1%} × ${pot:.2f}\n"
+                "Expected amount won from the current pot if the hand is checked down.")
+        self._ev_label.setStyleSheet(f"font-weight: bold; font-size: 11px; color: {color};")
+
     def clear_range(self):
         """Clear all range display."""
         empty = [[0.0] * 13 for _ in range(13)]
@@ -3105,6 +3249,8 @@ class EditableRangePanel(QWidget):
         self._equity_label.setStyleSheet(
             "font-weight: bold; font-size: 11px; color: #999; padding: 1px;"
         )
+        self._eq_share = None
+        self._update_ev()
         self._top_hands_label.setText("")
         self._source_label.setText("")
 

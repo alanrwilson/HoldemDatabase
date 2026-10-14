@@ -358,8 +358,13 @@ class PokerHandParser:
         return summary
 
 
+# Matches PokerStars-style headers: "PokerStars Hand #", "PokerStars Zoom Hand #",
+# and the identical Betfair layout ("Betfair Zoom Hand #")
+_PS_HEADER_RE = re.compile(r'(?:PokerStars|Betfair) (?:Zoom )?Hand #\d+')
+
+
 class PokerStarsParser:
-    """Parser for PokerStars hand history format."""
+    """Parser for PokerStars hand history format (regular and Zoom tables, plus Betfair Zoom)."""
 
     def __init__(self):
         self.logger = logging.getLogger(__name__)
@@ -385,8 +390,8 @@ class PokerStarsParser:
 
     def _split_hands(self, content: str) -> List[str]:
         """Split content into individual hand text blocks."""
-        parts = re.split(r'(?=^PokerStars Hand #\d+:)', content, flags=re.MULTILINE)
-        return [p.strip() for p in parts if p.strip() and 'PokerStars Hand #' in p]
+        parts = re.split(r'(?=^(?:PokerStars|Betfair) (?:Zoom )?Hand #\d+:)', content, flags=re.MULTILINE)
+        return [p.strip() for p in parts if p.strip() and _PS_HEADER_RE.search(p)]
 
     def _parse_hand(self, text: str) -> Optional[HandData]:
         """Parse a single PokerStars hand block into HandData."""
@@ -471,10 +476,10 @@ class PokerStarsParser:
             return None
 
     def _parse_header(self, line: str) -> Optional[Dict]:
-        """Parse header: PokerStars Hand #ID: Hold'em No Limit ($SB/$BB USD) - YYYY/MM/DD HH:MM:SS UTC"""
+        """Parse header: PokerStars|Betfair [Zoom] Hand #ID: Hold'em No Limit ($SB/$BB[ USD]) - YYYY/MM/DD HH:MM:SS UTC"""
         m = re.match(
-            r"PokerStars Hand #(\d+):\s+Hold'em No Limit"
-            r" \(\$([0-9.]+)/\$([0-9.]+) USD\)"
+            r"(?:PokerStars|Betfair) (?:Zoom )?Hand #(\d+):\s+Hold'em No Limit"
+            r" \(\$([0-9.]+)/\$([0-9.]+)(?: USD)?\)"
             r"\s*-\s*(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) UTC",
             line.strip()
         )
@@ -598,7 +603,7 @@ class PokerStarsParser:
                 continue
             if 'joins the table' in line or 'leaves the table' in line:
                 continue
-            if line.startswith('Seat ') or line.startswith('Table ') or line.startswith('PokerStars Hand'):
+            if line.startswith('Seat ') or line.startswith('Table ') or _PS_HEADER_RE.match(line):
                 continue
 
             # Player: action lines
@@ -824,7 +829,7 @@ def detect_format(file_path: str) -> str:
     try:
         with open(file_path, 'r', encoding='utf-8-sig') as f:
             first_chunk = f.read(300)
-        if 'PokerStars Hand #' in first_chunk:
+        if _PS_HEADER_RE.search(first_chunk):
             return 'pokerstars'
     except Exception:
         pass

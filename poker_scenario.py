@@ -2070,6 +2070,7 @@ class ScenarioTab(QWidget):
 
             pre_pot = self._initial_pot_size + _street_bets_total
             self._hero_panel.set_pot_odds(_call_amount, pre_pot)
+            self._set_ev_context(pre_pot, _call_amount, 'Hero')
 
             # Set action combo to Hero
             idx = self._act_player_combo.findText(self._hero_awaiting_action)
@@ -2332,6 +2333,7 @@ class ScenarioTab(QWidget):
             self._opponent_panel.set_board_cards(board)
             self._hero_panel.set_pot_odds(0, 0)
             self._opponent_panel.set_pot_odds(0, 0)
+            self._set_ev_context(0, 0, '')
             return
 
         main_pot = 0.0
@@ -2539,6 +2541,7 @@ class ScenarioTab(QWidget):
                 call_amount = max(0.0, max_bet - hero_in)
                 pre_pot = self._initial_pot_size + main_pot + sum(player_bets.values())
                 self._hero_panel.set_pot_odds(call_amount, pre_pot)
+                self._set_ev_context(pre_pot, call_amount, 'Hero')
             else:
                 cur_action = self._actions[replay_end]
                 cur_player = cur_action.get('player_name', '')
@@ -2548,6 +2551,17 @@ class ScenarioTab(QWidget):
                 pre_pot = pre_action_main_pot + sum(pre_action_bets.values())
                 self._hero_panel.set_pot_odds(call_amount, pre_pot)
                 self._opponent_panel.set_pot_odds(call_amount, pre_pot)
+                # Posting a blind isn't a decision, so no EV of calling for it
+                is_blind = cur_action.get('action_type', '') in ('post_sb', 'post_bb')
+                self._set_ev_context(pre_pot, 0 if is_blind else call_amount, cur_player)
+        else:
+            self._set_ev_context(0, 0, '')
+
+    def _set_ev_context(self, pot: float, call_amount: float, actor: str):
+        """Give both range panels the pot/call figures their EV readout needs."""
+        bb = self._bb_spin.value()
+        self._hero_panel.set_ev_context(pot, call_amount, actor, bb)
+        self._opponent_panel.set_ev_context(pot, call_amount, actor, bb)
 
     def _update_nav_buttons(self):
         awaiting = getattr(self, '_hero_awaiting_action', None)
@@ -3647,8 +3661,8 @@ class ScenarioTab(QWidget):
         """Handle equity result from background worker."""
         if version != self._equity_version:
             return  # stale
-        self._hero_panel.set_equity(hero_eq * 100)
-        self._opponent_panel.set_equity(villain_eq * 100)
+        self._hero_panel.set_equity(hero_eq * 100, tie_pct * 100)
+        self._opponent_panel.set_equity(villain_eq * 100, tie_pct * 100)
         # Update mini grid equity overlays
         if 'Hero' in self._mini_grids:
             self._mini_grids['Hero'].set_equity(hero_eq * 100)

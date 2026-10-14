@@ -42,18 +42,52 @@ class PokerDatabase:
             self.logger.error(f"Query execution failed: {e}")
             return []
 
+    # Position of player hp in hand h.
+    # Whoever posted the first small/big blind is SB/BB (heads-up the SB is the button).
+    # Everyone else is placed by r = number of players in the hand sitting clockwise
+    # between the button and them, so empty seats don't shift the labels.
     _POSITION_EXPR = """
-        CASE MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players)
-            WHEN 0 THEN 'BTN'
-            WHEN 1 THEN 'SB'
-            WHEN 2 THEN 'BB'
-            WHEN 3 THEN 'UTG'
-            WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
-            WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
-            WHEN 6 THEN 'LJ'
-            WHEN 7 THEN 'CO'
-            ELSE 'UTG'
-        END
+        (SELECT CASE
+                    WHEN pos_b.first_bb = hp.player_name THEN 'BB'
+                    WHEN pos_b.first_sb = hp.player_name THEN
+                        CASE WHEN pos_x.n = 2 THEN 'BTN' ELSE 'SB' END
+                    WHEN pos_x.n = 2 THEN CASE WHEN pos_x.r = 0 THEN 'BTN' ELSE 'BB' END
+                    WHEN pos_x.r = 0 THEN 'BTN'
+                    WHEN pos_x.r = 1 THEN 'SB'
+                    WHEN pos_x.r = 2 THEN 'BB'
+                    WHEN pos_x.r = 3 THEN 'UTG'
+                    WHEN pos_x.n - pos_x.r = 1 THEN 'CO'
+                    WHEN pos_x.n - pos_x.r = 2 THEN 'HJ'
+                    WHEN pos_x.n - pos_x.r = 3 THEN 'LJ'
+                    ELSE 'UTG+1'
+                END
+         FROM (SELECT COUNT(*) AS n,
+                      COUNT(*) FILTER (WHERE MOD(p2.seat_number - h.button_seat + 100, 100)
+                                           < MOD(hp.seat_number - h.button_seat + 100, 100)) AS r
+               FROM hand_players p2
+               WHERE p2.hand_id = h.hand_id AND p2.participated) pos_x,
+              (SELECT (SELECT a.player_name FROM hand_actions a
+                       WHERE a.hand_id = h.hand_id AND a.action_type = 'post_sb'
+                       ORDER BY a.action_sequence LIMIT 1) AS first_sb,
+                      (SELECT a.player_name FROM hand_actions a
+                       WHERE a.hand_id = h.hand_id AND a.action_type = 'post_bb'
+                       ORDER BY a.action_sequence LIMIT 1) AS first_bb) pos_b)
+    """
+
+    # Hero's (hp's) last voluntary action in hand h: fold/check/call/bet/raise,
+    # or 'none' if they never acted (blind posts don't count)
+    _LAST_ACTION_EXPR = """
+        COALESCE((SELECT a.action_type FROM hand_actions a
+                  WHERE a.hand_id = h.hand_id AND a.player_name = hp.player_name
+                    AND a.action_type NOT IN ('post_sb', 'post_bb')
+                  ORDER BY a.action_sequence DESC LIMIT 1), 'none')
+    """
+
+    # Display order for positions (earliest to act preflop last)
+    _POSITION_ORDER = """
+        CASE position WHEN 'BTN' THEN 0 WHEN 'SB' THEN 1 WHEN 'BB' THEN 2 WHEN 'UTG' THEN 3
+                      WHEN 'UTG+1' THEN 4 WHEN 'LJ' THEN 5 WHEN 'HJ' THEN 6 WHEN 'CO' THEN 7
+                      ELSE 8 END
     """
 
     @staticmethod
@@ -181,6 +215,18 @@ class PokerDatabase:
             conditions.append("h.max_players = 6")
         elif num_players == '6+':
             conditions.append("h.max_players > 6")
+        opponent = filters.get('opponent', '')
+        if opponent:
+            # Hands where this opponent was seated (case-insensitive exact name)
+            conditions.append(
+                "EXISTS (SELECT 1 FROM hand_players hpo "
+                "WHERE hpo.hand_id = h.hand_id AND hpo.player_name != 'Hero' "
+                "AND LOWER(hpo.player_name) = LOWER(%s))")
+            params.append(opponent)
+        last_action = filters.get('last_action', '')
+        if last_action:
+            conditions.append(f"{PokerDatabase._LAST_ACTION_EXPR.strip()} = %s")
+            params.append(last_action)
         return conditions, params
 
 
@@ -690,33 +736,55 @@ class HeroAnalysisQuery(PokerDatabase):
         WITH positioned AS (
             SELECT
                 hp.net_result,
-                CASE MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players)
-                    WHEN 0 THEN 'BTN'
-                    WHEN 1 THEN 'SB'
-                    WHEN 2 THEN 'BB'
-                    WHEN 3 THEN 'UTG'
-                    WHEN 4 THEN CASE WHEN h.total_players <= 6 THEN 'HJ' ELSE 'UTG+1' END
-                    WHEN 5 THEN CASE WHEN h.total_players <= 6 THEN 'CO' ELSE 'HJ' END
-                    WHEN 6 THEN 'LJ'
-                    WHEN 7 THEN 'CO'
-                    ELSE 'UTG'
-                END AS position,
-                MOD(hp.seat_number - h.button_seat + h.total_players, h.total_players) AS pos_steps
+                {self._POSITION_EXPR} AS position
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
             WHERE {where_clause}
         )
         SELECT
             position,
-            COUNT(*) AS hands,
-            COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END) AS wins,
-            ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
-            ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit,
-            ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
-                  / NULLIF(COUNT(*), 0), 1) AS win_rate
+            {self._WIN_LOSS_COLUMNS}
         FROM positioned
         GROUP BY position
-        ORDER BY MIN(pos_steps)
+        ORDER BY {self._POSITION_ORDER}
+        """
+        return self.execute_query(query, tuple(params))
+
+    # Shared aggregate columns over a set of Hero rows with a net_result column
+    _WIN_LOSS_COLUMNS = """
+            COUNT(*) AS hands,
+            COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END) AS wins,
+            COUNT(CASE WHEN COALESCE(net_result, 0) < 0 THEN 1 END) AS losses,
+            ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
+                  / NULLIF(COUNT(*), 0), 1) AS win_rate,
+            ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
+            ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit
+    """
+
+    def get_last_action_stats(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Get Hero's results grouped by Hero's last voluntary action in each hand.
+
+        Blind posts are ignored; hands where Hero never acted (e.g. a walk in the BB)
+        are grouped as 'none'.
+        """
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        query = f"""
+        WITH last_act AS (
+            SELECT
+                hp.net_result,
+                {self._LAST_ACTION_EXPR} AS last_action
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        )
+        SELECT
+            last_action,
+            {self._WIN_LOSS_COLUMNS}
+        FROM last_act
+        GROUP BY last_action
+        ORDER BY CASE last_action WHEN 'fold' THEN 0 WHEN 'check' THEN 1 WHEN 'call' THEN 2
+                                  WHEN 'bet' THEN 3 WHEN 'raise' THEN 4 ELSE 5 END
         """
         return self.execute_query(query, tuple(params))
 
@@ -791,6 +859,46 @@ class HeroAnalysisQuery(PokerDatabase):
         ORDER BY hands_together DESC
         """
         return self.execute_query(query, tuple(params) + (min_hands,))
+
+    def get_opponent_names(self) -> List[str]:
+        """All opponent names Hero has played with, most frequent first."""
+        rows = self.execute_query("""
+            SELECT hp_opp.player_name
+            FROM hand_players hp_opp
+            JOIN hand_players hp_hero ON hp_hero.hand_id = hp_opp.hand_id
+                                     AND hp_hero.player_name = 'Hero'
+            WHERE hp_opp.player_name != 'Hero'
+            GROUP BY hp_opp.player_name
+            ORDER BY COUNT(*) DESC
+        """)
+        return [r['player_name'] for r in rows]
+
+    def get_top_opponents(self, limit: int = 5, filters: Optional[Dict] = None) -> Dict[str, List[Dict]]:
+        """Get the opponents Hero has won the most from and lost the most to.
+
+        Returns {'winners': [...], 'losers': [...]}, each row having
+        opponent, hands_together and hero_profit_vs.
+        """
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
+        base = f"""
+        SELECT
+            hp_opp.player_name AS opponent,
+            COUNT(DISTINCT h.hand_id) AS hands_together,
+            ROUND(SUM(COALESCE(hp.net_result, 0)), 2) AS hero_profit_vs
+        FROM hands h
+        JOIN hand_players hp     ON h.hand_id = hp.hand_id
+        JOIN hand_players hp_opp ON hp_opp.hand_id = h.hand_id AND hp_opp.player_name != 'Hero'
+        WHERE {where_clause}
+        GROUP BY hp_opp.player_name
+        """
+        winners = self.execute_query(
+            base + " HAVING SUM(COALESCE(hp.net_result, 0)) > 0 ORDER BY hero_profit_vs DESC LIMIT %s",
+            tuple(params) + (limit,))
+        losers = self.execute_query(
+            base + " HAVING SUM(COALESCE(hp.net_result, 0)) < 0 ORDER BY hero_profit_vs ASC LIMIT %s",
+            tuple(params) + (limit,))
+        return {'winners': winners, 'losers': losers}
 
 
 class HandBrowserQuery(PokerDatabase):

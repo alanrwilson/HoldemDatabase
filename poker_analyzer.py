@@ -5,6 +5,7 @@ Poker Hand Analyzer GUI
 Comprehensive poker statistics and analysis tool (PySide6)
 """
 
+import os
 import sys
 import json
 import logging
@@ -17,7 +18,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QRadioButton, QButtonGroup, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
     QAbstractItemView, QAbstractScrollArea, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
-    QTextEdit, QStyledItemDelegate
+    QTextEdit, QStyledItemDelegate, QListWidget, QPlainTextEdit, QProgressBar, QScrollArea
 )
 from PySide6.QtCore import Qt, QThread, Signal, QSettings, QTimer
 from PySide6.QtGui import QFont, QColor, QPen
@@ -29,6 +30,7 @@ from poker_database import (
 from poker_widgets import (
     FilterFrame, DataTable, ProgressDialog
 )
+from poker_importer import ImportWorker
 
 try:
     import matplotlib
@@ -76,6 +78,9 @@ class DataLoadWorker(QThread):
                 'position_breakdown': hero_q.get_position_breakdown(),
                 'sessions': hero_q.get_session_summary(),
                 'opponent_stats': hero_q.get_opponent_stats(),
+                'top_opponents': hero_q.get_top_opponents(),
+                'opponent_names': hero_q.get_opponent_names(),
+                'last_action_stats': hero_q.get_last_action_stats(),
                 'river_summary': river_q.get_river_summary(),
             }
             self.dataLoaded.emit(data)
@@ -110,6 +115,9 @@ class QueryWorker(QThread):
 class OverviewTab(QWidget):
     """Overview statistics tab."""
 
+    # (filter key, value) — a breakdown row was clicked; show those hands in the browser
+    filterRequested = Signal(str, str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._labels: Dict[str, QLabel] = {}
@@ -117,27 +125,43 @@ class OverviewTab(QWidget):
         self._build_ui()
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        # Tables are sized to fit their rows; the tab scrolls when the window is short
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer.addWidget(scroll)
+        content = QWidget()
+        scroll.setWidget(content)
+        layout = QVBoxLayout(content)
         layout.setContentsMargins(2, 10, 2, 6)
 
         # Overall statistics
         stats_group = QGroupBox("Overall Statistics")
-        form = QFormLayout()
-        stats_group.setLayout(form)
+        # Label/value pairs laid out across, PER_ROW pairs per line
+        grid = QGridLayout(stats_group)
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+        PER_ROW = 3
 
-        for key, label_text in [
+        for i, (key, label_text) in enumerate([
             ("total_hands", "Total Hands:"),
-            ("hero_hands", "Hero Hands:"),
             ("total_profit", "Total Profit:"),
             ("avg_profit_per_hand", "Avg Profit/Hand:"),
             ("avg_pot_size", "Average Pot Size:"),
             ("tables_played", "Tables Played:"),
             ("date_range", "Date Range:"),
-        ]:
+        ]):
+            row, col = divmod(i, PER_ROW)
             val = QLabel("--")
             val.setStyleSheet("font-weight: bold; font-size: 11px;")
-            form.addRow(label_text, val)
+            grid.addWidget(QLabel(label_text), row, col * 2)
+            grid.addWidget(val, row, col * 2 + 1)
             self._labels[key] = val
+        # Value columns share the spare width so the pairs spread evenly
+        for col in range(PER_ROW):
+            grid.setColumnStretch(col * 2 + 1, 1)
 
         layout.addWidget(stats_group)
 
@@ -155,6 +179,146 @@ class OverviewTab(QWidget):
         street_layout.addWidget(self._street_table)
 
         layout.addWidget(street_group)
+
+        # Win/loss by position and by Hero's last action in the hand
+        wl_group = QGroupBox("Win/Loss Breakdown")
+        wl_layout = QHBoxLayout(wl_group)
+        self._position_wl_table = self._make_win_loss_table("Position")
+        self._last_action_table = self._make_win_loss_table("Last Action")
+        self._last_action_table.setToolTip(
+            "Hero's final action in each hand (blind posts ignored).\n"
+            "'No action' = Hero never acted, e.g. everyone folded to the big blind.")
+        self._make_clickable(self._position_wl_table, 'hero_position')
+        self._make_clickable(self._last_action_table, 'last_action')
+        for title, table in (("By Position", self._position_wl_table),
+                             ("By Hero's Last Action", self._last_action_table)):
+            col = QVBoxLayout()
+            hdr = QLabel(title)
+            hdr.setStyleSheet("font-weight: bold;")
+            col.addWidget(hdr)
+            col.addWidget(table)
+            col.addStretch()   # keep the shorter table top-aligned
+            wl_layout.addLayout(col)
+
+        layout.addWidget(wl_group)
+
+        # Top opponents by Hero's profit/loss against them
+        opp_group = QGroupBox("Top Opponents")
+        opp_layout = QHBoxLayout(opp_group)
+        self._top_win_table = self._make_opp_table()
+        self._top_loss_table = self._make_opp_table()
+        self._make_clickable(self._top_win_table, 'opponent')
+        self._make_clickable(self._top_loss_table, 'opponent')
+        for title, table in (("Most Won From", self._top_win_table),
+                             ("Most Lost To", self._top_loss_table)):
+            col = QVBoxLayout()
+            hdr = QLabel(title)
+            hdr.setStyleSheet("font-weight: bold;")
+            col.addWidget(hdr)
+            col.addWidget(table)
+            opp_layout.addLayout(col)
+
+        layout.addWidget(opp_group)
+        layout.addStretch()
+
+    def _make_clickable(self, table: QTableWidget, filter_key: str):
+        """Clicking a row requests the Hand Browser filtered to that row.
+
+        The filter value is stored in UserRole on each row's first cell.
+        """
+        table.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
+        hint = "Click a row to show those hands in the Hand Browser."
+        tip = table.toolTip()
+        table.setToolTip(f"{tip}\n\n{hint}" if tip else hint)
+
+        def on_click(row, _col):
+            item = table.item(row, 0)
+            value = item.data(Qt.ItemDataRole.UserRole) if item else None
+            if value:
+                self.filterRequested.emit(filter_key, str(value))
+        table.cellClicked.connect(on_click)
+
+    @staticmethod
+    def _make_opp_table() -> QTableWidget:
+        columns = ["Opponent", "Hands", "Amount"]
+        table = QTableWidget(0, len(columns))
+        table.setHorizontalHeaderLabels(columns)
+        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        return table
+
+    @staticmethod
+    def _make_win_loss_table(first_col: str) -> QTableWidget:
+        columns = [first_col, "Hands", "Won", "Lost", "Win %", "Net", "Avg"]
+        table = QTableWidget(0, len(columns))
+        table.setHorizontalHeaderLabels(columns)
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        return table
+
+    _LAST_ACTION_LABELS = {'fold': 'Fold', 'check': 'Check', 'call': 'Call',
+                           'bet': 'Bet', 'raise': 'Raise', 'none': 'No action'}
+
+    @staticmethod
+    def _fill_win_loss_table(table: QTableWidget, rows: list, key: str, labels: Dict = None):
+        table.setRowCount(0)
+        for row in rows:
+            r = table.rowCount()
+            table.insertRow(r)
+            name = str(row.get(key, ''))
+            profit = float(row.get('total_profit') or 0)
+            avg = float(row.get('avg_profit') or 0)
+            vals = [
+                (labels or {}).get(name, name),
+                str(row.get('hands', '')),
+                str(row.get('wins', '')),
+                str(row.get('losses', '')),
+                f"{float(row.get('win_rate') or 0):.1f}%",
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c == 0:
+                    item.setData(Qt.ItemDataRole.UserRole, name)
+                if c == 5:
+                    item.setForeground(QColor('#2a9d2a') if profit >= 0 else QColor('#cc2222'))
+                elif c == 6:
+                    item.setForeground(QColor('#2a9d2a') if avg >= 0 else QColor('#cc2222'))
+                table.setItem(r, c, item)
+        OverviewTab._fit_height(table)
+
+    def update_win_loss(self, position_rows: list, last_action_rows: list):
+        self._fill_win_loss_table(self._position_wl_table, position_rows, 'position')
+        self._fill_win_loss_table(self._last_action_table, last_action_rows, 'last_action',
+                                  self._LAST_ACTION_LABELS)
+
+    def update_top_opponents(self, top: Dict):
+        for table, rows in ((self._top_win_table, top.get('winners', [])),
+                            (self._top_loss_table, top.get('losers', []))):
+            table.setRowCount(0)
+            for row in rows:
+                r = table.rowCount()
+                table.insertRow(r)
+                amount = float(row.get('hero_profit_vs') or 0)
+                vals = [str(row.get('opponent', '')),
+                        str(row.get('hands_together', '')),
+                        f"${amount:+.2f}"]
+                for c, v in enumerate(vals):
+                    item = QTableWidgetItem(v)
+                    if c == 0:
+                        item.setData(Qt.ItemDataRole.UserRole, row.get('opponent', ''))
+                    else:
+                        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    if c == 2:
+                        item.setForeground(QColor('#2a9d2a') if amount >= 0 else QColor('#cc2222'))
+                    table.setItem(r, c, item)
+            self._fit_height(table)
 
     def update_data(self, stats: Dict, street_data: list):
         # Update stat labels
@@ -190,6 +354,14 @@ class OverviewTab(QWidget):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self._street_table.setItem(r, c, item)
+
+        self._fit_height(self._street_table)
+
+    @staticmethod
+    def _fit_height(table: QTableWidget):
+        """Size a table to show all its rows without an inner scrollbar."""
+        table.setFixedHeight(table.horizontalHeader().height() + 2 * table.frameWidth()
+                             + sum(table.rowHeight(i) for i in range(table.rowCount())))
 
 
 class HeroAnalysisTab(QWidget):
@@ -1276,19 +1448,18 @@ class ActionPatternsTab(QWidget):
         for row in self._freq_data:
             s = row['street']
             a = row['action_type']
-            freq_map.setdefault(s, {})[a] = (int(row['action_count']), float(row['pct']))
+            freq_map.setdefault(s, {})[a] = (int(row['action_count'] or 0), float(row['pct'] or 0))
 
-        # Build BWCT lookup: {street: bet_pct}
-        bwct_map: dict = {row['street']: float(row['bet_pct']) for row in self._bwct_data}
+        # Percentage lookups {street: pct}. A pct is NULL when no hands qualified
+        # (e.g. a narrow filter); leaving it out shows that street as "—".
+        def pct_map(rows, key):
+            return {row['street']: float(row[key]) for row in rows if row.get(key) is not None}
 
-        # Build C-Bet lookup: {street: cbet_pct}
-        cbet_map: dict = {row['street']: float(row['cbet_pct']) for row in self._cbet_data}
-
-        # Build barrel lookup: {street: barrel_pct}  (turn=flop→turn, river=turn→river)
-        barrel_map: dict = {row['street']: float(row['barrel_pct']) for row in self._barrel_data}
-
-        # Build call-continuation lookup: {street: call_pct}
-        call_cont_map: dict = {row['street']: float(row['call_pct']) for row in self._call_cont_data}
+        bwct_map: dict = pct_map(self._bwct_data, 'bet_pct')
+        cbet_map: dict = pct_map(self._cbet_data, 'cbet_pct')
+        # Barrel: turn = flop→turn, river = turn→river
+        barrel_map: dict = pct_map(self._barrel_data, 'barrel_pct')
+        call_cont_map: dict = pct_map(self._call_cont_data, 'call_pct')
 
         bold = QFont()
         bold.setBold(True)
@@ -1512,6 +1683,222 @@ class ActionPatternsTab(QWidget):
 
 
 # ---------------------------------------------------------------------------
+# Import tab
+# ---------------------------------------------------------------------------
+
+class ImportTab(QWidget):
+    """Import hand history files into the connected database."""
+
+    importCompleted = Signal()
+
+    def __init__(self, connection_string_getter, parent=None):
+        super().__init__(parent)
+        self._get_conn_str = connection_string_getter
+        self._selected_files: List[str] = []
+        self._worker: Optional[ImportWorker] = None
+        self._build_ui()
+        self._load_settings()
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
+
+        source_group = QGroupBox("Source Selection")
+        source_layout = QVBoxLayout(source_group)
+
+        radio_row = QHBoxLayout()
+        self._radio_group = QButtonGroup(self)
+        self._radio_dir = QRadioButton("Import Directory")
+        self._radio_file = QRadioButton("Import Single File")
+        self._radio_multi = QRadioButton("Import Multiple Files")
+        self._radio_dir.setChecked(True)
+        for i, rb in enumerate((self._radio_dir, self._radio_file, self._radio_multi)):
+            self._radio_group.addButton(rb, i)
+            radio_row.addWidget(rb)
+        radio_row.addStretch()
+        source_layout.addLayout(radio_row)
+
+        path_row = QHBoxLayout()
+        self._path_label = QLabel("Directory:")
+        self._path_edit = QLineEdit()
+        self._browse_btn = QPushButton("Browse")
+        self._browse_btn.clicked.connect(self._browse_path)
+        path_row.addWidget(self._path_label)
+        path_row.addWidget(self._path_edit, 1)
+        path_row.addWidget(self._browse_btn)
+        source_layout.addLayout(path_row)
+
+        self._files_list = QListWidget()
+        self._files_list.setMaximumHeight(120)
+        self._files_list.setVisible(False)
+        source_layout.addWidget(self._files_list)
+
+        files_btn_row = QHBoxLayout()
+        self._clear_files_btn = QPushButton("Clear All")
+        self._clear_files_btn.clicked.connect(self._clear_selected_files)
+        self._remove_file_btn = QPushButton("Remove Selected")
+        self._remove_file_btn.clicked.connect(self._remove_selected_file)
+        for b in (self._clear_files_btn, self._remove_file_btn):
+            b.setVisible(False)
+            files_btn_row.addWidget(b)
+        files_btn_row.addStretch()
+        source_layout.addLayout(files_btn_row)
+
+        self._radio_group.idClicked.connect(self._on_selection_type_change)
+        layout.addWidget(source_group)
+
+        btn_row = QHBoxLayout()
+        self._import_btn = QPushButton("Start Import")
+        self._import_btn.clicked.connect(self._start_import)
+        btn_row.addWidget(self._import_btn)
+        self._progress_label = QLabel("Ready")
+        btn_row.addWidget(self._progress_label, 1)
+        layout.addLayout(btn_row)
+
+        self._progress_bar = QProgressBar()
+        self._progress_bar.setRange(0, 0)
+        self._progress_bar.setVisible(False)
+        layout.addWidget(self._progress_bar)
+
+        layout.addWidget(QLabel("Log:"))
+        self._log_text = QPlainTextEdit()
+        self._log_text.setReadOnly(True)
+        layout.addWidget(self._log_text, 1)
+
+    # --- Settings ---
+
+    def _load_settings(self):
+        settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+        self._path_edit.setText(settings.value("import_dir", ""))
+
+    def _save_settings(self):
+        if self._radio_group.checkedId() == 0:
+            settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+            settings.setValue("import_dir", self._path_edit.text().strip())
+
+    # --- Source selection ---
+
+    def _on_selection_type_change(self, button_id: int):
+        is_multi = button_id == 2
+        self._path_label.setVisible(not is_multi)
+        self._path_edit.setVisible(not is_multi)
+        for w in (self._files_list, self._clear_files_btn, self._remove_file_btn):
+            w.setVisible(is_multi)
+        if button_id == 0:
+            self._path_label.setText("Directory:")
+        elif button_id == 1:
+            self._path_label.setText("File:")
+
+    def _browse_path(self):
+        btn_id = self._radio_group.checkedId()
+        start = self._path_edit.text().strip()
+        if btn_id == 0:
+            path = QFileDialog.getExistingDirectory(self, "Select Directory", start)
+            if path:
+                self._path_edit.setText(path)
+        elif btn_id == 1:
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Select Poker Hand History File", start,
+                "Text files (*.txt);;All files (*.*)")
+            if path:
+                self._path_edit.setText(path)
+        else:
+            files, _ = QFileDialog.getOpenFileNames(
+                self, "Select Multiple Poker Hand History Files", start,
+                "Text files (*.txt);;All files (*.*)")
+            for f in files:
+                if f not in self._selected_files:
+                    self._selected_files.append(f)
+            self._update_files_display()
+
+    def _update_files_display(self):
+        self._files_list.clear()
+        for fp in self._selected_files:
+            self._files_list.addItem(os.path.basename(fp))
+
+    def _clear_selected_files(self):
+        self._selected_files.clear()
+        self._update_files_display()
+
+    def _remove_selected_file(self):
+        row = self._files_list.currentRow()
+        if row >= 0:
+            del self._selected_files[row]
+            self._update_files_display()
+
+    # --- Import ---
+
+    def _validate_inputs(self) -> bool:
+        if not self._get_conn_str():
+            QMessageBox.warning(self, "Not Connected",
+                                "Please connect to the database on the Connection tab first.")
+            return False
+
+        btn_id = self._radio_group.checkedId()
+        if btn_id == 2:
+            if not self._selected_files:
+                QMessageBox.critical(self, "Error", "Please select one or more poker files.")
+                return False
+            for fp in self._selected_files:
+                if not os.path.exists(fp):
+                    QMessageBox.critical(self, "Error", f"File does not exist: {os.path.basename(fp)}")
+                    return False
+        else:
+            path = self._path_edit.text().strip()
+            kind = "file" if btn_id == 1 else "directory"
+            if not path:
+                QMessageBox.critical(self, "Error", f"Please select a {kind} containing poker data.")
+                return False
+            if not os.path.exists(path):
+                QMessageBox.critical(self, "Error", f"Selected {kind} does not exist.")
+                return False
+        return True
+
+    def _start_import(self):
+        if self._worker and self._worker.isRunning():
+            return
+        if not self._validate_inputs():
+            return
+
+        self._save_settings()
+        self._import_btn.setEnabled(False)
+        self._progress_bar.setVisible(True)
+        self._progress_label.setText("Starting import...")
+        self._log_text.clear()
+
+        sel_type = {0: "directory", 1: "file", 2: "multiple_files"}[self._radio_group.checkedId()]
+        self._worker = ImportWorker(
+            connection_string=self._get_conn_str(),
+            selection_type=sel_type,
+            path=self._path_edit.text().strip(),
+            file_list=list(self._selected_files),
+        )
+        self._worker.progress.connect(self._progress_label.setText)
+        self._worker.log.connect(self._append_log)
+        self._worker.finished_import.connect(self._on_finished)
+        self._worker.error.connect(self._on_error)
+        self._worker.start()
+
+    def _append_log(self, message: str):
+        timestamp = datetime.now().strftime('%H:%M:%S')
+        self._log_text.appendPlainText(f"{timestamp} - {message}")
+
+    def _on_finished(self, message: str):
+        self._progress_bar.setVisible(False)
+        self._progress_label.setText("Complete")
+        self._import_btn.setEnabled(True)
+        self._append_log(message)
+        self.importCompleted.emit()
+
+    def _on_error(self, message: str):
+        self._progress_bar.setVisible(False)
+        self._progress_label.setText("Error")
+        self._import_btn.setEnabled(True)
+        self._append_log(f"ERROR: {message}")
+        QMessageBox.critical(self, "Import Error", message)
+
+
+# ---------------------------------------------------------------------------
 # Navigation bar
 # ---------------------------------------------------------------------------
 
@@ -1727,13 +2114,16 @@ class PokerAnalyzerGUI(QMainWindow):
         self._hero_tab = HeroAnalysisTab()
         self._river_tab = RiverAnalysisTab(self._get_connection_string)
         self._patterns_tab = ActionPatternsTab()
+        self._import_tab = ImportTab(self._get_connection_string)
+        self._import_tab.importCompleted.connect(self._refresh_data)
+        self._overview_tab.filterRequested.connect(self._on_overview_filter_requested)
 
         from poker_scenario import ScenarioTab
         self._scenario_tab = ScenarioTab()
 
         # ── Nav bar + stacked widget ──
         nav_labels = ["Hand Browser", "Overview", "Hero Analysis",
-                      "River Analysis", "Action Patterns", "Scenario Builder", "Connection"]
+                      "River Analysis", "Action Patterns", "Scenario Builder", "Import", "Connection"]
         self._nav_bar = _NavBar(nav_labels)
 
         self._stack = QStackedWidget()
@@ -1743,6 +2133,7 @@ class PokerAnalyzerGUI(QMainWindow):
         self._stack.addWidget(self._river_tab)
         self._stack.addWidget(self._patterns_tab)
         self._stack.addWidget(self._scenario_tab)
+        self._stack.addWidget(self._import_tab)
         self._stack.addWidget(conn_tab)
 
         self._nav_bar.connect_stack(self._stack)
@@ -1891,11 +2282,15 @@ class PokerAnalyzerGUI(QMainWindow):
 
         steps = [
             ('overview',   lambda: self._overview_tab.update_data(data['overview_stats'], data['street_stats'])),
+            ('top_opps',   lambda: self._overview_tab.update_top_opponents(data['top_opponents'])),
+            ('win_loss',   lambda: self._overview_tab.update_win_loss(data['position_breakdown'],
+                                                                      data['last_action_stats'])),
             ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'], data['starting_hands'])),
             ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
             ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
             ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
             ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('opp_names',  lambda: self._browser_tab._filter_frame.set_opponent_names(data['opponent_names'])),
             ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
             ('river_init', lambda: self._river_tab.load_initial()),
@@ -1913,6 +2308,11 @@ class PokerAnalyzerGUI(QMainWindow):
             except Exception as e:
                 log.error(f"_on_data_loaded [{name}] failed: {e}", exc_info=True)
                 QMessageBox.warning(self, "Load Warning", f"Error loading '{name}' data:\n{e}")
+
+    def _on_overview_filter_requested(self, key: str, value: str):
+        """Overview row clicked: apply that filter (keeping the others) and show the hands."""
+        self._browser_tab._filter_frame.apply_quick_filter(key, value)
+        self._stack.setCurrentWidget(self._browser_tab)
 
     def _on_browser_filters_changed(self, filters: dict):
         """Re-query all summary data using the browser's current filters."""
@@ -1935,6 +2335,8 @@ class PokerAnalyzerGUI(QMainWindow):
                 'position_breakdown': hero_q.get_position_breakdown(filters=_filters),
                 'sessions':           hero_q.get_session_summary(filters=_filters),
                 'opponent_stats':     hero_q.get_opponent_stats(filters=_filters),
+                'top_opponents':      hero_q.get_top_opponents(filters=_filters),
+                'last_action_stats':  hero_q.get_last_action_stats(filters=_filters),
                 'action_patterns':    hero_q.get_action_patterns_by_street(filters=_filters),
                 'action_frequencies': hero_q.get_action_frequencies_by_street(filters=_filters),
                 'bet_when_checked':   hero_q.get_bet_when_checked_to(filters=_filters),
@@ -1965,6 +2367,9 @@ class PokerAnalyzerGUI(QMainWindow):
         steps = [
             ('overview',   lambda: self._overview_tab.update_data(
                                data['overview_stats'], data['street_stats'])),
+            ('top_opps',   lambda: self._overview_tab.update_top_opponents(data['top_opponents'])),
+            ('win_loss',   lambda: self._overview_tab.update_win_loss(data['position_breakdown'],
+                                                                      data['last_action_stats'])),
             ('hero',       lambda: self._hero_tab.update_data(
                                data['hero_summary'], data['starting_hands'])),
             ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
