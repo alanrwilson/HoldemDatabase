@@ -12,9 +12,31 @@ import logging
 class PokerDatabase:
     """Base database connection and query class."""
 
+    _excluded_table_ready: set = set()   # connection strings already checked
+
     def __init__(self, connection_string: str):
         self.connection_string = connection_string
         self.logger = logging.getLogger(__name__)
+        self._ensure_excluded_table()
+
+    def _ensure_excluded_table(self):
+        """Create excluded_hands (hands the user removed from results) if missing."""
+        if not self.connection_string or self.connection_string in PokerDatabase._excluded_table_ready:
+            return
+        try:
+            with psycopg2.connect(self.connection_string) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS excluded_hands (
+                            hand_id VARCHAR(50) PRIMARY KEY
+                                REFERENCES hands(hand_id) ON DELETE CASCADE,
+                            excluded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """)
+                conn.commit()
+            PokerDatabase._excluded_table_ready.add(self.connection_string)
+        except Exception as e:
+            self.logger.error(f"ensure excluded_hands failed: {e}")
 
     def test_connection(self) -> Tuple[bool, str]:
         """Test database connection. Returns (success, message)."""
@@ -83,6 +105,59 @@ class PokerDatabase:
                   ORDER BY a.action_sequence DESC LIMIT 1), 'none')
     """
 
+    _STREETS = ('preflop', 'flop', 'turn', 'river')
+
+    # Line steps meaning "the hand had already ended for Hero before this street"
+    _ENDED_LINE_VALUES = ('ended', 'ended_won', 'ended_folded', 'ended_noaction')
+    _BOARD_COUNT_EXPR = "COALESCE(array_length(string_to_array(NULLIF(h.board_cards, ''), ','), 1), 0)"
+
+    @staticmethod
+    def _ended_before_condition(street: str, kind: str):
+        """SQL (and params) for: Hero didn't act on `street` because the hand had ended for them.
+
+        ended          - any reason
+        ended_won      - Hero hadn't folded and the street was never dealt (everyone else folded)
+        ended_folded   - Hero folded on an earlier street
+        ended_noaction - the street was dealt but Hero didn't act (all-in earlier)
+        """
+        streets = PokerDatabase._STREETS
+        earlier = list(streets[:streets.index(street)])
+        need = {'flop': 3, 'turn': 4, 'river': 5}[street]
+        acted = ("EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                 "AND la.player_name = hp.player_name AND la.street = %s "
+                 "AND la.action_type NOT IN ('post_sb', 'post_bb', 'post_ante'))")
+        folded = ("EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                  "AND la.player_name = hp.player_name AND la.action_type = 'fold' "
+                  "AND la.street = ANY(%s))")
+        board = PokerDatabase._BOARD_COUNT_EXPR
+        if kind == 'ended':
+            return f"NOT {acted}", [street]
+        if kind == 'ended_folded':
+            return f"(NOT {acted} AND {folded})", [street, earlier]
+        op = '<' if kind == 'ended_won' else '>='
+        return f"(NOT {acted} AND NOT {folded} AND {board} {op} {need})", [street, earlier]
+
+    _IS_EXCLUDED_EXPR = "EXISTS (SELECT 1 FROM excluded_hands x WHERE x.hand_id = h.hand_id)"
+
+    # Hero's first flop action (NULL if Hero didn't act on the flop)
+    _HERO_FIRST_FLOP_SEQ = (
+        "(SELECT MIN(fa.action_sequence) FROM hand_actions fa WHERE fa.hand_id = h.hand_id "
+        "AND fa.street = 'flop' AND fa.player_name = hp.player_name)")
+    # Some other player first acts on the flop after Hero, i.e. Hero is not last to act
+    _OPP_ACTS_AFTER_HERO = (
+        "EXISTS (SELECT 1 FROM hand_actions fb WHERE fb.hand_id = h.hand_id "
+        "AND fb.street = 'flop' AND fb.player_name <> hp.player_name "
+        f"GROUP BY fb.player_name HAVING MIN(fb.action_sequence) > {_HERO_FIRST_FLOP_SEQ})")
+
+    @staticmethod
+    def _street_last_action_expr(street: str) -> str:
+        """Like _LAST_ACTION_EXPR but limited to one street ('none' = Hero didn't act on it)."""
+        if street not in PokerDatabase._STREETS:
+            raise ValueError(f"Unknown street: {street}")
+        return PokerDatabase._LAST_ACTION_EXPR.replace(
+            "AND a.action_type NOT IN",
+            f"AND a.street = '{street}' AND a.action_type NOT IN")
+
     # Display order for positions (earliest to act preflop last)
     _POSITION_ORDER = """
         CASE position WHEN 'BTN' THEN 0 WHEN 'SB' THEN 1 WHEN 'BB' THEN 2 WHEN 'UTG' THEN 3
@@ -97,6 +172,12 @@ class PokerDatabase:
         All conditions reference table aliases h (hands) and hp (hand_players)."""
         conditions = ["hp.player_name = 'Hero'"]
         params = []
+        # Excluded hands: 'hide' (default), 'include' or 'only'
+        excluded = (filters or {}).get('excluded', 'hide')
+        if excluded == 'hide':
+            conditions.append(f"NOT {PokerDatabase._IS_EXCLUDED_EXPR}")
+        elif excluded == 'only':
+            conditions.append(PokerDatabase._IS_EXCLUDED_EXPR)
         if not filters:
             return conditions, params
 
@@ -197,6 +278,11 @@ class PokerDatabase:
         if pos and pos != 'Any':
             conditions.append(f"({PokerDatabase._POSITION_EXPR.strip()}) = %s")
             params.append(pos)
+        # In position = Hero acts last postflop (judged on the flop); needs Hero to act on the flop
+        ip = filters.get('hero_ip', '')
+        if ip in ('ip', 'oop'):
+            conditions.append(f"{PokerDatabase._HERO_FIRST_FLOP_SEQ} IS NOT NULL")
+            conditions.append(("NOT " if ip == 'ip' else "") + PokerDatabase._OPP_ACTS_AFTER_HERO)
         result = filters.get('result', '')
         if result == 'Won':
             conditions.append("COALESCE(hp.net_result, 0) > 0")
@@ -224,9 +310,55 @@ class PokerDatabase:
                 "AND LOWER(hpo.player_name) = LOWER(%s))")
             params.append(opponent)
         last_action = filters.get('last_action', '')
-        if last_action:
+        street = filters.get('last_action_street', '')
+        if filters.get('last_action_mode') == 'took' and last_action and last_action != 'none':
+            # Hero made this action at some point (on the street, if one is given)
+            street_cond = "AND a.street = %s" if street else ""
+            conditions.append(
+                "EXISTS (SELECT 1 FROM hand_actions a WHERE a.hand_id = h.hand_id "
+                f"AND a.player_name = hp.player_name AND a.action_type = %s {street_cond})")
+            params.append(last_action)
+            if street:
+                params.append(street)
+        elif street:
+            expr = PokerDatabase._street_last_action_expr(street).strip()
+            if last_action:
+                conditions.append(f"{expr} = %s")
+                params.append(last_action)
+            else:
+                # Any action on that street = Hero acted on it
+                conditions.append(f"{expr} <> 'none'")
+        elif last_action:
             conditions.append(f"{PokerDatabase._LAST_ACTION_EXPR.strip()} = %s")
             params.append(last_action)
+        for line_street, line_action in (filters.get('hero_line') or {}).items():
+            if line_street not in PokerDatabase._STREETS:
+                continue
+            if line_action in ('fold', 'check', 'call', 'bet', 'raise'):
+                conditions.append(
+                    "EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                    "AND la.player_name = hp.player_name AND la.street = %s AND la.action_type = %s)")
+                params.extend([line_street, line_action])
+            elif line_action in PokerDatabase._ENDED_LINE_VALUES and line_street != 'preflop':
+                cond, cond_params = PokerDatabase._ended_before_condition(line_street, line_action)
+                conditions.append(cond)
+                params.extend(cond_params)
+        max_bb = filters.get('max_action_bb')
+        if max_bb:
+            # Exclude hands where Hero makes a single action of one of these types
+            # (call/bet/raise) of more than max_bb big blinds; raises count their 'to' size
+            types = [t for t in filters.get('max_action_bb_types') or ('call', 'bet', 'raise')
+                     if t in ('call', 'bet', 'raise')]
+            # Optionally only on one street
+            streets = [filters['max_action_bb_street']] if filters.get('max_action_bb_street') \
+                else list(PokerDatabase._STREETS)
+            conditions.append(
+                "NOT EXISTS (SELECT 1 FROM hand_actions a WHERE a.hand_id = h.hand_id "
+                "AND a.player_name = hp.player_name "
+                "AND a.action_type = ANY(%s) AND a.street = ANY(%s) "
+                "AND CASE WHEN a.action_type = 'raise' THEN COALESCE(a.total_bet, a.amount) "
+                "ELSE a.amount END > %s * h.big_blind)")
+            params.extend([types, streets, max_bb])
         return conditions, params
 
 
@@ -692,20 +824,21 @@ class HeroAnalysisQuery(PokerDatabase):
             JOIN hand_players hp ON h.hand_id = hp.hand_id
             WHERE {where_clause}
         ),
-        hero_actions AS (
-            SELECT
-                ha.street,
-                ha.action_type,
-                COUNT(*) AS action_count
+        hero_acts AS (
+            SELECT ha.hand_id, ha.street, ha.action_type
             FROM hand_actions ha
             JOIN filtered_hands fh ON ha.hand_id = fh.hand_id
             WHERE ha.player_name = 'Hero'
               AND ha.action_type NOT IN ('post_sb', 'post_bb', 'post_ante')
-            GROUP BY ha.street, ha.action_type
+        ),
+        hero_actions AS (
+            SELECT street, action_type, COUNT(*) AS action_count
+            FROM hero_acts
+            GROUP BY street, action_type
         ),
         street_totals AS (
-            SELECT street, SUM(action_count) AS total
-            FROM hero_actions
+            SELECT street, COUNT(*) AS total, COUNT(DISTINCT hand_id) AS hands
+            FROM hero_acts
             GROUP BY street
         )
         SELECT
@@ -713,6 +846,7 @@ class HeroAnalysisQuery(PokerDatabase):
             ha.action_type,
             ha.action_count,
             st.total AS street_total,
+            st.hands AS street_hands,
             ROUND(ha.action_count * 100.0 / st.total, 1) AS pct
         FROM hero_actions ha
         JOIN street_totals st ON ha.street = st.street
@@ -727,6 +861,59 @@ class HeroAnalysisQuery(PokerDatabase):
             ha.action_count DESC
         """
         return self.execute_query(query, params)
+
+    def get_street_reach(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """For each street: of the matching hands, how many Hero acted on, and why the rest
+        had already ended for Hero.
+
+        Per street row: total, acted, hero_folded (Hero folded on an earlier street),
+        opp_folded (everyone else folded before the street was dealt, Hero won),
+        no_action (street dealt but Hero didn't act: all-in earlier, or a walk preflop).
+        acted + hero_folded + opp_folded + no_action = total.
+        """
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH fh AS (
+            SELECT h.hand_id, hp.player_name,
+                   COALESCE(array_length(string_to_array(NULLIF(h.board_cards, ''), ','), 1), 0) AS nboard
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        per AS (
+            SELECT fh.hand_id, fh.nboard,
+                   BOOL_OR(a.street = 'preflop') AS a1, BOOL_OR(a.street = 'flop') AS a2,
+                   BOOL_OR(a.street = 'turn') AS a3,    BOOL_OR(a.street = 'river') AS a4,
+                   MIN(CASE WHEN a.action_type = 'fold' THEN
+                           CASE a.street WHEN 'preflop' THEN 1 WHEN 'flop' THEN 2
+                                         WHEN 'turn' THEN 3 WHEN 'river' THEN 4 END END) AS fold_idx
+            FROM fh
+            LEFT JOIN hand_actions a ON a.hand_id = fh.hand_id AND a.player_name = fh.player_name
+                                    AND a.action_type NOT IN ('post_sb', 'post_bb', 'post_ante')
+            GROUP BY fh.hand_id, fh.nboard
+        ),
+        flags AS (
+            SELECT s.street, s.idx, p.nboard, p.fold_idx, s.need,
+                   COALESCE(CASE s.idx WHEN 1 THEN p.a1 WHEN 2 THEN p.a2
+                                       WHEN 3 THEN p.a3 ELSE p.a4 END, FALSE) AS acted
+            FROM per p
+            CROSS JOIN (VALUES ('preflop', 1, 0), ('flop', 2, 3), ('turn', 3, 4), ('river', 4, 5))
+                 AS s(street, idx, need)
+        )
+        SELECT street,
+               COUNT(*) AS total,
+               COUNT(*) FILTER (WHERE acted) AS acted,
+               COUNT(*) FILTER (WHERE NOT acted AND fold_idx < idx) AS hero_folded,
+               COUNT(*) FILTER (WHERE NOT acted AND (fold_idx IS NULL OR fold_idx >= idx)
+                                AND nboard < need) AS opp_folded,
+               COUNT(*) FILTER (WHERE NOT acted AND (fold_idx IS NULL OR fold_idx >= idx)
+                                AND nboard >= need) AS no_action
+        FROM flags
+        GROUP BY street, idx
+        ORDER BY idx
+        """
+        return self.execute_query(query, tuple(params))
 
     def get_position_breakdown(self, filters: Optional[Dict] = None) -> List[Dict]:
         """Get Hero's P&L broken down by position."""
@@ -945,6 +1132,7 @@ class HandBrowserQuery(PokerDatabase):
             h.small_blind,
             h.big_blind,
             {self._POSITION_EXPR} AS hero_position,
+            {self._IS_EXCLUDED_EXPR} AS is_excluded,
             CASE
                 WHEN hp.net_result > 0 THEN 'WIN'
                 WHEN hp.net_result < 0 THEN 'LOSS'
@@ -1105,8 +1293,10 @@ class RiverAnalysisQuery(PokerDatabase):
             'fold_losses': float(row.get('fold_losses') or 0)
         }
 
-    def get_river_hands(self, result_type: str = 'all') -> List[Dict]:
+    def get_river_hands(self, result_type: str = 'all', filters: Optional[Dict] = None) -> List[Dict]:
         """Get river hands data. result_type: 'all', 'wins', 'losses'"""
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = " AND ".join(where_conditions)
 
         result_filter = ""
         if result_type == 'wins':
@@ -1130,7 +1320,7 @@ class RiverAnalysisQuery(PokerDatabase):
             END as result_type
         FROM hands h
         JOIN hand_players hp ON h.hand_id = hp.hand_id
-        WHERE hp.player_name = 'Hero'
+        WHERE {where_clause}
             AND LENGTH(h.board_cards) - LENGTH(REPLACE(h.board_cards, ',', '')) = 4
             AND NOT EXISTS (
                 SELECT 1 FROM hand_actions ha
@@ -1142,7 +1332,7 @@ class RiverAnalysisQuery(PokerDatabase):
         ORDER BY h.game_timestamp DESC
         """
 
-        return self.execute_query(query)
+        return self.execute_query(query, tuple(params))
 
 
 class OpponentAnalysisQuery(PokerDatabase):
@@ -1155,7 +1345,7 @@ class OpponentAnalysisQuery(PokerDatabase):
         Returns list of dicts with hole_cards, seat_number, button_seat,
         net_result, and first preflop action type.
         """
-        query = """
+        query = f"""
         SELECT
             hp.hole_cards,
             hp.seat_number,
@@ -1177,6 +1367,7 @@ class OpponentAnalysisQuery(PokerDatabase):
         WHERE hp.player_name = %s
           AND hp.hole_cards IS NOT NULL
           AND hp.hole_cards != ''
+          AND NOT {self._IS_EXCLUDED_EXPR}
         ORDER BY h.game_timestamp DESC
         """
         return self.execute_query(query, (player_name,))
@@ -1187,7 +1378,7 @@ class OpponentAnalysisQuery(PokerDatabase):
 
         Returns list of dicts with hole_cards and count.
         """
-        query = """
+        query = f"""
         SELECT
             hp.hole_cards,
             COUNT(*) as count
@@ -1201,10 +1392,38 @@ class OpponentAnalysisQuery(PokerDatabase):
           AND ha.street = 'preflop'
           AND ha.action_type = %s
           AND ha.action_type NOT IN ('post_sb', 'post_bb')
+          AND NOT {self._IS_EXCLUDED_EXPR}
         GROUP BY hp.hole_cards
         ORDER BY count DESC
         """
         return self.execute_query(query, (preflop_action,))
+
+
+class ExcludedHandsQuery(PokerDatabase):
+    """Mark hands as excluded from (or restore them to) all results."""
+
+    def set_excluded(self, hand_ids: List[str], excluded: bool) -> int:
+        """Exclude or restore hand_ids. Returns the number of hands changed."""
+        if not hand_ids:
+            return 0
+        with psycopg2.connect(self.connection_string) as conn:
+            with conn.cursor() as cur:
+                if excluded:
+                    cur.execute("""
+                        INSERT INTO excluded_hands (hand_id)
+                        SELECT UNNEST(%s::varchar[])
+                        ON CONFLICT (hand_id) DO NOTHING
+                    """, (list(hand_ids),))
+                else:
+                    cur.execute("DELETE FROM excluded_hands WHERE hand_id = ANY(%s)",
+                                (list(hand_ids),))
+                changed = cur.rowcount
+            conn.commit()
+        return changed
+
+    def get_excluded_count(self) -> int:
+        rows = self.execute_query("SELECT COUNT(*) AS n FROM excluded_hands")
+        return rows[0]['n'] if rows else 0
 
 
 class HandNotesQuery(PokerDatabase):

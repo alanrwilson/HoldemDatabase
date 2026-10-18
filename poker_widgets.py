@@ -1302,6 +1302,13 @@ class FilterFrame(QGroupBox):
     _LAST_ACTIONS = [("Any", ""), ("Fold", "fold"), ("Check", "check"), ("Call", "call"),
                      ("Bet", "bet"), ("Raise", "raise"), ("No action", "none")]
 
+    _LAST_ACTION_STREETS = [("Hand", ""), ("Preflop", "preflop"), ("Flop", "flop"),
+                            ("Turn", "turn"), ("River", "river")]
+
+    _MAX_BB_ACTIONS = [("Any action", ["call", "bet", "raise"]), ("Calls", ["call"]),
+                       ("Bets", ["bet"]), ("Raises", ["raise"]),
+                       ("Bets/Raises", ["bet", "raise"])]
+
     def _build_ui(self):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(4, 2, 4, 2)
@@ -1359,6 +1366,24 @@ class FilterFrame(QGroupBox):
         quick_row.addWidget(all_time_btn)
         quick_row.addStretch()
         dates.addLayout(quick_row)
+
+        # Action line set from the Hero Actions tab, e.g. Flop Bet -> Turn Bet
+        self._hero_line: Dict[str, str] = {}
+        line_row = QHBoxLayout()
+        line_row.setSpacing(4)
+        self._line_label = QLabel()
+        self._line_label.setStyleSheet(
+            "background: #e3eefb; color: #1a5276; border-radius: 3px; padding: 1px 6px;")
+        self._line_label.setToolTip("Hero took each of these actions (set from Overview → Hero Actions)")
+        self._line_clear_btn = QPushButton("✕")
+        self._line_clear_btn.setFixedSize(20, 20)
+        self._line_clear_btn.setToolTip("Remove the action line filter")
+        self._line_clear_btn.clicked.connect(lambda: (self.set_hero_line({}), self.apply_filters()))
+        line_row.addWidget(self._line_label)
+        line_row.addWidget(self._line_clear_btn)
+        line_row.addStretch()
+        dates.addLayout(line_row)
+        self.set_hero_line({})
         dates.addStretch()
 
         # ── Hero ─────────────────────────────────────────────────────────────
@@ -1367,7 +1392,22 @@ class FilterFrame(QGroupBox):
         self._position_combo.addItems(
             ["Any", "BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"])
         self._position_combo.setFixedWidth(95)
-        hero.addRow("Position:", self._position_combo)
+
+        # In / out of position postflop
+        self._ip_combo = QComboBox()
+        for text, value in (("IP / OOP", ""), ("In position", "ip"), ("Out of position", "oop")):
+            self._ip_combo.addItem(text, value)
+        self._ip_combo.setToolTip(
+            "In position = Hero acts last after the flop; out of position = someone acts after Hero.\n"
+            "Only hands where Hero acted on the flop are included.")
+        self._ip_combo.setFixedWidth(125)
+
+        pos_row = QHBoxLayout()
+        pos_row.setSpacing(4)
+        pos_row.addWidget(self._position_combo)
+        pos_row.addWidget(self._ip_combo)
+        pos_row.addStretch()
+        hero.addRow("Position:", pos_row)
 
         # Hero's last action in the hand (display text -> filter value)
         self._last_action_combo = QComboBox()
@@ -1377,7 +1417,69 @@ class FilterFrame(QGroupBox):
             "Hero's final action in the hand (blind posts ignored).\n"
             "'No action' = Hero never acted, e.g. everyone folded to the big blind.")
         self._last_action_combo.setFixedWidth(95)
-        hero.addRow("Last Action:", self._last_action_combo)
+
+        # Street the last action is on ('Hand' = Hero's final action overall)
+        self._last_action_street_combo = QComboBox()
+        for text, value in self._LAST_ACTION_STREETS:
+            self._last_action_street_combo.addItem(text, value)
+        self._last_action_street_combo.setToolTip(
+            "Street for Last Action: Hero's final action on that street.\n"
+            "'No action' = Hero didn't act on that street; 'Any' = Hero acted on it.")
+        self._last_action_street_combo.setFixedWidth(80)
+
+        # Last = Hero's final action (on the street); Took = Hero made it at any point
+        self._last_action_mode_combo = QComboBox()
+        self._last_action_mode_combo.addItem("Last", "last")
+        self._last_action_mode_combo.addItem("Took", "took")
+        self._last_action_mode_combo.setToolTip(
+            "Last = Hero's final action in the hand (or on the chosen street).\n"
+            "Took = Hero made that action at any point in the hand (or on the street).")
+        self._last_action_mode_combo.setFixedWidth(72)
+
+        last_row = QHBoxLayout()
+        last_row.setSpacing(4)
+        last_row.addWidget(self._last_action_mode_combo)
+        last_row.addWidget(self._last_action_combo)
+        last_row.addWidget(QLabel("on"))
+        last_row.addWidget(self._last_action_street_combo)
+        last_row.addStretch()
+        hero.addRow("Action:", last_row)
+
+        # Exclude hands where Hero puts in a big single call/bet/raise (0 = off)
+        self._max_bb_spin = QDoubleSpinBox()
+        self._max_bb_spin.setRange(0, 9999)
+        self._max_bb_spin.setDecimals(0)
+        self._max_bb_spin.setSingleStep(5)
+        self._max_bb_spin.setSpecialValueText("Off")
+        self._max_bb_spin.setSuffix(" BB")
+        self._max_bb_spin.setToolTip(
+            "Exclude hands where Hero calls, bets or raises to more than this\n"
+            "many big blinds in a single action. Off = no limit.")
+        self._max_bb_spin.setFixedWidth(95)
+
+        # Which of Hero's actions the BB limit applies to
+        self._max_bb_action_combo = QComboBox()
+        for text, value in self._MAX_BB_ACTIONS:
+            self._max_bb_action_combo.addItem(text, value)
+        self._max_bb_action_combo.setToolTip("Which of Hero's actions the Excl. Over limit checks")
+        self._max_bb_action_combo.setFixedWidth(100)
+
+        # ...and on which street ('' = any street)
+        self._max_bb_street_combo = QComboBox()
+        self._max_bb_street_combo.addItem("Any street", "")
+        for text, value in self._LAST_ACTION_STREETS[1:]:
+            self._max_bb_street_combo.addItem(text, value)
+        self._max_bb_street_combo.setToolTip("Which street the Excl. Over limit checks")
+        self._max_bb_street_combo.setFixedWidth(95)
+
+        max_row = QHBoxLayout()
+        max_row.setSpacing(4)
+        max_row.addWidget(self._max_bb_spin)
+        max_row.addWidget(QLabel("on"))
+        max_row.addWidget(self._max_bb_action_combo)
+        max_row.addWidget(self._max_bb_street_combo)
+        max_row.addStretch()
+        hero.addRow("Excl. Over:", max_row)
 
         # ── Hand ─────────────────────────────────────────────────────────────
         hand = self._add_form_section(row, "Hand")
@@ -1452,6 +1554,21 @@ class FilterFrame(QGroupBox):
                                 self._opp_cards_cb, self._final_hand_cb)):
             cb_grid.addWidget(cb, i // 2, i % 2)
         show.addLayout(cb_grid)
+
+        # Hands excluded via the Hand Browser's right-click menu
+        self._excluded_combo = QComboBox()
+        for text, value in (("Hidden", "hide"), ("Included", "include"), ("Only excluded", "only")):
+            self._excluded_combo.addItem(text, value)
+        self._excluded_combo.setToolTip(
+            "Hands you've excluded (right-click hands in the Hand Browser).\n"
+            "Hidden = left out of all results; Only excluded = review or restore them.")
+        self._excluded_combo.setFixedWidth(120)
+        excl_row = QHBoxLayout()
+        excl_row.setSpacing(4)
+        excl_row.addWidget(QLabel("Excluded hands:"))
+        excl_row.addWidget(self._excluded_combo)
+        excl_row.addStretch()
+        show.addLayout(excl_row)
         show.addStretch()
 
         row.addStretch()
@@ -1546,10 +1663,18 @@ class FilterFrame(QGroupBox):
         self._saw_flop_cb.setChecked(False)
         self._hand_cat_combo.setCurrentIndex(0)
         self._position_combo.setCurrentIndex(0)
+        self._ip_combo.setCurrentIndex(0)
         self._result_combo.setCurrentIndex(0)
         self._players_combo.setCurrentIndex(0)
         self._opponent_edit.clear()
         self._last_action_combo.setCurrentIndex(0)
+        self._last_action_street_combo.setCurrentIndex(0)
+        self._last_action_mode_combo.setCurrentIndex(0)
+        self._max_bb_spin.setValue(0)
+        self._max_bb_action_combo.setCurrentIndex(0)
+        self._max_bb_street_combo.setCurrentIndex(0)
+        self._excluded_combo.setCurrentIndex(0)
+        self.set_hero_line({})
 
     def get_filters(self) -> Optional[Dict]:
         """Get current filter values. Returns None on validation error."""
@@ -1593,6 +1718,9 @@ class FilterFrame(QGroupBox):
         if pos and pos != 'Any':
             filters['hero_position'] = pos
 
+        if self._ip_combo.currentData():
+            filters['hero_ip'] = self._ip_combo.currentData()
+
         result = self._result_combo.currentText()
         if result and result != 'Any':
             filters['result'] = result
@@ -1609,6 +1737,24 @@ class FilterFrame(QGroupBox):
         if last_action:
             filters['last_action'] = last_action
 
+        street = self._last_action_street_combo.currentData()
+        if street:
+            filters['last_action_street'] = street
+
+        if self._last_action_mode_combo.currentData() == 'took':
+            filters['last_action_mode'] = 'took'
+
+        filters['excluded'] = self._excluded_combo.currentData()
+
+        if self._hero_line:
+            filters['hero_line'] = dict(self._hero_line)
+
+        if self._max_bb_spin.value() > 0:
+            filters['max_action_bb'] = self._max_bb_spin.value()
+            filters['max_action_bb_types'] = self._max_bb_action_combo.currentData()
+            if self._max_bb_street_combo.currentData():
+                filters['max_action_bb_street'] = self._max_bb_street_combo.currentData()
+
         return filters
 
     def apply_quick_filter(self, key: str, value: str):
@@ -1620,11 +1766,41 @@ class FilterFrame(QGroupBox):
         if key == 'last_action':
             idx = self._last_action_combo.findData(value)
             self._last_action_combo.setCurrentIndex(max(idx, 0))
+            # The Overview's last-action table is for the whole hand
+            self._last_action_street_combo.setCurrentIndex(0)
+            self._last_action_mode_combo.setCurrentIndex(0)
         elif key == 'hero_position':
             idx = self._position_combo.findText(value)
             self._position_combo.setCurrentIndex(max(idx, 0))
         elif key == 'opponent':
             self._opponent_edit.setText(value)
+        self.apply_filters()
+
+    _LINE_STREETS = ('preflop', 'flop', 'turn', 'river')
+
+    def set_hero_line(self, line: Dict[str, str]):
+        """Set the action line ({street: action}, Hero took each); {} clears it. Doesn't apply."""
+        self._hero_line = {s: line[s] for s in self._LINE_STREETS if line.get(s)}
+        names = {'ended': 'Ended', 'ended_won': 'Ended (Won)', 'ended_folded': 'Ended (Folded)',
+                 'ended_noaction': 'Ended (No action)'}
+        text = " → ".join(f"{s.title()} {names.get(a, a.title())}" for s, a in self._hero_line.items())
+        self._line_label.setText(f"Line: {text}")
+        self._line_label.setVisible(bool(self._hero_line))
+        self._line_clear_btn.setVisible(bool(self._hero_line))
+
+    def reset_action_filter(self):
+        """Set the Action row back to Last / Any / Hand (doesn't apply)."""
+        self._last_action_mode_combo.setCurrentIndex(0)
+        self._last_action_combo.setCurrentIndex(0)
+        self._last_action_street_combo.setCurrentIndex(0)
+
+    def apply_street_action(self, street: str, action: str):
+        """Filter to hands where Hero took `action` on `street` ('' action = acted on it)."""
+        self._last_action_mode_combo.setCurrentIndex(1)       # Took
+        idx = self._last_action_combo.findData(action)
+        self._last_action_combo.setCurrentIndex(max(idx, 0))
+        idx = self._last_action_street_combo.findData(street)
+        self._last_action_street_combo.setCurrentIndex(max(idx, 0))
         self.apply_filters()
 
 
@@ -1743,6 +1919,16 @@ class DataTable(QWidget):
                 result['hand_id'] = hand_id
 
         return result
+
+    def get_selected_hand_ids(self) -> List[str]:
+        """hand_ids of all selected rows, in view order."""
+        ids = []
+        for proxy_index in sorted(self._view.selectionModel().selectedRows(), key=lambda i: i.row()):
+            item = self._model.item(self._proxy.mapToSource(proxy_index).row(), 0)
+            hand_id = item.data(self.HAND_ID_ROLE) if item else None
+            if hand_id:
+                ids.append(hand_id)
+        return ids
 
     def get_selected_hand_id(self) -> Optional[str]:
         """Get the hand_id of the selected row."""

@@ -18,14 +18,15 @@ from PySide6.QtWidgets import (
     QLineEdit, QRadioButton, QButtonGroup, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QMessageBox, QFileDialog,
     QAbstractItemView, QAbstractScrollArea, QTableView, QFrame, QStatusBar, QCheckBox, QDialog, QHeaderView,
-    QTextEdit, QStyledItemDelegate, QListWidget, QPlainTextEdit, QProgressBar, QScrollArea
+    QTextEdit, QStyledItemDelegate, QListWidget, QPlainTextEdit, QProgressBar, QScrollArea,
+    QMenu, QComboBox
 )
 from PySide6.QtCore import Qt, QThread, Signal, QSettings, QTimer
-from PySide6.QtGui import QFont, QColor, QPen
+from PySide6.QtGui import QFont, QColor, QPen, QKeySequence, QShortcut
 
 from poker_database import (
     PokerDatabase, PokerStatsQuery, HeroAnalysisQuery,
-    HandBrowserQuery, RiverAnalysisQuery, OpponentAnalysisQuery
+    HandBrowserQuery, RiverAnalysisQuery, OpponentAnalysisQuery, ExcludedHandsQuery
 )
 from poker_widgets import (
     FilterFrame, DataTable, ProgressDialog
@@ -816,6 +817,12 @@ class HandBrowserTab(QWidget):
         self._table.view.horizontalHeader().setSectionsClickable(True)
         self._table.view.horizontalHeader().sectionClicked.connect(self._on_sort_clicked)
         self._table.view.doubleClicked.connect(self._show_details)
+        # Multi-select rows; right-click (or Delete) to exclude them from all results
+        self._table.view.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self._table.view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._table.view.customContextMenuRequested.connect(self._show_table_menu)
+        QShortcut(QKeySequence.StandardKey.Delete, self._table.view,
+                  activated=lambda: self._set_selected_excluded(True))
         tp_layout.addWidget(self._table, stretch=1)
 
         # Summary bar — simple label row below the table
@@ -839,6 +846,12 @@ class HandBrowserTab(QWidget):
             lbl.setFont(bold)
             sc_layout.addWidget(lbl)
         sc_layout.addStretch()
+
+        self._lbl_excluded = QLabel("")
+        self._lbl_excluded.setStyleSheet("color: #888;")
+        self._lbl_excluded.setToolTip("Hands left out of all results. "
+                                      "Set 'Excluded hands' in the filters to view or restore them.")
+        sc_layout.addWidget(self._lbl_excluded)
 
         tp_layout.addWidget(summary_container)
 
@@ -894,6 +907,15 @@ class HandBrowserTab(QWidget):
             })
         row_offset = self._page * self._page_size
         self._table.load_data(display_rows, hand_ids=hand_ids, row_offset=row_offset)
+        # Grey out excluded hands (only listed when the Excluded filter shows them)
+        model = self._table._model
+        for r, row in enumerate(hands_data):
+            if row.get('is_excluded'):
+                for c in range(model.columnCount()):
+                    item = model.item(r, c)
+                    if item:
+                        item.setForeground(QColor('#a0a0a0'))
+                        item.setToolTip("Excluded from results")
         self._add_raw_data_buttons(hand_ids)
         self._update_pagination_buttons(len(hands_data))
 
@@ -934,6 +956,34 @@ class HandBrowserTab(QWidget):
             self._table.view.setIndexWidget(proxy_idx, container)
         self._table.view.setColumnWidth(col_idx, 90)
 
+    def _show_table_menu(self, pos):
+        hand_ids = self._table.get_selected_hand_ids()
+        if not hand_ids:
+            return
+        n = len(hand_ids)
+        noun = "hand" if n == 1 else f"{n} hands"
+        menu = QMenu(self)
+        menu.addAction(f"Exclude {noun} from results",
+                       lambda: self._set_selected_excluded(True))
+        menu.addAction(f"Restore {noun} to results",
+                       lambda: self._set_selected_excluded(False))
+        menu.exec(self._table.view.viewport().mapToGlobal(pos))
+
+    def _set_selected_excluded(self, excluded: bool):
+        """Exclude/restore the selected hands, then re-apply filters so every tab updates."""
+        hand_ids = self._table.get_selected_hand_ids()
+        conn = self._get_conn_str()
+        if not hand_ids or not conn:
+            return
+        try:
+            ExcludedHandsQuery(conn).set_excluded(hand_ids, excluded)
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Could not update excluded hands:\n{e}")
+            return
+        self._keep_view = True                 # stay on this page / sort order
+        self._filter_frame.apply_filters()     # refreshes this table and all summary tabs
+        self._keep_view = False
+
     def _show_raw_data(self, hand_id: str):
         """Fetch and display raw DB data for hand_id in RawDataDialog."""
         conn = self._get_conn_str()
@@ -947,13 +997,14 @@ class HandBrowserTab(QWidget):
     # -- private slots --
 
     def _apply_filters(self, filters: dict):
-        self._page = 0
-        self._sort_key = 'date'
-        self._sort_order = 'DESC'
-        header = self._table.view.horizontalHeader()
-        header.blockSignals(True)
-        header.setSortIndicator(-1, Qt.SortOrder.DescendingOrder)
-        header.blockSignals(False)
+        if not getattr(self, '_keep_view', False):
+            self._page = 0
+            self._sort_key = 'date'
+            self._sort_order = 'DESC'
+            header = self._table.view.horizontalHeader()
+            header.blockSignals(True)
+            header.setSortIndicator(-1, Qt.SortOrder.DescendingOrder)
+            header.blockSignals(False)
         self._current_filters = filters
         self._load_page()
 
@@ -1021,15 +1072,30 @@ class HandBrowserTab(QWidget):
                                       sort_key=sort_key, sort_order=sort_order)
             total = bq.get_hands_count(filters=filters)
             summary = bq.get_hands_summary(filters=filters)
-            return {'hands': hands, 'total': total, 'summary': summary}
+            excluded = ExcludedHandsQuery(conn).get_excluded_count()
+            return {'hands': hands, 'total': total, 'summary': summary, 'excluded': excluded}
 
         self._worker = QueryWorker(fetch)
+        self._page_gen = getattr(self, '_page_gen', 0) + 1
+        gen = self._page_gen
 
         def on_result(result):
             progress.close_dialog()
+            if gen != self._page_gen:
+                return              # superseded by a newer load
             self._total_hands = result['total']
             self.load_hands(result['hands'])
             self._update_summary(result['summary'])
+            if getattr(self, '_open_first_on_load', False):
+                self._open_first_on_load = False
+                if result['hands']:
+                    self._table.view.selectRow(0)
+                    self._open_in_scenario(str(result['hands'][0]['hand_id']))
+                else:
+                    QMessageBox.information(self, "No Hands", "No hands match these filters.")
+            n_excl = result.get('excluded', 0)
+            self._lbl_excluded.setText(f"{n_excl:,} hand{'s' if n_excl != 1 else ''} excluded"
+                                       if n_excl else "")
 
         def on_error(msg):
             progress.close_dialog()
@@ -1102,12 +1168,18 @@ class HandBrowserTab(QWidget):
         bq = HandBrowserQuery(conn)
         return bq.get_hand_details(hand_id)
 
+    def open_first_hand_after_load(self):
+        """After the next page load, open its first hand in the Scenario Builder."""
+        self._open_first_on_load = True
+
     def _show_details(self):
         hand_id = self._table.get_selected_hand_id()
         if not hand_id:
             QMessageBox.warning(self, "Warning", "Please select a hand first.")
             return
+        self._open_in_scenario(hand_id)
 
+    def _open_in_scenario(self, hand_id: str):
         conn = self._get_conn_str()
         if not conn:
             return
@@ -1137,6 +1209,454 @@ class HandBrowserTab(QWidget):
         self._detail_worker.resultReady.connect(on_result)
         self._detail_worker.error.connect(on_error)
         self._detail_worker.start()
+
+
+class _ActionMixBars(QWidget):
+    """One horizontal 100% stacked bar per street showing Hero's action mix."""
+
+    BAR_H = 34
+    GAP = 14
+    LABEL_W = 70
+
+    segmentClicked = Signal(int, str)    # row index, action key
+
+    def __init__(self, actions, colors, parent=None, clickable=None, tooltips=None):
+        super().__init__(parent)
+        self._actions = actions          # [(key, label)]
+        self._colors = colors            # {key: QColor}
+        self._clickable = set(clickable) if clickable is not None else {k for k, _ in actions}
+        self._tooltips = tooltips or {}  # {key: text} for non-clickable segments
+        self._rows = []                  # [(street_label, {key: pct})]
+        self._hidden = set()             # keys left out of the bars and legend
+        self._hit = []                   # [(QRect, row, action)] from the last paint
+        self.setMinimumHeight(4 * (self.BAR_H + self.GAP) + 30)
+        self.setMouseTracking(True)
+
+    def set_hidden(self, keys):
+        self._hidden = set(keys)
+        self.update()
+
+    def _segment_at(self, pos):
+        for rect, row, key in self._hit:
+            if rect.contains(pos):
+                return row, key
+        return None
+
+    def mouseMoveEvent(self, event):
+        seg = self._segment_at(event.position().toPoint())
+        clickable = bool(seg) and seg[1] in self._clickable
+        self.setCursor(Qt.CursorShape.PointingHandCursor if clickable else Qt.CursorShape.ArrowCursor)
+        if seg:
+            street = self._rows[seg[0]][0]
+            label = dict(self._actions)[seg[1]]
+            pct = self._rows[seg[0]][1].get(seg[1], 0.0)
+            if clickable:
+                self.setToolTip(f"{label} {pct:.1f}% of hands — show hands where Hero "
+                                f"took '{label}' on the {street.lower()}")
+            else:
+                self.setToolTip(f"{label} {pct:.1f}% of hands: {self._tooltips.get(seg[1], '')}")
+        else:
+            self.setToolTip("")
+
+    def mousePressEvent(self, event):
+        seg = self._segment_at(event.position().toPoint())
+        if seg and seg[1] in self._clickable and event.button() == Qt.MouseButton.LeftButton:
+            self.segmentClicked.emit(*seg)
+
+    def set_rows(self, rows):
+        self._rows = rows
+        self.setMinimumHeight(max(1, len(rows)) * (self.BAR_H + self.GAP) + 30)
+        self.update()
+
+    def paintEvent(self, event):
+        from PySide6.QtGui import QPainter
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        bar_x = self.LABEL_W
+        bar_w = max(10, self.width() - bar_x - 10)
+        from PySide6.QtCore import QRect
+        self._hit = []
+        y = 4
+        for row_idx, (street, pcts) in enumerate(self._rows):
+            p.setPen(QColor('#333333'))
+            p.drawText(0, y, self.LABEL_W - 8, self.BAR_H,
+                       Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, street)
+            x = float(bar_x)
+            for key, label in self._actions:
+                pct = pcts.get(key, 0.0)
+                if pct <= 0 or key in self._hidden:
+                    continue
+                w = bar_w * pct / 100.0
+                p.fillRect(int(x), y, int(round(w)) + 1, self.BAR_H, self._colors[key])
+                self._hit.append((QRect(int(x), y, max(3, int(round(w)) + 1), self.BAR_H), row_idx, key))
+                text = f"{label} {pct:.0f}%"
+                if w >= p.fontMetrics().horizontalAdvance(text) + 8:   # label it when there's room
+                    light = self._colors[key].lightness() > 160
+                    p.setPen(QColor('#333333') if light else QColor('#ffffff'))
+                    p.drawText(int(x), y, int(w), self.BAR_H, Qt.AlignmentFlag.AlignCenter, text)
+                x += w
+            y += self.BAR_H + self.GAP
+        # Legend
+        x = bar_x
+        for key, label in self._actions:
+            if key in self._hidden:
+                continue
+            p.fillRect(x, y + 4, 12, 12, self._colors[key])
+            p.setPen(QColor('#333333'))
+            tw = p.fontMetrics().horizontalAdvance(label)
+            p.drawText(x + 16, y, tw + 4, 20, Qt.AlignmentFlag.AlignVCenter, label)
+            x += 16 + tw + 28
+        p.end()
+
+
+class HeroActionsTab(QWidget):
+    """Hero's action mix (bet/raise/call/check/fold %) on each street.
+
+    An action line (e.g. Flop Bet -> Turn Bet) narrows the stats to hands where Hero
+    took those actions, so later streets show what Hero did next.
+    Clicking a cell or bar segment emits actionClicked(street, action, line);
+    action '' (Street / Decisions / Hands columns) means any action on that street.
+    """
+
+    actionClicked = Signal(str, str, object)
+    lineChanged = Signal(object)        # user changed the line {street: action}
+
+    _STREETS = [('preflop', 'Preflop'), ('flop', 'Flop'), ('turn', 'Turn'), ('river', 'River')]
+    _ACTIONS = [('bet', 'Bet'), ('raise', 'Raise'), ('call', 'Call'), ('check', 'Check'), ('fold', 'Fold')]
+    # Same palette as the Action Patterns tab
+    _BG = {'bet': '#d0e8f8', 'raise': '#fde8cc', 'call': '#d0ecd0', 'check': '#eeeeee', 'fold': '#fad8d8'}
+    _FG = {'bet': '#1a5276', 'raise': '#b34700', 'call': '#1e6b1e', 'check': '#444444', 'fold': '#b71c1c'}
+    _BAR = {'bet': '#2e86c1', 'raise': '#e67e22', 'call': '#3c9a3c', 'check': '#8c8c8c', 'fold': '#c0392b'}
+    _FIRST_ACTION_COL = 3
+    # Why hands in the set never reached a street (for Hero)
+    _ENDED = [('opp_folded', 'Won Earlier'), ('hero_folded', 'Folded Earlier'), ('no_action', 'No Action')]
+    _ENDED_BAR = {'opp_folded': '#a9dfbf', 'hero_folded': '#f5b7b1', 'no_action': '#d5d8dc'}
+    # 'ended earlier' column key -> line value
+    _ENDED_LINE = {'opp_folded': 'ended_won', 'hero_folded': 'ended_folded', 'no_action': 'ended_noaction'}
+    _LINE_LABELS = {'bet': 'Bet', 'raise': 'Raise', 'call': 'Call', 'check': 'Check', 'fold': 'Fold',
+                    'ended': 'Ended', 'ended_won': 'Ended – Won', 'ended_folded': 'Ended – Folded',
+                    'ended_noaction': 'Ended – No action'}
+    _ENDED_TIPS = {
+        'opp_folded': "everyone else folded on an earlier street, so Hero won before this street",
+        'hero_folded': "Hero folded on an earlier street",
+        'no_action': "the street was dealt but Hero didn't act on it (all-in earlier, or a walk preflop)",
+    }
+
+    def __init__(self, connection_string_getter=None, parent=None):
+        super().__init__(parent)
+        self._get_conn_str = connection_string_getter
+        self._base_rows: list = []          # mix for the browser filters alone
+        self._filters: Optional[Dict] = None
+        self._line_gen = 0
+        self._syncing = False               # True while mirroring the browser's line
+        self._line_worker: Optional[QueryWorker] = None
+        self._old_workers: List[QueryWorker] = []
+        self._last_freq: list = []
+        self._last_reach: list = []
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
+
+        group = QGroupBox("Hero's Action Mix by Street")
+        g_layout = QVBoxLayout(group)
+        note = QLabel("Bet…Fold = share of Hero's decisions on that street (blind posts not counted), "
+                      "count in brackets. Hands = hands Hero acted on that street; Won / Folded Earlier "
+                      "and No Action = hands that had already ended for Hero — these add up to all hands "
+                      "in the set, and the bars show the same split. Pick a line to see what Hero does "
+                      "next (or right-click a cell → Follow). Click a cell or bar to open those hands.")
+        note.setWordWrap(True)
+        note.setStyleSheet("color: #666; font-weight: normal;")
+        g_layout.addWidget(note)
+
+        # ── Action line selectors ──
+        line_row = QHBoxLayout()
+        line_row.setSpacing(6)
+        lbl = QLabel("Line:")
+        lbl.setStyleSheet("font-weight: bold;")
+        line_row.addWidget(lbl)
+        self._line_combos: Dict[str, QComboBox] = {}
+        for i, (street, street_label) in enumerate(self._STREETS):
+            if i:
+                line_row.addWidget(QLabel("→"))
+            line_row.addWidget(QLabel(f"{street_label}:"))
+            combo = QComboBox()
+            combo.addItem("Any", "")
+            for key, label in self._ACTIONS:
+                if key == 'bet' and street == 'preflop':
+                    continue            # preflop opens are recorded as raises
+                combo.addItem(label, key)
+            if street != 'preflop':
+                combo.insertSeparator(combo.count())
+                for value in ('ended_won', 'ended_folded', 'ended_noaction', 'ended'):
+                    combo.addItem(self._LINE_LABELS[value] if value != 'ended' else "Ended (any)", value)
+                combo.setToolTip("Ended – Won: everyone else folded before this street\n"
+                                 "Ended – Folded: Hero folded on an earlier street\n"
+                                 "Ended – No action: street dealt but Hero didn't act (all-in earlier)")
+            combo.setFixedWidth(120)
+            combo.currentIndexChanged.connect(self._on_line_changed)
+            self._line_combos[street] = combo
+            line_row.addWidget(combo)
+        reset_btn = QPushButton("Reset")
+        reset_btn.clicked.connect(self._reset_line)
+        line_row.addWidget(reset_btn)
+        line_row.addSpacing(12)
+        # Leave 'ended earlier' groups out of the hand-share percentages
+        settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+        self._excl_chks: Dict[str, QCheckBox] = {}
+        for key, text, setting, why in (
+                ('opp_folded', "Exclude Won Earlier", "exclude_won",
+                 "already won (everyone else folded) before each street"),
+                ('hero_folded', "Exclude Folded Earlier", "exclude_folded",
+                 "Hero had already folded before each street")):
+            chk = QCheckBox(text)
+            chk.setToolTip(f"Leave out hands Hero {why}" if key == 'hero_folded' else f"Leave out hands {why}")
+            chk.setToolTip(chk.toolTip() + ",\nso the Hands / Earlier / No Action percentages and the bars only "
+                           "count the remaining hands.\nThe Bet…Fold mix doesn't change.")
+            chk.setChecked(settings.value(f"hero_actions/{setting}", False, type=bool))
+            chk.toggled.connect(lambda checked, s=setting: self._on_excl_toggled(s, checked))
+            self._excl_chks[key] = chk
+            line_row.addWidget(chk)
+        line_row.addSpacing(12)
+        self._line_summary = QLabel("")
+        self._line_summary.setStyleSheet("color: #333;")
+        line_row.addWidget(self._line_summary)
+        line_row.addStretch()
+        g_layout.addLayout(line_row)
+
+        cols = (["Street", "Hands", "Decisions"] + [label for _, label in self._ACTIONS]
+                + [label for _, label in self._ENDED])
+        self._table = QTableWidget(0, len(cols))
+        self._table.setHorizontalHeaderLabels(cols)
+        self._table.verticalHeader().setVisible(False)
+        self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self._table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._table.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
+        self._table.cellClicked.connect(self._on_cell_clicked)
+        self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._table.customContextMenuRequested.connect(self._show_cell_menu)
+        g_layout.addWidget(self._table)
+
+        bar_colors = {k: QColor(c) for k, c in list(self._BAR.items()) + list(self._ENDED_BAR.items())}
+        self._bars = _ActionMixBars(self._ACTIONS + self._ENDED, bar_colors,
+                                    clickable=[k for k, _ in self._ACTIONS + self._ENDED],
+                                    tooltips=self._ENDED_TIPS)
+        self._bars.segmentClicked.connect(self._on_segment_clicked)
+        g_layout.addWidget(self._bars)
+        layout.addWidget(group)
+        layout.addStretch()
+
+    # ── line ──
+
+    def line(self) -> Dict[str, str]:
+        """Current action line {street: action}, Any streets left out."""
+        return {s: c.currentData() for s, c in self._line_combos.items() if c.currentData()}
+
+    def _reset_line(self):
+        for c in self._line_combos.values():
+            c.blockSignals(True)
+            c.setCurrentIndex(0)
+            c.blockSignals(False)
+        self._on_line_changed()
+
+    def _follow(self, street: str, action: str):
+        combo = self._line_combos.get(street)
+        idx = combo.findData(action) if combo else -1
+        if idx >= 0:
+            combo.setCurrentIndex(idx)       # triggers _on_line_changed
+
+    # Hand Browser action filters (usually set by clicking this tab) — this tab's
+    # own line replaces them, otherwise the two combine into contradictory lines
+    _ACTION_FILTER_KEYS = ('last_action', 'last_action_street', 'last_action_mode', 'hero_line')
+
+    def _browser_has_action_filter(self) -> bool:
+        """The browser's Action row is set (its Line tag is mirrored here, so doesn't count)."""
+        return any((self._filters or {}).get(k) for k in self._ACTION_FILTER_KEYS if k != 'hero_line')
+
+    def _on_line_changed(self, *_):
+        line = self.line()
+        if not self._syncing:
+            self.lineChanged.emit(line)      # feed the line back to the Hand Browser
+        conn = self._get_conn_str() if self._get_conn_str else ''
+        if not conn:
+            return
+        filters = {k: v for k, v in (self._filters or {}).items() if k not in self._ACTION_FILTER_KEYS}
+        if line:
+            filters['hero_line'] = dict(line)
+
+        def run():
+            hq = HeroAnalysisQuery(conn)
+            return {'freq': hq.get_action_frequencies_by_street(filters=filters),
+                    'reach': hq.get_street_reach(filters=filters),
+                    'stats': PokerStatsQuery(conn).get_overall_stats(filters=filters)}
+
+        self._line_gen += 1
+        gen = self._line_gen
+        if self._line_worker is not None and self._line_worker.isRunning():
+            self._old_workers = [w for w in self._old_workers if w.isRunning()]
+            self._old_workers.append(self._line_worker)    # keep alive until it finishes
+        if line:
+            self._line_summary.setText("Loading…")
+        self._line_worker = QueryWorker(run)
+        self._line_worker.resultReady.connect(
+            lambda res, g=gen: self._on_line_result(res) if g == self._line_gen else None)
+        self._line_worker.error.connect(
+            lambda msg, g=gen: self._line_summary.setText(f"Error: {msg}") if g == self._line_gen else None)
+        self._line_worker.start()
+
+    def _on_line_result(self, res: dict):
+        st = res.get('stats') or {}
+        hands, net = st.get('hero_hands', 0), st.get('total_profit', 0.0)
+        color = '#2a9d2a' if net >= 0 else '#cc2222'
+        text = (f"{hands:,} hands{' in this line' if self.line() else ''}  ·  Net "
+                f"<span style='color:{color}; font-weight:bold;'>${net:+,.2f}</span>")
+        if self._browser_has_action_filter():
+            text += ("  <span style='color:#888;'>(the Hand Browser's Action filter "
+                     "isn't applied here)</span>")
+        self._line_summary.setText(text)
+        self._show(res.get('freq') or [], res.get('reach') or [])
+
+    def _on_excl_toggled(self, setting: str, checked: bool):
+        QSettings("PokerAnalyzer", "HoldemDatabase").setValue(f"hero_actions/{setting}", checked)
+        self._show(self._last_freq, self._last_reach)
+
+    # ── clicks ──
+
+    def _cell_target(self, row: int, col: int):
+        """(street, action) for a table cell, or None if it has nothing to show."""
+        if not 0 <= row < len(self._STREETS):
+            return None
+        item = self._table.item(row, col)
+        if col >= self._FIRST_ACTION_COL and (item is None or item.text() == "—"):
+            return None
+        first_ended = self._FIRST_ACTION_COL + len(self._ACTIONS)
+        if col >= first_ended:
+            if row == 0:
+                return None                 # preflop has no 'ended earlier' line step
+            action = self._ENDED_LINE[self._ENDED[col - first_ended][0]]
+        else:
+            action = self._ACTIONS[col - self._FIRST_ACTION_COL][0] if col >= self._FIRST_ACTION_COL else ''
+        return self._STREETS[row][0], action
+
+    def _on_segment_clicked(self, row: int, key: str):
+        if key in self._ENDED_LINE:
+            if row == 0:
+                return
+            key = self._ENDED_LINE[key]
+        self.actionClicked.emit(self._STREETS[row][0], key, self.line())
+
+    def _on_cell_clicked(self, row: int, col: int):
+        target = self._cell_target(row, col)
+        if target:
+            self.actionClicked.emit(target[0], target[1], self.line())
+
+    def _show_cell_menu(self, pos):
+        idx = self._table.indexAt(pos)
+        target = self._cell_target(idx.row(), idx.column()) if idx.isValid() else None
+        if not target:
+            return
+        street, action = target
+        menu = QMenu(self)
+        label = self._LINE_LABELS.get(action, '')
+        combo = self._line_combos.get(street)
+        follow = menu.addAction(f"Follow: {street.title()} {label} → what next?")
+        follow.setEnabled(bool(action) and combo is not None and combo.findData(action) >= 0)
+        follow.triggered.connect(lambda: self._follow(street, action))
+        menu.addAction("Show these hands", lambda: self.actionClicked.emit(street, action, self.line()))
+        menu.exec(self._table.viewport().mapToGlobal(pos))
+
+    # ── data ──
+
+    def update_data(self, freq_rows: list, filters: Optional[Dict] = None):
+        """freq_rows: get_action_frequencies_by_street() rows for the browser filters."""
+        self._base_rows = freq_rows or []
+        self._filters = filters
+        # Mirror the Hand Browser's line (e.g. after its Line tag was removed)
+        browser_line = (filters or {}).get('hero_line') or {}
+        self._syncing = True
+        try:
+            if browser_line != self.line():
+                for street, combo in self._line_combos.items():
+                    combo.blockSignals(True)
+                    combo.setCurrentIndex(max(combo.findData(browser_line.get(street, '')), 0))
+                    combo.blockSignals(False)
+            self._on_line_changed()          # re-runs the line / drops browser action filters
+        finally:
+            self._syncing = False
+
+    def _show(self, freq_rows: list, reach_rows: Optional[list] = None):
+        self._last_freq, self._last_reach = freq_rows or [], reach_rows or []
+        excluded = {k for k, chk in self._excl_chks.items() if chk.isChecked()}
+        for i, (key, _) in enumerate(self._ENDED):
+            self._table.setColumnHidden(self._FIRST_ACTION_COL + len(self._ACTIONS) + i, key in excluded)
+        self._bars.set_hidden(excluded)
+        excl_names = " or ".join(dict(self._ENDED)[k].lower() for k, _ in self._ENDED if k in excluded)
+        freq = {}      # {street: {action: (count, pct)}}
+        totals, hands = {}, {}
+        for row in freq_rows or []:
+            freq.setdefault(row['street'], {})[row['action_type']] = (
+                int(row['action_count'] or 0), float(row['pct'] or 0))
+            totals[row['street']] = int(row['street_total'] or 0)
+            hands[row['street']] = int(row.get('street_hands') or 0)
+        reach = {r['street']: r for r in (reach_rows or [])}
+
+        line = self.line()
+        bold = QFont()
+        bold.setBold(True)
+        self._table.setRowCount(0)
+        bar_rows = []
+        for street, street_label in self._STREETS:
+            r = self._table.rowCount()
+            self._table.insertRow(r)
+            in_line = street in line
+            name = QTableWidgetItem(f"{street_label}  ({self._LINE_LABELS.get(line[street], line[street])})"
+                                    if in_line else street_label)
+            name.setFont(bold)
+            name.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            if in_line:
+                name.setBackground(QColor('#e3eefb'))
+                name.setToolTip("Part of the selected line")
+            self._table.setItem(r, 0, name)
+            total = totals.get(street, 0)
+            rc = reach.get(street) or {}
+            set_total = int(rc.get('total') or 0)
+            set_total -= sum(int(rc.get(k) or 0) for k in excluded)     # drop the excluded groups
+            share = (lambda n: f"  ({100.0 * n / set_total:.1f}%)") if set_total else (lambda n: "")
+            n_hands = hands.get(street, 0)
+            for c, text in ((1, f"{n_hands:,}{share(n_hands)}"), (2, f"{total:,}")):
+                it = QTableWidgetItem(text)
+                it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._table.setItem(r, c, it)
+            pcts = {}
+            for c, (key, _) in enumerate(self._ACTIONS, start=self._FIRST_ACTION_COL):
+                count, pct = freq.get(street, {}).get(key, (0, 0.0))
+                if total and count:
+                    item = QTableWidgetItem(f"{pct:.1f}%  ({count:,})")
+                    item.setBackground(QColor(self._BG[key]))
+                    item.setForeground(QColor(self._FG[key]))
+                    item.setFont(bold)
+                else:
+                    item = QTableWidgetItem("—")
+                    item.setForeground(QColor('#bbbbbb'))
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._table.setItem(r, c, item)
+                # Bars are shares of all hands in the set: acted share split by the decision mix
+                acted_share = 100.0 * n_hands / set_total if set_total else 100.0
+                pcts[key] = pct * acted_share / 100.0 if total else 0.0
+            for c, (key, label) in enumerate(self._ENDED, start=self._FIRST_ACTION_COL + len(self._ACTIONS)):
+                n = int(rc.get(key) or 0)
+                item = QTableWidgetItem(f"{100.0 * n / set_total:.1f}%  ({n:,})" if n and set_total else "—")
+                item.setForeground(QColor('#555555') if n else QColor('#bbbbbb'))
+                item.setToolTip(f"{label}: {self._ENDED_TIPS[key]}.\n"
+                                + (f"Share of hands left after excluding {excl_names}." if excluded
+                                   else "Share of all hands in the set."))
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._table.setItem(r, c, item)
+                pcts[key] = 100.0 * n / set_total if set_total else 0.0
+            bar_rows.append((street_label, pcts))
+        OverviewTab._fit_height(self._table)
+        self._bars.set_rows(bar_rows)
 
 
 class RiverAnalysisTab(QWidget):
@@ -1211,13 +1731,25 @@ class RiverAnalysisTab(QWidget):
             else:
                 label.setText(str(val))
 
+    def set_filters(self, filters: Optional[Dict]):
+        """Use the Hand Browser's filters for the hand list and reload it."""
+        self._filters = filters
+        self._load_river_hands(getattr(self, '_result_type', 'all'))
+
     def _load_river_hands(self, result_type: str):
         conn = self._get_conn_str()
         if not conn:
             return
+        self._result_type = result_type
         rq = RiverAnalysisQuery(conn)
-        self._worker = QueryWorker(rq.get_river_hands, result_type)
-        self._worker.resultReady.connect(self._populate_table)
+        self._load_gen = getattr(self, '_load_gen', 0) + 1
+        gen = self._load_gen
+        if self._worker is not None and self._worker.isRunning():
+            self._old_workers = [w for w in getattr(self, '_old_workers', []) if w.isRunning()]
+            self._old_workers.append(self._worker)   # keep alive until it finishes
+        self._worker = QueryWorker(rq.get_river_hands, result_type, getattr(self, '_filters', None))
+        self._worker.resultReady.connect(
+            lambda data, g=gen: self._populate_table(data) if g == self._load_gen else None)
         self._worker.error.connect(lambda msg: QMessageBox.critical(self, "Error", msg))
         self._worker.start()
 
@@ -2112,24 +2644,33 @@ class PokerAnalyzerGUI(QMainWindow):
         self._browser_tab = HandBrowserTab(self._get_connection_string)
         self._overview_tab = OverviewTab()
         self._hero_tab = HeroAnalysisTab()
+        self._hero_actions_tab = HeroActionsTab(self._get_connection_string)
         self._river_tab = RiverAnalysisTab(self._get_connection_string)
         self._patterns_tab = ActionPatternsTab()
         self._import_tab = ImportTab(self._get_connection_string)
         self._import_tab.importCompleted.connect(self._refresh_data)
         self._overview_tab.filterRequested.connect(self._on_overview_filter_requested)
+        self._hero_actions_tab.actionClicked.connect(self._on_hero_action_clicked)
+        self._hero_actions_tab.lineChanged.connect(self._on_hero_line_changed)
 
         from poker_scenario import ScenarioTab
         self._scenario_tab = ScenarioTab()
 
+        # Overview and Hero Analysis share one nav page, as sub-tabs
+        self._overview_page = QTabWidget()
+        self._overview_page.setDocumentMode(True)
+        self._overview_page.addTab(self._overview_tab, "Overview")
+        self._overview_page.addTab(self._hero_tab, "Hero Analysis")
+        self._overview_page.addTab(self._hero_actions_tab, "Hero Actions")
+
         # ── Nav bar + stacked widget ──
-        nav_labels = ["Hand Browser", "Overview", "Hero Analysis",
+        nav_labels = ["Hand Browser", "Overview",
                       "River Analysis", "Action Patterns", "Scenario Builder", "Import", "Connection"]
         self._nav_bar = _NavBar(nav_labels)
 
         self._stack = QStackedWidget()
         self._stack.addWidget(self._browser_tab)
-        self._stack.addWidget(self._overview_tab)
-        self._stack.addWidget(self._hero_tab)
+        self._stack.addWidget(self._overview_page)
         self._stack.addWidget(self._river_tab)
         self._stack.addWidget(self._patterns_tab)
         self._stack.addWidget(self._scenario_tab)
@@ -2290,6 +2831,7 @@ class PokerAnalyzerGUI(QMainWindow):
             ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
             ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
             ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('hero_acts',  lambda: self._hero_actions_tab.update_data(data['action_frequencies'])),
             ('opp_names',  lambda: self._browser_tab._filter_frame.set_opponent_names(data['opponent_names'])),
             ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
             ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
@@ -2310,9 +2852,29 @@ class PokerAnalyzerGUI(QMainWindow):
                 QMessageBox.warning(self, "Load Warning", f"Error loading '{name}' data:\n{e}")
 
     def _on_overview_filter_requested(self, key: str, value: str):
-        """Overview row clicked: apply that filter (keeping the others) and show the hands."""
+        """Overview row clicked: apply that filter (keeping the others); stay on the Overview."""
         self._browser_tab._filter_frame.apply_quick_filter(key, value)
-        self._stack.setCurrentWidget(self._browser_tab)
+
+    def _on_hero_line_changed(self, line: dict):
+        """Hero Actions line changed: show it in the Hand Browser filters and re-apply them."""
+        ff = self._browser_tab._filter_frame
+        ff.reset_action_filter()     # a leftover Action filter would contradict the line
+        ff.set_hero_line(line or {})
+        ff.apply_filters()
+
+    def _on_hero_action_clicked(self, street: str, action: str, line: dict):
+        """Hero Actions cell clicked: filter the browser (incl. the action line),
+        then open its first hand in the Scenario Builder."""
+        self._browser_tab.open_first_hand_after_load()
+        ff = self._browser_tab._filter_frame
+        if action.startswith('ended'):
+            # 'Hand ended before this street' is a line step, not a Hero action
+            ff.reset_action_filter()
+            ff.set_hero_line(dict(line or {}, **{street: action}))
+            ff.apply_filters()
+            return
+        ff.set_hero_line(line or {})
+        ff.apply_street_action(street, action)
 
     def _on_browser_filters_changed(self, filters: dict):
         """Re-query all summary data using the browser's current filters."""
@@ -2345,6 +2907,8 @@ class PokerAnalyzerGUI(QMainWindow):
                 'call_continuation':  hero_q.get_call_continuation_stats(filters=_filters),
                 'opp_fold_to_bet':    hero_q.get_opponent_fold_to_bet(filters=_filters),
                 'river_summary':      river_q.get_river_summary(filters=_filters),
+                '_filters':           _filters,
+                'profit_over_time':   hero_q.get_profit_over_time(filters=_filters),
             }
 
         # If a previous filter worker is still running, move it to the retire list
@@ -2355,10 +2919,17 @@ class PokerAnalyzerGUI(QMainWindow):
             old.finished.connect(lambda w=old: self._retiring_workers.remove(w)
                                  if w in self._retiring_workers else None)
 
+        # Only the newest request may update the tabs: an older worker finishing
+        # late would otherwise overwrite the figures with stale results.
+        self._filter_gen = getattr(self, '_filter_gen', 0) + 1
+        gen = self._filter_gen
         self._filter_worker = QueryWorker(run_all_filtered)
-        self._filter_worker.resultReady.connect(self._on_filtered_data_loaded)
+        self._filter_worker.resultReady.connect(
+            lambda data, g=gen: self._on_filtered_data_loaded(data) if g == self._filter_gen else None)
         self._filter_worker.error.connect(lambda _: None)
         self._filter_worker.start()
+
+        self._river_tab.set_filters(_filters)
 
     def _on_filtered_data_loaded(self, data: dict):
         """Apply filtered query results to all summary tabs."""
@@ -2372,9 +2943,12 @@ class PokerAnalyzerGUI(QMainWindow):
                                                                       data['last_action_stats'])),
             ('hero',       lambda: self._hero_tab.update_data(
                                data['hero_summary'], data['starting_hands'])),
+            ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
             ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
             ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
             ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('hero_acts',  lambda: self._hero_actions_tab.update_data(data['action_frequencies'],
+                                                                     data.get('_filters'))),
             ('patterns',   lambda: self._patterns_tab.update_data(
                                data['action_patterns'], data['action_frequencies'],
                                data.get('bet_when_checked'), data.get('cbet_stats'),
