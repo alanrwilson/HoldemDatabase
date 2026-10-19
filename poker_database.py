@@ -813,6 +813,87 @@ class HeroAnalysisQuery(PokerDatabase):
         """
         return self.execute_query(query, tuple(params))
 
+    def get_street_tendencies(self, filters: Optional[Dict] = None) -> List[Dict]:
+        """Per street (preflop..river):
+
+        fold_opps / folds     - Hero decisions facing a bet or raise, and how many were folds
+        checked_opps / checked_bets - Hero's first decision with no bet yet and someone checked
+                                before (preflop: no raise yet), and how many were a bet/raise
+        bet_hands / bet_wins / bet_net - hands where Hero bet or raised, won (net > 0), net result
+        hero_bets / opp_folds - Hero bets/raises, and how many every opponent folded to
+        """
+        where_conditions, params = self._build_filter_conditions(filters)
+        where_clause = ' AND '.join(where_conditions)
+        query = f"""
+        WITH fh AS (
+            SELECT h.hand_id, COALESCE(hp.net_result, 0) AS net_result
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        hero AS (
+            SELECT ha.hand_id, ha.street, ha.action_sequence, ha.action_type, fh.net_result,
+                   ROW_NUMBER() OVER (PARTITION BY ha.hand_id, ha.street
+                                      ORDER BY ha.action_sequence) = 1 AS is_first
+            FROM hand_actions ha
+            JOIN fh ON fh.hand_id = ha.hand_id
+            WHERE ha.player_name = 'Hero'
+              AND ha.action_type IN ('fold', 'check', 'call', 'bet', 'raise')
+        ),
+        ctx AS (
+            SELECT hero.*,
+                EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
+                        AND o.street = hero.street AND o.action_sequence < hero.action_sequence
+                        AND o.player_name <> 'Hero' AND o.action_type IN ('bet', 'raise')) AS facing,
+                EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
+                        AND o.street = hero.street AND o.action_sequence < hero.action_sequence
+                        AND o.player_name <> 'Hero' AND o.action_type = 'check') AS prior_check,
+                CASE WHEN hero.action_type IN ('bet', 'raise') THEN
+                    NOT EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
+                                AND o.street = hero.street AND o.action_sequence > hero.action_sequence
+                                AND o.player_name <> 'Hero' AND o.action_type IN ('call', 'raise'))
+                    AND EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
+                                AND o.street = hero.street AND o.action_sequence > hero.action_sequence
+                                AND o.player_name <> 'Hero' AND o.action_type = 'fold')
+                END AS all_folded
+            FROM hero
+        ),
+        bet_hands AS (
+            SELECT DISTINCT hand_id, street, net_result
+            FROM hero WHERE action_type IN ('bet', 'raise')
+        ),
+        per_street AS (
+            SELECT street,
+                COUNT(*) FILTER (WHERE facing) AS fold_opps,
+                COUNT(*) FILTER (WHERE facing AND action_type = 'fold') AS folds,
+                COUNT(*) FILTER (WHERE is_first AND NOT facing
+                                 AND (street = 'preflop' OR prior_check)) AS checked_opps,
+                COUNT(*) FILTER (WHERE is_first AND NOT facing
+                                 AND (street = 'preflop' OR prior_check)
+                                 AND action_type IN ('bet', 'raise')) AS checked_bets,
+                COUNT(*) FILTER (WHERE action_type IN ('bet', 'raise')) AS hero_bets,
+                COUNT(*) FILTER (WHERE all_folded) AS opp_folds
+            FROM ctx
+            GROUP BY street
+        ),
+        bet_results AS (
+            SELECT street,
+                COUNT(*) AS bet_hands,
+                COUNT(*) FILTER (WHERE net_result > 0) AS bet_wins,
+                ROUND(SUM(net_result), 2) AS bet_net
+            FROM bet_hands
+            GROUP BY street
+        )
+        SELECT ps.*, COALESCE(br.bet_hands, 0) AS bet_hands,
+               COALESCE(br.bet_wins, 0) AS bet_wins, COALESCE(br.bet_net, 0) AS bet_net
+        FROM per_street ps
+        LEFT JOIN bet_results br ON br.street = ps.street
+        WHERE ps.street IN ('preflop', 'flop', 'turn', 'river')
+        ORDER BY CASE ps.street WHEN 'preflop' THEN 1 WHEN 'flop' THEN 2
+                                WHEN 'turn' THEN 3 WHEN 'river' THEN 4 END
+        """
+        return self.execute_query(query, tuple(params))
+
     def get_action_frequencies_by_street(self, filters: Optional[Dict] = None) -> List[Dict]:
         """Get percentage of time Hero took each action on each street."""
         where_conditions, params = self._build_filter_conditions(filters)

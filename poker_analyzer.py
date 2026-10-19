@@ -76,6 +76,7 @@ class DataLoadWorker(QThread):
                 'barrel_stats': hero_q.get_barrel_stats(),
                 'call_continuation': hero_q.get_call_continuation_stats(),
                 'opp_fold_to_bet': hero_q.get_opponent_fold_to_bet(),
+                'street_tendencies': hero_q.get_street_tendencies(),
                 'position_breakdown': hero_q.get_position_breakdown(),
                 'sessions': hero_q.get_session_summary(),
                 'opponent_stats': hero_q.get_opponent_stats(),
@@ -203,23 +204,6 @@ class OverviewTab(QWidget):
 
         layout.addWidget(wl_group)
 
-        # Top opponents by Hero's profit/loss against them
-        opp_group = QGroupBox("Top Opponents")
-        opp_layout = QHBoxLayout(opp_group)
-        self._top_win_table = self._make_opp_table()
-        self._top_loss_table = self._make_opp_table()
-        self._make_clickable(self._top_win_table, 'opponent')
-        self._make_clickable(self._top_loss_table, 'opponent')
-        for title, table in (("Most Won From", self._top_win_table),
-                             ("Most Lost To", self._top_loss_table)):
-            col = QVBoxLayout()
-            hdr = QLabel(title)
-            hdr.setStyleSheet("font-weight: bold;")
-            col.addWidget(hdr)
-            col.addWidget(table)
-            opp_layout.addLayout(col)
-
-        layout.addWidget(opp_group)
         layout.addStretch()
 
     def _make_clickable(self, table: QTableWidget, filter_key: str):
@@ -299,28 +283,6 @@ class OverviewTab(QWidget):
         self._fill_win_loss_table(self._last_action_table, last_action_rows, 'last_action',
                                   self._LAST_ACTION_LABELS)
 
-    def update_top_opponents(self, top: Dict):
-        for table, rows in ((self._top_win_table, top.get('winners', [])),
-                            (self._top_loss_table, top.get('losers', []))):
-            table.setRowCount(0)
-            for row in rows:
-                r = table.rowCount()
-                table.insertRow(r)
-                amount = float(row.get('hero_profit_vs') or 0)
-                vals = [str(row.get('opponent', '')),
-                        str(row.get('hands_together', '')),
-                        f"${amount:+.2f}"]
-                for c, v in enumerate(vals):
-                    item = QTableWidgetItem(v)
-                    if c == 0:
-                        item.setData(Qt.ItemDataRole.UserRole, row.get('opponent', ''))
-                    else:
-                        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                    if c == 2:
-                        item.setForeground(QColor('#2a9d2a') if amount >= 0 else QColor('#cc2222'))
-                    table.setItem(r, c, item)
-            self._fit_height(table)
-
     def update_data(self, stats: Dict, street_data: list):
         # Update stat labels
         for key, label in self._labels.items():
@@ -366,12 +328,11 @@ class OverviewTab(QWidget):
 
 
 class HeroAnalysisTab(QWidget):
-    """Hero analysis tab with summary, starting hands table, and profit chart."""
+    """Hero analysis tab with summary and profit chart."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._labels: Dict[str, QLabel] = {}
-        self._hands_table: Optional[QTableWidget] = None
         self._chart_layout: Optional[QVBoxLayout] = None
         self._build_ui()
 
@@ -405,74 +366,76 @@ class HeroAnalysisTab(QWidget):
 
         layout.addWidget(summary_group)
 
-        # Starting hands
-        hands_group = QGroupBox("Top Starting Hands Performance")
-        hands_layout = QVBoxLayout()
-        hands_group.setLayout(hands_layout)
-
-        cols = ["Hole Cards", "Hands", "Wins", "Total Profit", "Avg Profit", "Win Rate"]
-        self._hands_table = QTableWidget(0, len(cols))
-        self._hands_table.setHorizontalHeaderLabels(cols)
-        self._hands_table.horizontalHeader().setStretchLastSection(True)
-        self._hands_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._hands_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        hands_layout.addWidget(self._hands_table)
-
-        layout.addWidget(hands_group)
-
-        # Position breakdown
-        pos_group = QGroupBox("P&L by Position")
-        pos_layout = QVBoxLayout()
-        pos_group.setLayout(pos_layout)
-        pos_cols = ["Position", "Hands", "Wins", "Win Rate", "Total Profit", "Avg Profit"]
-        self._position_table = QTableWidget(0, len(pos_cols))
-        self._position_table.setHorizontalHeaderLabels(pos_cols)
-        self._position_table.horizontalHeader().setStretchLastSection(True)
-        self._position_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._position_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self._position_table.setShowGrid(False)
-        self._position_table.setAlternatingRowColors(True)
-        pos_layout.addWidget(self._position_table)
-        layout.addWidget(pos_group)
-
-        # Session summary
-        sess_group = QGroupBox("Session Summary")
-        sess_layout = QVBoxLayout()
-        sess_group.setLayout(sess_layout)
-        sess_cols = ["Session Start", "Session End", "Hands", "Wins", "Total Profit", "Avg Profit"]
-        self._session_table = QTableWidget(0, len(sess_cols))
-        self._session_table.setHorizontalHeaderLabels(sess_cols)
-        self._session_table.horizontalHeader().setStretchLastSection(True)
-        self._session_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._session_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self._session_table.setShowGrid(False)
-        self._session_table.setAlternatingRowColors(True)
-        sess_layout.addWidget(self._session_table)
-        layout.addWidget(sess_group)
-
-        # Opponent stats
-        opp_group = QGroupBox("Opponent Stats (5+ hands together)")
-        opp_layout = QVBoxLayout()
-        opp_group.setLayout(opp_layout)
-        opp_cols = ["Opponent", "Hands Together", "Hero Wins", "Win Rate", "Hero P&L", "Avg P&L"]
-        self._opp_table = QTableWidget(0, len(opp_cols))
-        self._opp_table.setHorizontalHeaderLabels(opp_cols)
-        self._opp_table.horizontalHeader().setStretchLastSection(True)
-        self._opp_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._opp_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self._opp_table.setShowGrid(False)
-        self._opp_table.setAlternatingRowColors(True)
-        opp_layout.addWidget(self._opp_table)
-        layout.addWidget(opp_group)
+        # Street tendencies
+        tend_group = QGroupBox("Street Tendencies")
+        tend_layout = QVBoxLayout(tend_group)
+        tend_cols = ["Street", "Fold to Bet", "Bet When Checked To", "Won When Bet",
+                     "Net When Bet", "Opp Folded to Bet"]
+        self._tend_table = QTableWidget(0, len(tend_cols))
+        self._tend_table.setHorizontalHeaderLabels(tend_cols)
+        self._tend_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._tend_table.verticalHeader().setVisible(False)
+        self._tend_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._tend_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self._tend_table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        for col, tip in enumerate(self._TEND_TIPS):
+            self._tend_table.horizontalHeaderItem(col).setToolTip(tip)
+        tend_layout.addWidget(self._tend_table)
+        layout.addWidget(tend_group)
 
         # Profit chart
         if MATPLOTLIB_AVAILABLE:
             chart_group = QGroupBox("Profit Over Time")
             self._chart_layout = QVBoxLayout()
             chart_group.setLayout(self._chart_layout)
-            layout.addWidget(chart_group)
+            layout.addWidget(chart_group, 1)
+        else:
+            layout.addStretch(1)
 
-    def update_data(self, summary: Dict, hands_data: list):
+    _TEND_TIPS = [
+        "",
+        "Hero's decisions facing a bet or raise on the street: % that were folds.",
+        "Hero's first decision with no bet yet after an opponent checked: % that were a bet or raise.\n"
+        "Preflop: Hero's first decision with no raise yet (folded or limped to): % that were raises.",
+        "Hands where Hero bet or raised on the street: % that Hero won.",
+        "Hands where Hero bet or raised on the street: Hero's total net result.",
+        "Hero's bets and raises on the street: % where every opponent folded (no call or re-raise).",
+    ]
+
+    def update_tendencies(self, rows: list):
+        by_street = {r['street']: r for r in rows or []}
+        self._tend_table.setRowCount(0)
+        for street in ('preflop', 'flop', 'turn', 'river'):
+            r = self._tend_table.rowCount()
+            self._tend_table.insertRow(r)
+            row = by_street.get(street) or {}
+
+            def ratio(num_key, den_key):
+                num, den = int(row.get(num_key) or 0), int(row.get(den_key) or 0)
+                return f"{100.0 * num / den:.1f}%  ({num:,}/{den:,})" if den else "—"
+
+            net = float(row.get('bet_net') or 0)
+            vals = [street.title(),
+                    ratio('folds', 'fold_opps'),
+                    ratio('checked_bets', 'checked_opps'),
+                    ratio('bet_wins', 'bet_hands'),
+                    f"${net:+,.2f}" if row.get('bet_hands') else "—",
+                    ratio('opp_folds', 'hero_bets')]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c == 0:
+                    font = item.font()
+                    font.setBold(True)
+                    item.setFont(font)
+                elif c == 4 and v != "—":
+                    item.setForeground(QColor('#2a9d2a') if net >= 0 else QColor('#cc2222'))
+                if c:
+                    item.setToolTip(self._TEND_TIPS[c])
+                self._tend_table.setItem(r, c, item)
+        OverviewTab._fit_height(self._tend_table)
+
+    def update_data(self, summary: Dict):
         for key, label in self._labels.items():
             val = summary.get(key, 0)
             if key == 'win_rate':
@@ -481,92 +444,6 @@ class HeroAnalysisTab(QWidget):
                 label.setText(f"${val:.2f}")
             else:
                 label.setText(str(val))
-
-        self._hands_table.setRowCount(0)
-        for row in hands_data:
-            r = self._hands_table.rowCount()
-            self._hands_table.insertRow(r)
-            vals = [
-                str(row['hole_cards']),
-                str(row['hands_played']),
-                str(row['wins']),
-                f"${float(row['total_profit']):.2f}",
-                f"${float(row['avg_profit']):.2f}",
-                f"{float(row['win_rate']):.1f}%",
-            ]
-            for c, v in enumerate(vals):
-                item = QTableWidgetItem(v)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                self._hands_table.setItem(r, c, item)
-
-    def update_position_data(self, pos_data: list):
-        self._position_table.setRowCount(0)
-        for row in pos_data:
-            r = self._position_table.rowCount()
-            self._position_table.insertRow(r)
-            profit = float(row.get('total_profit') or 0)
-            avg = float(row.get('avg_profit') or 0)
-            vals = [
-                str(row.get('position', '')),
-                str(row.get('hands', '')),
-                str(row.get('wins', '')),
-                f"{float(row.get('win_rate') or 0):.1f}%",
-                f"${profit:+.2f}",
-                f"${avg:+.2f}",
-            ]
-            for c, v in enumerate(vals):
-                item = QTableWidgetItem(v)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
-                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
-                self._position_table.setItem(r, c, item)
-
-    def update_session_data(self, sessions: list):
-        self._session_table.setRowCount(0)
-        for row in sessions:
-            r = self._session_table.rowCount()
-            self._session_table.insertRow(r)
-            profit = float(row.get('total_profit') or 0)
-            avg = float(row.get('avg_profit') or 0)
-            start = row.get('session_start')
-            end = row.get('session_end')
-            start_str = start.strftime('%Y-%m-%d %H:%M') if start else ''
-            end_str = end.strftime('%H:%M') if end else ''
-            vals = [
-                start_str, end_str,
-                str(row.get('hands', '')),
-                str(row.get('wins', '')),
-                f"${profit:+.2f}",
-                f"${avg:+.2f}",
-            ]
-            for c, v in enumerate(vals):
-                item = QTableWidgetItem(v)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
-                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
-                self._session_table.setItem(r, c, item)
-
-    def update_opponent_data(self, opp_data: list):
-        self._opp_table.setRowCount(0)
-        for row in opp_data:
-            r = self._opp_table.rowCount()
-            self._opp_table.insertRow(r)
-            profit = float(row.get('hero_profit_vs') or 0)
-            avg = float(row.get('hero_avg_vs') or 0)
-            vals = [
-                str(row.get('opponent', '')),
-                str(row.get('hands_together', '')),
-                str(row.get('hero_wins', '')),
-                f"{float(row.get('hero_win_rate') or 0):.1f}%",
-                f"${profit:+.2f}",
-                f"${avg:+.2f}",
-            ]
-            for c, v in enumerate(vals):
-                item = QTableWidgetItem(v)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
-                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
-                self._opp_table.setItem(r, c, item)
 
     def update_profit_chart(self, profit_data: list):
         """Create / replace the profit-over-time chart."""
@@ -595,6 +472,221 @@ class HeroAnalysisTab(QWidget):
         canvas = FigureCanvas(fig)
         self._chart_layout.addWidget(canvas)
         canvas.draw()
+
+
+class HeroSummaryTab(QWidget):
+    """Hero's P&L by position, top starting hands and session summary."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
+
+        # Position breakdown
+        pos_group = QGroupBox("P&L by Position")
+        pos_layout = QVBoxLayout()
+        pos_group.setLayout(pos_layout)
+        pos_cols = ["Position", "Hands", "Wins", "Win Rate", "Total Profit", "Avg Profit"]
+        self._position_table = QTableWidget(0, len(pos_cols))
+        self._position_table.setHorizontalHeaderLabels(pos_cols)
+        self._position_table.horizontalHeader().setStretchLastSection(True)
+        self._position_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._position_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._position_table.setShowGrid(False)
+        self._position_table.setAlternatingRowColors(True)
+        pos_layout.addWidget(self._position_table)
+        layout.addWidget(pos_group)
+
+        # Starting hands
+        hands_group = QGroupBox("Top Starting Hands Performance")
+        hands_layout = QVBoxLayout(hands_group)
+        cols = ["Hole Cards", "Hands", "Wins", "Total Profit", "Avg Profit", "Win Rate"]
+        self._hands_table = QTableWidget(0, len(cols))
+        self._hands_table.setHorizontalHeaderLabels(cols)
+        self._hands_table.horizontalHeader().setStretchLastSection(True)
+        self._hands_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._hands_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        hands_layout.addWidget(self._hands_table)
+        layout.addWidget(hands_group, 1)
+
+        # Session summary
+        sess_group = QGroupBox("Session Summary")
+        sess_layout = QVBoxLayout(sess_group)
+        sess_cols = ["Session Start", "Session End", "Hands", "Wins", "Total Profit", "Avg Profit"]
+        self._session_table = QTableWidget(0, len(sess_cols))
+        self._session_table.setHorizontalHeaderLabels(sess_cols)
+        self._session_table.horizontalHeader().setStretchLastSection(True)
+        self._session_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._session_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._session_table.setShowGrid(False)
+        self._session_table.setAlternatingRowColors(True)
+        sess_layout.addWidget(self._session_table)
+        layout.addWidget(sess_group, 1)
+
+    def update_position_data(self, pos_data: list):
+        self._position_table.setRowCount(0)
+        for row in pos_data:
+            r = self._position_table.rowCount()
+            self._position_table.insertRow(r)
+            profit = float(row.get('total_profit') or 0)
+            avg = float(row.get('avg_profit') or 0)
+            vals = [
+                str(row.get('position', '')),
+                str(row.get('hands', '')),
+                str(row.get('wins', '')),
+                f"{float(row.get('win_rate') or 0):.1f}%",
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._position_table.setItem(r, c, item)
+        OverviewTab._fit_height(self._position_table)
+
+    def update_starting_hands(self, hands_data: list):
+        self._hands_table.setRowCount(0)
+        for row in hands_data:
+            r = self._hands_table.rowCount()
+            self._hands_table.insertRow(r)
+            vals = [
+                str(row['hole_cards']),
+                str(row['hands_played']),
+                str(row['wins']),
+                f"${float(row['total_profit']):.2f}",
+                f"${float(row['avg_profit']):.2f}",
+                f"{float(row['win_rate']):.1f}%",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._hands_table.setItem(r, c, item)
+
+    def update_session_data(self, sessions: list):
+        self._session_table.setRowCount(0)
+        for row in sessions:
+            r = self._session_table.rowCount()
+            self._session_table.insertRow(r)
+            profit = float(row.get('total_profit') or 0)
+            avg = float(row.get('avg_profit') or 0)
+            start = row.get('session_start')
+            end = row.get('session_end')
+            start_str = start.strftime('%Y-%m-%d %H:%M') if start else ''
+            end_str = end.strftime('%H:%M') if end else ''
+            vals = [
+                start_str, end_str,
+                str(row.get('hands', '')),
+                str(row.get('wins', '')),
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._session_table.setItem(r, c, item)
+
+
+class OpponentsTab(QWidget):
+    """Hero's results against each opponent."""
+
+    # (filter key, value) - an opponent row was clicked; show those hands in the browser
+    filterRequested = Signal(str, str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(2, 10, 2, 6)
+
+        # Top opponents by Hero's profit/loss against them
+        top_group = QGroupBox("Top Opponents")
+        top_layout = QHBoxLayout(top_group)
+        self._top_win_table = OverviewTab._make_opp_table()
+        self._top_loss_table = OverviewTab._make_opp_table()
+        self._make_clickable(self._top_win_table, 'opponent')
+        self._make_clickable(self._top_loss_table, 'opponent')
+        for title, table in (("Most Won From", self._top_win_table),
+                             ("Most Lost To", self._top_loss_table)):
+            col = QVBoxLayout()
+            hdr = QLabel(title)
+            hdr.setStyleSheet("font-weight: bold;")
+            col.addWidget(hdr)
+            col.addWidget(table)
+            top_layout.addLayout(col)
+
+        layout.addWidget(top_group)
+
+        # All opponents
+        opp_group = QGroupBox("Opponent Stats (5+ hands together)")
+        opp_layout = QVBoxLayout(opp_group)
+        opp_cols = ["Opponent", "Hands Together", "Hero Wins", "Win Rate", "Hero P&L", "Avg P&L"]
+        self._opp_table = QTableWidget(0, len(opp_cols))
+        self._opp_table.setHorizontalHeaderLabels(opp_cols)
+        self._opp_table.horizontalHeader().setStretchLastSection(True)
+        self._opp_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._opp_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._opp_table.setShowGrid(False)
+        self._opp_table.setAlternatingRowColors(True)
+        self._opp_table.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
+        self._opp_table.setToolTip("Click a row to show the hands against that opponent in the Hand Browser.")
+        self._opp_table.cellClicked.connect(self._on_row_clicked)
+        opp_layout.addWidget(self._opp_table)
+        layout.addWidget(opp_group, 1)
+
+    # Same row-click behaviour as the Overview tables (emits filterRequested)
+    _make_clickable = OverviewTab._make_clickable
+
+    def update_top_opponents(self, top: Dict):
+        for table, rows in ((self._top_win_table, top.get('winners', [])),
+                            (self._top_loss_table, top.get('losers', []))):
+            table.setRowCount(0)
+            for row in rows:
+                r = table.rowCount()
+                table.insertRow(r)
+                amount = float(row.get('hero_profit_vs') or 0)
+                vals = [str(row.get('opponent', '')),
+                        str(row.get('hands_together', '')),
+                        f"${amount:+.2f}"]
+                for c, v in enumerate(vals):
+                    item = QTableWidgetItem(v)
+                    if c == 0:
+                        item.setData(Qt.ItemDataRole.UserRole, row.get('opponent', ''))
+                    else:
+                        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    if c == 2:
+                        item.setForeground(QColor('#2a9d2a') if amount >= 0 else QColor('#cc2222'))
+                    table.setItem(r, c, item)
+            OverviewTab._fit_height(table)
+
+    def _on_row_clicked(self, row: int, _col: int):
+        item = self._opp_table.item(row, 0)
+        if item and item.text():
+            self.filterRequested.emit('opponent', item.text())
+
+    def update_opponent_data(self, opp_data: list):
+        self._opp_table.setRowCount(0)
+        for row in opp_data:
+            r = self._opp_table.rowCount()
+            self._opp_table.insertRow(r)
+            profit = float(row.get('hero_profit_vs') or 0)
+            avg = float(row.get('hero_avg_vs') or 0)
+            vals = [
+                str(row.get('opponent', '')),
+                str(row.get('hands_together', '')),
+                str(row.get('hero_wins', '')),
+                f"{float(row.get('hero_win_rate') or 0):.1f}%",
+                f"${profit:+.2f}",
+                f"${avg:+.2f}",
+            ]
+            for c, v in enumerate(vals):
+                item = QTableWidgetItem(v)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if c >= 4:
+                    item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._opp_table.setItem(r, c, item)
 
 
 class _HRule(QWidget):
@@ -2644,6 +2736,9 @@ class PokerAnalyzerGUI(QMainWindow):
         self._browser_tab = HandBrowserTab(self._get_connection_string)
         self._overview_tab = OverviewTab()
         self._hero_tab = HeroAnalysisTab()
+        self._hero_summary_tab = HeroSummaryTab()
+        self._opponents_tab = OpponentsTab()
+        self._opponents_tab.filterRequested.connect(self._on_overview_filter_requested)
         self._hero_actions_tab = HeroActionsTab(self._get_connection_string)
         self._river_tab = RiverAnalysisTab(self._get_connection_string)
         self._patterns_tab = ActionPatternsTab()
@@ -2660,17 +2755,19 @@ class PokerAnalyzerGUI(QMainWindow):
         self._overview_page = QTabWidget()
         self._overview_page.setDocumentMode(True)
         self._overview_page.addTab(self._overview_tab, "Overview")
+        self._overview_page.addTab(self._hero_summary_tab, "Hero Summary")
         self._overview_page.addTab(self._hero_tab, "Hero Analysis")
         self._overview_page.addTab(self._hero_actions_tab, "Hero Actions")
 
         # ── Nav bar + stacked widget ──
-        nav_labels = ["Hand Browser", "Overview",
+        nav_labels = ["Hand Browser", "Overview", "Opponents",
                       "River Analysis", "Action Patterns", "Scenario Builder", "Import", "Connection"]
         self._nav_bar = _NavBar(nav_labels)
 
         self._stack = QStackedWidget()
         self._stack.addWidget(self._browser_tab)
         self._stack.addWidget(self._overview_page)
+        self._stack.addWidget(self._opponents_tab)
         self._stack.addWidget(self._river_tab)
         self._stack.addWidget(self._patterns_tab)
         self._stack.addWidget(self._scenario_tab)
@@ -2823,14 +2920,16 @@ class PokerAnalyzerGUI(QMainWindow):
 
         steps = [
             ('overview',   lambda: self._overview_tab.update_data(data['overview_stats'], data['street_stats'])),
-            ('top_opps',   lambda: self._overview_tab.update_top_opponents(data['top_opponents'])),
+            ('top_opps',   lambda: self._opponents_tab.update_top_opponents(data['top_opponents'])),
             ('win_loss',   lambda: self._overview_tab.update_win_loss(data['position_breakdown'],
                                                                       data['last_action_stats'])),
-            ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'], data['starting_hands'])),
+            ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'])),
+            ('tendencies', lambda: self._hero_tab.update_tendencies(data['street_tendencies'])),
+            ('hands',      lambda: self._hero_summary_tab.update_starting_hands(data['starting_hands'])),
             ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
-            ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
-            ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
-            ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('position',   lambda: self._hero_summary_tab.update_position_data(data['position_breakdown'])),
+            ('sessions',   lambda: self._hero_summary_tab.update_session_data(data['sessions'])),
+            ('opponents',  lambda: self._opponents_tab.update_opponent_data(data['opponent_stats'])),
             ('hero_acts',  lambda: self._hero_actions_tab.update_data(data['action_frequencies'])),
             ('opp_names',  lambda: self._browser_tab._filter_frame.set_opponent_names(data['opponent_names'])),
             ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
@@ -2906,6 +3005,7 @@ class PokerAnalyzerGUI(QMainWindow):
                 'barrel_stats':       hero_q.get_barrel_stats(filters=_filters),
                 'call_continuation':  hero_q.get_call_continuation_stats(filters=_filters),
                 'opp_fold_to_bet':    hero_q.get_opponent_fold_to_bet(filters=_filters),
+                'street_tendencies':  hero_q.get_street_tendencies(filters=_filters),
                 'river_summary':      river_q.get_river_summary(filters=_filters),
                 '_filters':           _filters,
                 'profit_over_time':   hero_q.get_profit_over_time(filters=_filters),
@@ -2938,15 +3038,16 @@ class PokerAnalyzerGUI(QMainWindow):
         steps = [
             ('overview',   lambda: self._overview_tab.update_data(
                                data['overview_stats'], data['street_stats'])),
-            ('top_opps',   lambda: self._overview_tab.update_top_opponents(data['top_opponents'])),
+            ('top_opps',   lambda: self._opponents_tab.update_top_opponents(data['top_opponents'])),
             ('win_loss',   lambda: self._overview_tab.update_win_loss(data['position_breakdown'],
                                                                       data['last_action_stats'])),
-            ('hero',       lambda: self._hero_tab.update_data(
-                               data['hero_summary'], data['starting_hands'])),
+            ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'])),
+            ('tendencies', lambda: self._hero_tab.update_tendencies(data['street_tendencies'])),
+            ('hands',      lambda: self._hero_summary_tab.update_starting_hands(data['starting_hands'])),
             ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
-            ('position',   lambda: self._hero_tab.update_position_data(data['position_breakdown'])),
-            ('sessions',   lambda: self._hero_tab.update_session_data(data['sessions'])),
-            ('opponents',  lambda: self._hero_tab.update_opponent_data(data['opponent_stats'])),
+            ('position',   lambda: self._hero_summary_tab.update_position_data(data['position_breakdown'])),
+            ('sessions',   lambda: self._hero_summary_tab.update_session_data(data['sessions'])),
+            ('opponents',  lambda: self._opponents_tab.update_opponent_data(data['opponent_stats'])),
             ('hero_acts',  lambda: self._hero_actions_tab.update_data(data['action_frequencies'],
                                                                      data.get('_filters'))),
             ('patterns',   lambda: self._patterns_tab.update_data(
