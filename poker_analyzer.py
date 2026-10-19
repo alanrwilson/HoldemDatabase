@@ -154,6 +154,8 @@ class OverviewTab(QWidget):
             ("avg_pot_size", "Average Pot Size:"),
             ("tables_played", "Tables Played:"),
             ("date_range", "Date Range:"),
+            ("rake_paid", "Rake Paid:"),
+            ("profit_before_rake", "Profit Before Rake:"),
         ]):
             row, col = divmod(i, PER_ROW)
             val = QLabel("--")
@@ -172,7 +174,7 @@ class OverviewTab(QWidget):
         street_layout = QVBoxLayout()
         street_group.setLayout(street_layout)
 
-        columns = ["Street", "Hands", "Wins", "Losses", "Total Result", "Avg Result"]
+        columns = ["Street", "Hands", "Wins", "Losses", "Total Result", "Rake", "Avg Result"]
         self._street_table = QTableWidget(0, len(columns))
         self._street_table.setHorizontalHeaderLabels(columns)
         self._street_table.horizontalHeader().setStretchLastSection(True)
@@ -236,7 +238,7 @@ class OverviewTab(QWidget):
 
     @staticmethod
     def _make_win_loss_table(first_col: str) -> QTableWidget:
-        columns = [first_col, "Hands", "Won", "Lost", "Win %", "Net", "Avg"]
+        columns = [first_col, "Hands", "Won", "Lost", "Win %", "Net", "Rake", "Avg"]
         table = QTableWidget(0, len(columns))
         table.setHorizontalHeaderLabels(columns)
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -264,6 +266,7 @@ class OverviewTab(QWidget):
                 str(row.get('losses', '')),
                 f"{float(row.get('win_rate') or 0):.1f}%",
                 f"${profit:+.2f}",
+                f"${float(row.get('rake_paid') or 0):.2f}",
                 f"${avg:+.2f}",
             ]
             for c, v in enumerate(vals):
@@ -273,7 +276,7 @@ class OverviewTab(QWidget):
                     item.setData(Qt.ItemDataRole.UserRole, name)
                 if c == 5:
                     item.setForeground(QColor('#2a9d2a') if profit >= 0 else QColor('#cc2222'))
-                elif c == 6:
+                elif c == 7:
                     item.setForeground(QColor('#2a9d2a') if avg >= 0 else QColor('#cc2222'))
                 table.setItem(r, c, item)
         OverviewTab._fit_height(table)
@@ -295,8 +298,9 @@ class OverviewTab(QWidget):
                     label.setText(f"{f_str} to {l_str}")
                 else:
                     label.setText("N/A")
-            elif key in ('total_profit', 'avg_profit_per_hand', 'avg_pot_size'):
-                label.setText(f"${stats.get(key, 0):.2f}")
+            elif key in ('total_profit', 'avg_profit_per_hand', 'avg_pot_size',
+                         'rake_paid', 'profit_before_rake'):
+                label.setText(f"${stats.get(key, 0):,.2f}")
             elif key in stats:
                 label.setText(str(stats[key]))
 
@@ -311,6 +315,7 @@ class OverviewTab(QWidget):
                 str(row['wins']),
                 str(row['losses']),
                 f"${float(row['total_result']):.2f}",
+                f"${float(row.get('rake_paid') or 0):.2f}",
                 f"${float(row['avg_result']):.2f}",
             ]
             for c, v in enumerate(vals):
@@ -354,6 +359,10 @@ class HeroAnalysisTab(QWidget):
             ("avg_profit_per_hand", "Avg Profit/Hand:"),
             ("biggest_win", "Biggest Win:"),
             ("biggest_loss", "Biggest Loss:"),
+            ("rake_paid", "Rake Paid:"),
+            ("profit_before_rake", "Profit Before Rake:"),
+            ("vpip", "VPIP:"),
+            ("pfr", "PFR:"),
         ]
         for i, (key, text) in enumerate(hero_fields):
             row = i // 2
@@ -438,10 +447,14 @@ class HeroAnalysisTab(QWidget):
     def update_data(self, summary: Dict):
         for key, label in self._labels.items():
             val = summary.get(key, 0)
-            if key == 'win_rate':
+            if key in ('vpip', 'pfr'):
+                n, total = summary.get(f'{key}_hands', 0), summary.get('total_hands', 0)
+                label.setText(f"{100.0 * n / total:.1f}%  ({n:,}/{total:,})" if total else "--")
+            elif key == 'win_rate':
                 label.setText(f"{val:.1f}%")
-            elif key in ('total_profit', 'avg_profit_per_hand', 'biggest_win', 'biggest_loss'):
-                label.setText(f"${val:.2f}")
+            elif key in ('total_profit', 'avg_profit_per_hand', 'biggest_win', 'biggest_loss',
+                         'rake_paid', 'profit_before_rake'):
+                label.setText(f"${val:,.2f}")
             else:
                 label.setText(str(val))
 
@@ -486,7 +499,7 @@ class HeroSummaryTab(QWidget):
         pos_group = QGroupBox("P&L by Position")
         pos_layout = QVBoxLayout()
         pos_group.setLayout(pos_layout)
-        pos_cols = ["Position", "Hands", "Wins", "Win Rate", "Total Profit", "Avg Profit"]
+        pos_cols = ["Position", "Hands", "Wins", "Win Rate", "Total Profit", "Rake", "Avg Profit"]
         self._position_table = QTableWidget(0, len(pos_cols))
         self._position_table.setHorizontalHeaderLabels(pos_cols)
         self._position_table.horizontalHeader().setStretchLastSection(True)
@@ -500,7 +513,7 @@ class HeroSummaryTab(QWidget):
         # Starting hands
         hands_group = QGroupBox("Top Starting Hands Performance")
         hands_layout = QVBoxLayout(hands_group)
-        cols = ["Hole Cards", "Hands", "Wins", "Total Profit", "Avg Profit", "Win Rate"]
+        cols = ["Hole Cards", "Hands", "Wins", "Total Profit", "Rake", "Avg Profit", "Win Rate"]
         self._hands_table = QTableWidget(0, len(cols))
         self._hands_table.setHorizontalHeaderLabels(cols)
         self._hands_table.horizontalHeader().setStretchLastSection(True)
@@ -512,7 +525,7 @@ class HeroSummaryTab(QWidget):
         # Session summary
         sess_group = QGroupBox("Session Summary")
         sess_layout = QVBoxLayout(sess_group)
-        sess_cols = ["Session Start", "Session End", "Hands", "Wins", "Total Profit", "Avg Profit"]
+        sess_cols = ["Session Start", "Session End", "Hands", "Wins", "Total Profit", "Rake", "Avg Profit"]
         self._session_table = QTableWidget(0, len(sess_cols))
         self._session_table.setHorizontalHeaderLabels(sess_cols)
         self._session_table.horizontalHeader().setStretchLastSection(True)
@@ -536,12 +549,13 @@ class HeroSummaryTab(QWidget):
                 str(row.get('wins', '')),
                 f"{float(row.get('win_rate') or 0):.1f}%",
                 f"${profit:+.2f}",
+                f"${float(row.get('rake_paid') or 0):.2f}",
                 f"${avg:+.2f}",
             ]
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
+                if c in (4, 6):
                     item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
                 self._position_table.setItem(r, c, item)
         OverviewTab._fit_height(self._position_table)
@@ -556,6 +570,7 @@ class HeroSummaryTab(QWidget):
                 str(row['hands_played']),
                 str(row['wins']),
                 f"${float(row['total_profit']):.2f}",
+                f"${float(row.get('rake_paid') or 0):.2f}",
                 f"${float(row['avg_profit']):.2f}",
                 f"{float(row['win_rate']):.1f}%",
             ]
@@ -580,12 +595,13 @@ class HeroSummaryTab(QWidget):
                 str(row.get('hands', '')),
                 str(row.get('wins', '')),
                 f"${profit:+.2f}",
+                f"${float(row.get('rake_paid') or 0):.2f}",
                 f"${avg:+.2f}",
             ]
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
+                if c in (4, 6):
                     item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
                 self._session_table.setItem(r, c, item)
 
@@ -622,7 +638,8 @@ class OpponentsTab(QWidget):
         # All opponents
         opp_group = QGroupBox("Opponent Stats (5+ hands together)")
         opp_layout = QVBoxLayout(opp_group)
-        opp_cols = ["Opponent", "Hands Together", "Hero Wins", "Win Rate", "Hero P&L", "Avg P&L"]
+        opp_cols = ["Opponent", "Hands Together", "Hero Wins", "Win Rate", "Hero P&L", "Hero Rake", "Avg P&L",
+                    "VPIP", "PFR", "Fold to Bet", "Bet Flop", "Bet Turn", "Bet River"]
         self._opp_table = QTableWidget(0, len(opp_cols))
         self._opp_table.setHorizontalHeaderLabels(opp_cols)
         self._opp_table.horizontalHeader().setStretchLastSection(True)
@@ -633,6 +650,8 @@ class OpponentsTab(QWidget):
         self._opp_table.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
         self._opp_table.setToolTip("Click a row to show the hands against that opponent in the Hand Browser.")
         self._opp_table.cellClicked.connect(self._on_row_clicked)
+        for col, tip in self._OPP_TIPS.items():
+            self._opp_table.horizontalHeaderItem(col).setToolTip(tip)
         opp_layout.addWidget(self._opp_table)
         layout.addWidget(opp_group, 1)
 
@@ -661,6 +680,16 @@ class OpponentsTab(QWidget):
                     table.setItem(r, c, item)
             OverviewTab._fit_height(table)
 
+    # Opponent tendencies, in the hands they played with Hero
+    _OPP_TIPS = {
+        7: "VPIP: % of hands where they called, bet or raised preflop (blind posts don't count).",
+        8: "PFR: % of hands where they raised preflop.",
+        9: "Their flop/turn/river decisions facing a bet or raise: % that were folds.",
+        10: "Hands where they acted on the flop: % where they bet or raised.",
+        11: "Hands where they acted on the turn: % where they bet or raised.",
+        12: "Hands where they acted on the river: % where they bet or raised.",
+    }
+
     def _on_row_clicked(self, row: int, _col: int):
         item = self._opp_table.item(row, 0)
         if item and item.text():
@@ -679,13 +708,30 @@ class OpponentsTab(QWidget):
                 str(row.get('hero_wins', '')),
                 f"{float(row.get('hero_win_rate') or 0):.1f}%",
                 f"${profit:+.2f}",
+                f"${float(row.get('hero_rake_vs') or 0):.2f}",
                 f"${avg:+.2f}",
             ]
+
+            def pct(num_key, den_key):
+                num, den = int(row.get(num_key) or 0), int(row.get(den_key) or 0)
+                return (f"{100.0 * num / den:.0f}%  ({num}/{den})" if den else "—"), den
+
+            stats = [pct('vpip_hands', 'hands_together'), pct('pfr_hands', 'hands_together'),
+                     pct('folds', 'fold_opps'),
+                     pct('flop_bets', 'flop_hands'), pct('turn_bets', 'turn_hands'),
+                     pct('river_bets', 'river_hands')]
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if c >= 4:
+                if c in (4, 6):
                     item.setForeground(QColor('#2a9d2a') if float(v.replace('$','').replace('+','')) >= 0 else QColor('#cc2222'))
+                self._opp_table.setItem(r, c, item)
+            for c, (text, den) in enumerate(stats, start=len(vals)):
+                item = QTableWidgetItem(text)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if den < 10:
+                    item.setForeground(QColor('#999999'))      # small sample
+                    item.setToolTip(f"Only {den} opportunities - small sample")
                 self._opp_table.setItem(r, c, item)
 
 
@@ -790,8 +836,8 @@ class HandBrowserTab(QWidget):
 
     SORT_KEYS = {
         0: 'date', 1: 'blinds', 2: 'hole_cards', 3: 'board',
-        4: 'result', 5: 'pot_size', 6: 'players', 7: 'type',
-        8: 'position', 9: 'notes',
+        4: 'result', 5: 'pot_size', 6: 'rake', 7: 'players', 8: 'type',
+        9: 'position', 10: 'notes',
     }
 
     def __init__(self, connection_string_getter, parent=None):
@@ -886,7 +932,7 @@ class HandBrowserTab(QWidget):
         tp_layout.addWidget(page_bar)
 
         # Data table
-        cols = ["Date", "Blinds", "Hole Cards", "Board", "Result", "Pot Size", "Players", "Type", "Position", "Notes", "Final Hand", "Raw Data"]
+        cols = ["Date", "Blinds", "Hole Cards", "Board", "Result", "Pot Size", "Rake", "Players", "Type", "Position", "Notes", "Final Hand", "Raw Data"]
         self._table = DataTable(columns=cols)
         self._table.view.setSortingEnabled(False)
         self._table._proxy.sort(-1)  # Use natural (source) order — server handles sorting
@@ -931,10 +977,12 @@ class HandBrowserTab(QWidget):
         self._lbl_hands   = QLabel("—")
         self._lbl_net     = QLabel("—")
         self._lbl_avg     = QLabel("—")
+        self._lbl_rake    = QLabel("—")
+        self._lbl_rake.setToolTip("Rake Hero paid (taken from pots Hero won). Net is after rake.")
         self._lbl_wl      = QLabel("—")
 
         bold = QFont(); bold.setBold(True)
-        for lbl in (self._lbl_hands, self._lbl_net, self._lbl_avg, self._lbl_wl):
+        for lbl in (self._lbl_hands, self._lbl_net, self._lbl_avg, self._lbl_rake, self._lbl_wl):
             lbl.setFont(bold)
             sc_layout.addWidget(lbl)
         sc_layout.addStretch()
@@ -991,6 +1039,7 @@ class HandBrowserTab(QWidget):
                 'Board': row.get('board_cards') or '',
                 'Result': f"${float(row.get('net_result') or 0):.2f}",
                 'Pot Size': f"${float(row.get('pot_size') or 0):.2f}",
+                'Rake': f"${float(row.get('hero_rake') or 0):.2f}",
                 'Players': str(row.get('max_players', '') or row.get('total_players', '')),
                 'Type': row.get('result_type', ''),
                 'Position': row.get('hero_position') or '',
@@ -1232,6 +1281,9 @@ class HandBrowserTab(QWidget):
         self._lbl_net.setStyleSheet(net_css)
         self._lbl_avg.setText(f"Avg: ${avg:+,.2f}")
         self._lbl_avg.setStyleSheet(avg_css)
+        rake = s.get('total_rake', 0.0)
+        self._lbl_rake.setText(f"Rake: ${rake:,.2f}  (before rake ${net + rake:+,.2f})")
+        self._lbl_rake.setStyleSheet("color: #555555;")
         self._lbl_wl.setText(f"Won: {wins:,}   Lost: {losses:,}")
         self._lbl_wl.setStyleSheet("color: #333333;")
 

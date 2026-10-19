@@ -139,6 +139,13 @@ class PokerDatabase:
 
     _IS_EXCLUDED_EXPR = "EXISTS (SELECT 1 FROM excluded_hands x WHERE x.hand_id = h.hand_id)"
 
+    # Rake Hero paid in the hand: net_result is already after rake, and the rake comes out
+    # of the pot Hero won (split between winners by their winnings). net + this = before rake.
+    _HERO_RAKE_EXPR = (
+        "(CASE WHEN COALESCE(hp.net_result, 0) > 0 AND COALESCE(h.rake, 0) > 0 "
+        "THEN h.rake * hp.net_result / NULLIF((SELECT SUM(w.net_result) FROM hand_players w "
+        "WHERE w.hand_id = h.hand_id AND w.net_result > 0), 0) ELSE 0 END)")
+
     # Hero's first flop action (NULL if Hero didn't act on the flop)
     _HERO_FIRST_FLOP_SEQ = (
         "(SELECT MIN(fa.action_sequence) FROM hand_actions fa WHERE fa.hand_id = h.hand_id "
@@ -395,6 +402,7 @@ class PokerStatsQuery(PokerDatabase):
             ROUND(SUM(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE 0 END), 2) as total_profit,
             ROUND(AVG(CASE WHEN hp.player_name = 'Hero' THEN COALESCE(hp.net_result, 0) ELSE NULL END), 2) as avg_profit_per_hand,
             ROUND(AVG(h.pot_size), 2) as avg_pot_size,
+            ROUND(SUM(CASE WHEN hp.player_name = 'Hero' THEN {self._HERO_RAKE_EXPR} ELSE 0 END), 2) as rake_paid,
             COUNT(DISTINCT h.table_name) as tables_played,
             MIN(h.game_timestamp) as first_hand,
             MAX(h.game_timestamp) as last_hand
@@ -414,6 +422,8 @@ class PokerStatsQuery(PokerDatabase):
             'total_profit': float(row.get('total_profit') or 0),
             'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
             'avg_pot_size': float(row.get('avg_pot_size') or 0),
+            'rake_paid': float(row.get('rake_paid') or 0),
+            'profit_before_rake': float(row.get('total_profit') or 0) + float(row.get('rake_paid') or 0),
             'tables_played': int(row.get('tables_played') or 0),
             'first_hand': row.get('first_hand'),
             'last_hand': row.get('last_hand')
@@ -428,6 +438,7 @@ class PokerStatsQuery(PokerDatabase):
             SELECT
                 h.hand_id,
                 hp.net_result,
+                {self._HERO_RAKE_EXPR} AS rake_paid,
                 ha.street,
                 ha.action_type,
                 ROW_NUMBER() OVER (PARTITION BY h.hand_id ORDER BY ha.action_sequence DESC) as last_action
@@ -442,6 +453,7 @@ class PokerStatsQuery(PokerDatabase):
             COUNT(CASE WHEN net_result > 0 THEN 1 END) as wins,
             COUNT(CASE WHEN net_result < 0 THEN 1 END) as losses,
             ROUND(SUM(net_result), 2) as total_result,
+            ROUND(SUM(rake_paid), 2) as rake_paid,
             ROUND(AVG(net_result), 2) as avg_result
         FROM hero_actions
         WHERE last_action = 1
@@ -475,7 +487,16 @@ class HeroAnalysisQuery(PokerDatabase):
             ROUND(AVG(COALESCE(hp.net_result, 0)), 2) as avg_profit_per_hand,
             ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp.net_result, 0) > 0 THEN 1 END) / NULLIF(COUNT(*), 0), 1) as win_rate,
             MAX(COALESCE(hp.net_result, 0)) as biggest_win,
-            MIN(COALESCE(hp.net_result, 0)) as biggest_loss
+            MIN(COALESCE(hp.net_result, 0)) as biggest_loss,
+            ROUND(SUM({self._HERO_RAKE_EXPR}), 2) as rake_paid,
+            COUNT(*) FILTER (WHERE EXISTS (
+                SELECT 1 FROM hand_actions pa WHERE pa.hand_id = h.hand_id
+                AND pa.player_name = hp.player_name AND pa.street = 'preflop'
+                AND pa.action_type IN ('call', 'bet', 'raise'))) as vpip_hands,
+            COUNT(*) FILTER (WHERE EXISTS (
+                SELECT 1 FROM hand_actions pa WHERE pa.hand_id = h.hand_id
+                AND pa.player_name = hp.player_name AND pa.street = 'preflop'
+                AND pa.action_type IN ('bet', 'raise'))) as pfr_hands
         FROM hands h
         JOIN hand_players hp ON h.hand_id = hp.hand_id
         WHERE {where_clause}
@@ -495,7 +516,11 @@ class HeroAnalysisQuery(PokerDatabase):
             'avg_profit_per_hand': float(row.get('avg_profit_per_hand') or 0),
             'win_rate': float(row.get('win_rate') or 0),
             'biggest_win': float(row.get('biggest_win') or 0),
-            'biggest_loss': float(row.get('biggest_loss') or 0)
+            'biggest_loss': float(row.get('biggest_loss') or 0),
+            'rake_paid': float(row.get('rake_paid') or 0),
+            'profit_before_rake': float(row.get('total_profit') or 0) + float(row.get('rake_paid') or 0),
+            'vpip_hands': int(row.get('vpip_hands') or 0),
+            'pfr_hands': int(row.get('pfr_hands') or 0),
         }
 
     def get_starting_hands_performance(self, limit: int = 20, filters: Optional[Dict] = None) -> List[Dict]:
@@ -508,6 +533,7 @@ class HeroAnalysisQuery(PokerDatabase):
             COUNT(*) as hands_played,
             COUNT(CASE WHEN hp.net_result > 0 THEN 1 END) as wins,
             ROUND(SUM(hp.net_result), 2) as total_profit,
+            ROUND(SUM({self._HERO_RAKE_EXPR}), 2) as rake_paid,
             ROUND(AVG(hp.net_result), 2) as avg_profit,
             ROUND(100.0 * COUNT(CASE WHEN hp.net_result > 0 THEN 1 END) / COUNT(*), 1) as win_rate
         FROM hands h
@@ -1004,6 +1030,7 @@ class HeroAnalysisQuery(PokerDatabase):
         WITH positioned AS (
             SELECT
                 hp.net_result,
+                {self._HERO_RAKE_EXPR} AS rake_paid,
                 {self._POSITION_EXPR} AS position
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
@@ -1026,6 +1053,7 @@ class HeroAnalysisQuery(PokerDatabase):
             ROUND(100.0 * COUNT(CASE WHEN COALESCE(net_result, 0) > 0 THEN 1 END)
                   / NULLIF(COUNT(*), 0), 1) AS win_rate,
             ROUND(SUM(COALESCE(net_result, 0)), 2) AS total_profit,
+            ROUND(SUM(rake_paid), 2) AS rake_paid,
             ROUND(AVG(COALESCE(net_result, 0)), 2) AS avg_profit
     """
 
@@ -1041,6 +1069,7 @@ class HeroAnalysisQuery(PokerDatabase):
         WITH last_act AS (
             SELECT
                 hp.net_result,
+                {self._HERO_RAKE_EXPR} AS rake_paid,
                 {self._LAST_ACTION_EXPR} AS last_action
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
@@ -1062,19 +1091,20 @@ class HeroAnalysisQuery(PokerDatabase):
         where_clause = " AND ".join(where_conditions)
         query = f"""
         WITH hero_ordered AS (
-            SELECT h.hand_id, h.game_timestamp, hp.net_result AS hero_net_result
+            SELECT h.hand_id, h.game_timestamp, hp.net_result AS hero_net_result,
+                   {self._HERO_RAKE_EXPR} AS hero_rake
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
             WHERE {where_clause}
             ORDER BY h.game_timestamp
         ),
         with_prev AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
+            SELECT hand_id, game_timestamp, hero_net_result, hero_rake,
                 LAG(game_timestamp) OVER (ORDER BY game_timestamp) AS prev_ts
             FROM hero_ordered
         ),
         session_starts AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
+            SELECT hand_id, game_timestamp, hero_net_result, hero_rake,
                 CASE
                     WHEN prev_ts IS NULL
                       OR game_timestamp - prev_ts > INTERVAL '{session_gap_hours} hours'
@@ -1083,7 +1113,7 @@ class HeroAnalysisQuery(PokerDatabase):
             FROM with_prev
         ),
         with_session_id AS (
-            SELECT hand_id, game_timestamp, hero_net_result,
+            SELECT hand_id, game_timestamp, hero_net_result, hero_rake,
                 SUM(is_new_session) OVER (
                     ORDER BY game_timestamp
                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
@@ -1097,6 +1127,7 @@ class HeroAnalysisQuery(PokerDatabase):
             COUNT(*) AS hands,
             COUNT(CASE WHEN COALESCE(hero_net_result, 0) > 0 THEN 1 END) AS wins,
             ROUND(SUM(COALESCE(hero_net_result, 0)), 2) AS total_profit,
+            ROUND(SUM(hero_rake), 2) AS rake_paid,
             ROUND(AVG(COALESCE(hero_net_result, 0)), 2) AS avg_profit
         FROM with_session_id
         GROUP BY session_id
@@ -1105,25 +1136,95 @@ class HeroAnalysisQuery(PokerDatabase):
         return self.execute_query(query, tuple(params))
 
     def get_opponent_stats(self, min_hands: int = 5, filters: Optional[Dict] = None) -> List[Dict]:
-        """Get Hero's P&L stats against each opponent (min_hands together)."""
+        """Get Hero's P&L against each opponent (min_hands together), plus the opponent's tendencies
+        in those hands:
+
+        vpip_hands       - hands where they called, bet or raised preflop (blind posts don't count)
+        pfr_hands        - hands where they raised preflop
+        fold_opps/folds  - their flop/turn/river decisions facing a bet or raise, and folds among them
+        <street>_hands / <street>_bets - hands where they acted on the street, and bet or raised
+        """
         where_conditions, params = self._build_filter_conditions(filters)
         where_clause = " AND ".join(where_conditions)
         query = f"""
-        SELECT
-            hp_opp.player_name AS opponent,
-            COUNT(DISTINCT hp_opp.hand_id) AS hands_together,
-            COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END) AS hero_wins,
-            ROUND(100.0 * COUNT(CASE WHEN COALESCE(hp_hero.net_result, 0) > 0 THEN 1 END)
-                  / NULLIF(COUNT(*), 0), 1) AS hero_win_rate,
-            ROUND(SUM(COALESCE(hp_hero.net_result, 0)), 2) AS hero_profit_vs,
-            ROUND(AVG(COALESCE(hp_hero.net_result, 0)), 2) AS hero_avg_vs
-        FROM hands h
-        JOIN hand_players hp ON h.hand_id = hp.hand_id
-        JOIN hand_players hp_hero ON hp_hero.hand_id = h.hand_id AND hp_hero.player_name = 'Hero'
-        JOIN hand_players hp_opp  ON hp_opp.hand_id  = h.hand_id AND hp_opp.player_name != 'Hero'
-        WHERE {where_clause}
-        GROUP BY hp_opp.player_name
-        HAVING COUNT(DISTINCT h.hand_id) >= %s
+        WITH fh AS (
+            SELECT h.hand_id, COALESCE(hp.net_result, 0) AS net_result,
+                   {self._HERO_RAKE_EXPR} AS hero_rake
+            FROM hands h
+            JOIN hand_players hp ON h.hand_id = hp.hand_id
+            WHERE {where_clause}
+        ),
+        base AS (
+            SELECT
+                o.player_name AS opponent,
+                COUNT(*) AS hands_together,
+                COUNT(*) FILTER (WHERE fh.net_result > 0) AS hero_wins,
+                ROUND(100.0 * COUNT(*) FILTER (WHERE fh.net_result > 0) / NULLIF(COUNT(*), 0), 1)
+                    AS hero_win_rate,
+                ROUND(SUM(fh.net_result), 2) AS hero_profit_vs,
+                ROUND(SUM(fh.hero_rake), 2) AS hero_rake_vs,
+                ROUND(AVG(fh.net_result), 2) AS hero_avg_vs
+            FROM fh
+            JOIN hand_players o ON o.hand_id = fh.hand_id AND o.player_name != 'Hero'
+            GROUP BY o.player_name
+            HAVING COUNT(*) >= %s
+        ),
+        acts AS (
+            -- every decision in these hands, with the number of bets/raises before it on the street
+            SELECT a.hand_id, a.player_name, a.street, a.action_type,
+                   COALESCE(SUM(CASE WHEN a.action_type IN ('bet', 'raise') THEN 1 ELSE 0 END) OVER (
+                       PARTITION BY a.hand_id, a.street ORDER BY a.action_sequence
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS prior_aggr
+            FROM hand_actions a
+            JOIN fh ON fh.hand_id = a.hand_id
+            WHERE a.action_type IN ('fold', 'check', 'call', 'bet', 'raise')
+        ),
+        opp_acts AS (
+            SELECT acts.* FROM acts JOIN base ON base.opponent = acts.player_name
+        ),
+        per_hand AS (
+            SELECT hand_id, player_name,
+                bool_or(street = 'preflop' AND action_type IN ('call', 'bet', 'raise')) AS vpip,
+                bool_or(street = 'preflop' AND action_type IN ('bet', 'raise')) AS pfr,
+                bool_or(street = 'flop')  AS flop_seen,
+                bool_or(street = 'flop'  AND action_type IN ('bet', 'raise')) AS flop_bet,
+                bool_or(street = 'turn')  AS turn_seen,
+                bool_or(street = 'turn'  AND action_type IN ('bet', 'raise')) AS turn_bet,
+                bool_or(street = 'river') AS river_seen,
+                bool_or(street = 'river' AND action_type IN ('bet', 'raise')) AS river_bet
+            FROM opp_acts
+            GROUP BY hand_id, player_name
+        ),
+        tend AS (
+            SELECT player_name,
+                COUNT(*) FILTER (WHERE vpip) AS vpip_hands,
+                COUNT(*) FILTER (WHERE pfr) AS pfr_hands,
+                COUNT(*) FILTER (WHERE flop_seen)  AS flop_hands,
+                COUNT(*) FILTER (WHERE flop_bet)   AS flop_bets,
+                COUNT(*) FILTER (WHERE turn_seen)  AS turn_hands,
+                COUNT(*) FILTER (WHERE turn_bet)   AS turn_bets,
+                COUNT(*) FILTER (WHERE river_seen) AS river_hands,
+                COUNT(*) FILTER (WHERE river_bet)  AS river_bets
+            FROM per_hand
+            GROUP BY player_name
+        ),
+        facing AS (
+            SELECT player_name,
+                COUNT(*) AS fold_opps,
+                COUNT(*) FILTER (WHERE action_type = 'fold') AS folds
+            FROM opp_acts
+            WHERE street IN ('flop', 'turn', 'river') AND prior_aggr > 0
+            GROUP BY player_name
+        )
+        SELECT base.*,
+            COALESCE(t.vpip_hands, 0) AS vpip_hands, COALESCE(t.pfr_hands, 0) AS pfr_hands,
+            COALESCE(f.fold_opps, 0) AS fold_opps, COALESCE(f.folds, 0) AS folds,
+            COALESCE(t.flop_hands, 0) AS flop_hands, COALESCE(t.flop_bets, 0) AS flop_bets,
+            COALESCE(t.turn_hands, 0) AS turn_hands, COALESCE(t.turn_bets, 0) AS turn_bets,
+            COALESCE(t.river_hands, 0) AS river_hands, COALESCE(t.river_bets, 0) AS river_bets
+        FROM base
+        LEFT JOIN tend t ON t.player_name = base.opponent
+        LEFT JOIN facing f ON f.player_name = base.opponent
         ORDER BY hands_together DESC
         """
         return self.execute_query(query, tuple(params) + (min_hands,))
@@ -1179,6 +1280,7 @@ class HandBrowserQuery(PokerDatabase):
         'board': 'h.board_cards',
         'result': 'COALESCE(hp.net_result, 0)',
         'pot_size': 'h.pot_size',
+        'rake': 'hero_rake',
         'players': 'h.total_players',
         'type': 'result_type',
         'position': 'hero_position',
@@ -1207,6 +1309,7 @@ class HandBrowserQuery(PokerDatabase):
             h.board_cards,
             hp.net_result,
             h.pot_size,
+            ROUND({self._HERO_RAKE_EXPR}, 2) AS hero_rake,
             h.total_players,
             h.max_players,
             hp.final_hand,
@@ -1239,6 +1342,7 @@ class HandBrowserQuery(PokerDatabase):
             COUNT(*) as total_hands,
             ROUND(COALESCE(SUM(hp.net_result), 0), 2) as total_net,
             ROUND(COALESCE(AVG(hp.net_result), 0), 2) as avg_net,
+            ROUND(COALESCE(SUM({self._HERO_RAKE_EXPR}), 0), 2) as total_rake,
             COUNT(CASE WHEN COALESCE(hp.net_result, 0) > 0 THEN 1 END) as winning_hands,
             COUNT(CASE WHEN COALESCE(hp.net_result, 0) < 0 THEN 1 END) as losing_hands
         FROM hands h
@@ -1247,13 +1351,14 @@ class HandBrowserQuery(PokerDatabase):
         """
         rows = self.execute_query(query, tuple(params))
         if not rows:
-            return {'total_hands': 0, 'total_net': 0.0, 'avg_net': 0.0,
+            return {'total_hands': 0, 'total_net': 0.0, 'avg_net': 0.0, 'total_rake': 0.0,
                     'winning_hands': 0, 'losing_hands': 0}
         r = rows[0]
         return {
             'total_hands': int(r.get('total_hands') or 0),
             'total_net': float(r.get('total_net') or 0),
             'avg_net': float(r.get('avg_net') or 0),
+            'total_rake': float(r.get('total_rake') or 0),
             'winning_hands': int(r.get('winning_hands') or 0),
             'losing_hands': int(r.get('losing_hands') or 0),
         }
