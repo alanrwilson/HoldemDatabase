@@ -10,9 +10,11 @@ from PySide6.QtWidgets import (
     QWidget, QHeaderView, QProgressBar, QMessageBox, QFileDialog,
     QAbstractItemView, QTableView, QTreeWidget, QTreeWidgetItem,
     QComboBox, QScrollArea, QSplitter, QCheckBox, QSlider, QSizePolicy, QCompleter,
-    QFrame
+    QFrame, QLayout
 )
-from PySide6.QtCore import Qt, QDate, QRectF, QPointF, Signal, QSortFilterProxyModel, QTimer, QThread
+from PySide6.QtCore import (
+    Qt, QDate, QRect, QRectF, QPoint, QPointF, QSize, Signal, QSortFilterProxyModel, QTimer, QThread
+)
 from PySide6.QtGui import (
     QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush,
     QLinearGradient, QRadialGradient, QPainterPath
@@ -1279,6 +1281,81 @@ class HandDetailDialog(QDialog):
             self._opponent_panel.set_street_lock_state(street, opp_locked)
 
 
+class FlowLayout(QLayout):
+    """Lays widgets out left to right, wrapping onto the next line when the width runs out
+    (so a wide row of filter sections doesn't force the window to be wide)."""
+
+    def __init__(self, parent=None, h_spacing: int = 8, v_spacing: int = 6):
+        super().__init__(parent)
+        self._items = []
+        self._h, self._v = h_spacing, v_spacing
+
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, index):
+        return self._items[index] if 0 <= index < len(self._items) else None
+
+    def takeAt(self, index):
+        return self._items.pop(index) if 0 <= index < len(self._items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        return self._do_layout(QRect(0, 0, width, 0), True)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self._do_layout(rect, False)
+
+    def sizeHint(self):
+        # Preferred: everything on one line
+        m = self.contentsMargins()
+        items = [i for i in self._items if not i.isEmpty()]
+        w = sum(i.sizeHint().width() for i in items) + self._h * max(len(items) - 1, 0)
+        h = max((i.sizeHint().height() for i in items), default=0)
+        return QSize(w + m.left() + m.right(), h + m.top() + m.bottom())
+
+    def minimumSize(self):
+        size = QSize()
+        for item in self._items:
+            if not item.isEmpty():
+                size = size.expandedTo(item.minimumSize())
+        m = self.contentsMargins()
+        return size + QSize(m.left() + m.right(), m.top() + m.bottom())
+
+    def _do_layout(self, rect, test_only):
+        m = self.contentsMargins()
+        r = rect.adjusted(m.left(), m.top(), -m.right(), -m.bottom())
+        x, y, line_h = r.x(), r.y(), 0
+        line = []          # (item, x, hint) for the current line, placed once its height is known
+
+        def flush():
+            if not test_only:
+                for it, ix, hint in line:
+                    it.setGeometry(QRect(QPoint(ix, y), QSize(hint.width(), line_h)))
+
+        for item in self._items:
+            if item.isEmpty():
+                continue
+            hint = item.sizeHint()
+            if line and x + hint.width() > r.right() + 1:
+                flush()
+                x, y, line_h, line = r.x(), y + line_h + self._v, 0, []
+            line.append((item, x, hint))
+            x += hint.width() + self._h
+            line_h = max(line_h, hint.height())
+        flush()
+        return y + line_h - rect.y() + m.bottom()
+
+
 class FilterFrame(QGroupBox):
     """Reusable filter frame for date and criteria filtering."""
 
@@ -1323,8 +1400,8 @@ class FilterFrame(QGroupBox):
 
         # Filters are grouped into labelled sections laid out side by side:
         #   Dates | Hero | Hand | Result | Show Only | buttons
-        row = QHBoxLayout()
-        row.setSpacing(8)
+        # wrapping onto a second line when the window is too narrow for them all
+        row = FlowLayout(h_spacing=8, v_spacing=6)
         outer.addLayout(row)
 
         # ── Dates ────────────────────────────────────────────────────────────
@@ -1571,47 +1648,52 @@ class FilterFrame(QGroupBox):
         show.addLayout(excl_row)
         show.addStretch()
 
-        row.addStretch()
-
         # ── Buttons ──────────────────────────────────────────────────────────
-        btn_col = QVBoxLayout()
+        btn_col = QHBoxLayout()
         btn_col.setSpacing(4)
         apply_btn = QPushButton("Apply")
         apply_btn.setStyleSheet(self._BTN_STYLE + " QPushButton { font-weight: bold; }")
         apply_btn.clicked.connect(self.apply_filters)
-        btn_col.addWidget(apply_btn)
+        btn_col.addWidget(apply_btn, 0, Qt.AlignmentFlag.AlignTop)
 
         clear_btn = QPushButton("Clear")
         clear_btn.setStyleSheet(self._BTN_STYLE)
         clear_btn.clicked.connect(self.clear_filters)
-        btn_col.addWidget(clear_btn)
+        btn_col.addWidget(clear_btn, 0, Qt.AlignmentFlag.AlignTop)
 
         self._export_btn = QPushButton("Export CSV")
         self._export_btn.setStyleSheet(self._BTN_STYLE)
         self._export_btn.setVisible(False)
         self._export_btn.clicked.connect(self.exportRequested)
-        btn_col.addWidget(self._export_btn)
-        btn_col.addStretch()
-        row.addLayout(btn_col)
+        btn_col.addWidget(self._export_btn, 0, Qt.AlignmentFlag.AlignTop)
+        btn_box = QWidget()
+        btn_box.setLayout(btn_col)
+        btn_col.setContentsMargins(8, 0, 0, 0)
+        row.addWidget(btn_box)
 
     _SECTION_TITLE_STYLE = "color: #666; font-size: 10px; font-weight: bold;"
 
-    def _add_section(self, row: QHBoxLayout, title: str) -> QVBoxLayout:
+    def _add_section(self, row: 'FlowLayout', title: str) -> QVBoxLayout:
         """Append a titled section (with a divider before it) to row; return its layout."""
+        box = QWidget()
+        box_lay = QHBoxLayout(box)
+        box_lay.setContentsMargins(0, 0, 0, 0)
+        box_lay.setSpacing(8)
         if row.count():
             line = QFrame()
             line.setFrameShape(QFrame.Shape.VLine)
             line.setStyleSheet("color: #d0d0d0;")
-            row.addWidget(line)
+            box_lay.addWidget(line)
         col = QVBoxLayout()
         col.setSpacing(3)
         lbl = QLabel(title.upper())
         lbl.setStyleSheet(self._SECTION_TITLE_STYLE)
         col.addWidget(lbl)
-        row.addLayout(col)
+        box_lay.addLayout(col)
+        row.addWidget(box)
         return col
 
-    def _add_form_section(self, row: QHBoxLayout, title: str) -> QFormLayout:
+    def _add_form_section(self, row: 'FlowLayout', title: str) -> QFormLayout:
         """A titled section holding right-aligned 'Label: control' rows."""
         col = self._add_section(row, title)
         form = QFormLayout()
@@ -1784,6 +1866,13 @@ class FilterFrame(QGroupBox):
         names = {'ended': 'Ended', 'ended_won': 'Ended (Won)', 'ended_folded': 'Ended (Folded)',
                  'ended_noaction': 'Ended (No action)'}
         text = " → ".join(f"{s.title()} {names.get(a, a.title())}" for s, a in self._hero_line.items())
+        if line.get('won') in self._LINE_STREETS:
+            # Hero won on that street (everyone else folded) - the last step of the line
+            self._hero_line['won'] = line['won']
+            text = (text + " → " if text else "") + f"Won (last acted on the {line['won']})"
+            if line.get('won_bet'):
+                self._hero_line['won_bet'] = True
+                text = text[:text.rindex("Won")] + f"Won on the {line['won']} (all folded to Hero's bet/raise)"
         self._line_label.setText(f"Line: {text}")
         self._line_label.setVisible(bool(self._hero_line))
         self._line_clear_btn.setVisible(bool(self._hero_line))
@@ -2934,20 +3023,26 @@ class EditableRangePanel(QWidget):
         )
         header_grid.addWidget(self._pot_odds_label, 0, 2)
 
-        # Col 3 – stretch: pushes use-range and lock buttons to the right
-        # Col 3 – EV label; also the stretch column, which pushes the buttons right
+        # Col 3 – EV label (stretch column)
         self._ev_label = QLabel("")
         self._ev_label.setStyleSheet("font-weight: bold; font-size: 11px; color: #222222;")
         header_grid.addWidget(self._ev_label, 0, 3, Qt.AlignmentFlag.AlignLeft)
         header_grid.setColumnStretch(3, 1)
 
-        # Col 4 – "Use range" toggle (retains space when hidden so layout stays stable)
+        # "Use range" toggle + "Lock Range" buttons live in their own widget so the parent
+        # can place them elsewhere (the scenario puts them in the shared Breakdown bar)
+        self.range_controls = QWidget()
+        rc_lay = QHBoxLayout(self.range_controls)
+        rc_lay.setContentsMargins(0, 0, 0, 0)
+        rc_lay.setSpacing(0)
+
+        # "Use range" toggle (retains space when hidden so layout stays stable)
         self._use_range_cb = QPushButton("Use range")
         self._use_range_cb.setCheckable(True)
-        self._use_range_cb.setFixedSize(68, 22)
+        self._use_range_cb.setFixedSize(68, 18)
         self._use_range_cb.setStyleSheet(
             "QPushButton { font-size: 10px; background: #e0e0e0; color: #333; "
-            "border: 1px solid #aaa; border-radius: 3px; padding: 1px 6px; }"
+            "border: 1px solid #aaa; border-radius: 3px; padding: 0px 6px; }"
             "QPushButton:checked { background: #3a7abf; color: #fff; border-color: #2a5a9f; }"
             "QPushButton:hover { background: #d0d0d0; }"
             "QPushButton:checked:hover { background: #4a8acf; }"
@@ -2958,24 +3053,23 @@ class EditableRangePanel(QWidget):
         sp = self._use_range_cb.sizePolicy()
         sp.setRetainSizeWhenHidden(True)
         self._use_range_cb.setSizePolicy(sp)
-        header_grid.addWidget(self._use_range_cb, 0, 4)
+        rc_lay.addWidget(self._use_range_cb)
 
-        # Col 5 – "Lock Range:" label (content-sized)
         lock_label = QLabel("Lock Range:")
-        lock_label.setStyleSheet("font-size: 10px; color: #555; padding-left: 10px; padding-right: 2px;")
-        header_grid.addWidget(lock_label, 0, 5)
+        lock_label.setStyleSheet("font-size: 10px; color: #aaa; padding-left: 10px; padding-right: 2px;")
+        rc_lay.addWidget(lock_label)
 
-        # Cols 6-9 – individual lock buttons (PF / F / T / R)
-        for i, street in enumerate(self.STREET_NAMES):
+        # Individual lock buttons (PF / F / T / R)
+        for street in self.STREET_NAMES:
             btn = QPushButton(self.STREET_LABELS[street])
             btn.setCheckable(True)
             btn.setFixedWidth(self._COL_LOCK_BTN)
-            btn.setFixedHeight(22)
+            btn.setFixedHeight(18)
             btn.setProperty('street', street)
             btn.setStyleSheet(self._lock_button_style(False))
             btn.toggled.connect(lambda checked, s=street: self._on_lock_toggled(s, checked))
             self._lock_buttons[street] = btn
-            header_grid.addWidget(btn, 0, 6 + i)
+            rc_lay.addWidget(btn)
 
         layout.addWidget(header_widget)
 
@@ -3502,7 +3596,7 @@ class PokerTableWidget(QWidget):
         self._anim_timer.setInterval(16)   # ~60fps
         self._anim_timer.timeout.connect(self._anim_tick)
 
-        # Guide-line checkboxes overlaid on the bottom-right of the widget
+        # Guide-line checkboxes overlaid on the top-right of the widget, stacked
         from PySide6.QtWidgets import QCheckBox as _QCB
         self._chk_bet = _QCB("Bet line", self)
         self._chk_bet.setChecked(False)
@@ -3536,15 +3630,11 @@ class PokerTableWidget(QWidget):
         self._position_guide_checkboxes()
 
     def _position_guide_checkboxes(self):
-        cw = self._chk_bet.sizeHint().width()
-        bw = self._chk_box.sizeHint().width()
+        w = max(self._chk_bet.sizeHint().width(), self._chk_box.sizeHint().width())
         ch = self._chk_bet.sizeHint().height()
-        gap = 4
-        total_w = cw + gap + bw
-        x = self.width() - total_w - 6
-        y = self.height() - ch - 4
-        self._chk_bet.setGeometry(x, y, cw, ch)
-        self._chk_box.setGeometry(x + cw + gap, y, bw, ch)
+        x = self.width() - w - 6
+        self._chk_bet.setGeometry(x, 4, w, ch)
+        self._chk_box.setGeometry(x, 4 + ch, w, ch)
 
     def set_show_bet_guide(self, visible: bool):
         self._show_bet_guide = visible
@@ -3800,7 +3890,7 @@ class PokerTableWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        rect = self.rect().adjusted(62, 62, -62, -72)
+        rect = self.rect().adjusted(62, 62, -62, -62)
 
         self._draw_background(painter, self.rect())
         self._draw_table(painter, rect)

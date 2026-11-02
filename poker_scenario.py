@@ -1180,7 +1180,7 @@ class ScenarioTab(QWidget):
 
         # Auto Equity checkbox — thin shared bar above both panels, always visible
         cb_bar = QWidget()
-        cb_bar.setFixedHeight(20)
+        cb_bar.setFixedHeight(22)
         cb_bar_lay = QHBoxLayout(cb_bar)
         cb_bar_lay.setContentsMargins(2, 0, 2, 3)
         cb_bar_lay.setSpacing(0)
@@ -1203,6 +1203,11 @@ class ScenarioTab(QWidget):
         _breakdown_shared_btn.setStyleSheet(_bd_style)
         _breakdown_shared_btn.setToolTip("Show all possible river hands and their final hand category")
         _breakdown_shared_btn.clicked.connect(self._open_active_breakdown)
+        # Use range / Lock Range for whichever panel is visible
+        cb_bar_lay.addWidget(self._hero_panel.range_controls)
+        cb_bar_lay.addWidget(self._opponent_panel.range_controls)
+        self._opponent_panel.range_controls.hide()
+        cb_bar_lay.addSpacing(6)
         cb_bar_lay.addWidget(_breakdown_shared_btn)
         cb_bar_lay.addStretch()
         panel_layout.addWidget(cb_bar)
@@ -3163,6 +3168,8 @@ class ScenarioTab(QWidget):
             self._opponent_panel.select_opponent(name)
             opp_info = self._opponent_info.get(name, {})
             self._opponent_panel.set_has_known_cards(bool(opp_info.get('hole_cards', '')))
+        self._hero_panel.range_controls.setVisible(name == 'Hero')
+        self._opponent_panel.range_controls.setVisible(name != 'Hero')
 
     def _on_mini_grid_clicked(self, name: str):
         """Handle clicking a mini grid thumbnail: switch panel and refresh ranges."""

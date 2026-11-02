@@ -29,7 +29,7 @@ from poker_database import (
     HandBrowserQuery, RiverAnalysisQuery, OpponentAnalysisQuery, ExcludedHandsQuery
 )
 from poker_widgets import (
-    FilterFrame, DataTable, ProgressDialog
+    FilterFrame, DataTable, ProgressDialog, FlowLayout
 )
 from poker_importer import ImportWorker
 
@@ -59,32 +59,11 @@ class DataLoadWorker(QThread):
 
     def run(self):
         try:
-            stats_q = PokerStatsQuery(self.connection_string)
+            # Only what the filters need: the summary tabs are filled by the Hand Browser's
+            # filtered load, which runs as soon as its filters are applied below. (Loading
+            # every tab over all hands first took ~25s and was then overwritten anyway.)
             hero_q = HeroAnalysisQuery(self.connection_string)
-            river_q = RiverAnalysisQuery(self.connection_string)
-
-            data = {
-                'overview_stats': stats_q.get_overall_stats(),
-                'street_stats': stats_q.get_street_statistics(),
-                'hero_summary': hero_q.get_hero_summary(),
-                'starting_hands': hero_q.get_starting_hands_performance(),
-                'profit_over_time': hero_q.get_profit_over_time(),
-                'action_patterns': hero_q.get_action_patterns_by_street(),
-                'action_frequencies': hero_q.get_action_frequencies_by_street(),
-                'bet_when_checked': hero_q.get_bet_when_checked_to(),
-                'cbet_stats': hero_q.get_cbet_stats(),
-                'barrel_stats': hero_q.get_barrel_stats(),
-                'call_continuation': hero_q.get_call_continuation_stats(),
-                'opp_fold_to_bet': hero_q.get_opponent_fold_to_bet(),
-                'street_tendencies': hero_q.get_street_tendencies(),
-                'position_breakdown': hero_q.get_position_breakdown(),
-                'sessions': hero_q.get_session_summary(),
-                'opponent_stats': hero_q.get_opponent_stats(),
-                'top_opponents': hero_q.get_top_opponents(),
-                'opponent_names': hero_q.get_opponent_names(),
-                'last_action_stats': hero_q.get_last_action_stats(),
-                'river_summary': river_q.get_river_summary(),
-            }
+            data = {'opponent_names': hero_q.get_opponent_names()}
             self.dataLoaded.emit(data)
         except Exception as e:
             self.error.emit(f"Failed to load data: {e}")
@@ -363,6 +342,7 @@ class HeroAnalysisTab(QWidget):
             ("profit_before_rake", "Profit Before Rake:"),
             ("vpip", "VPIP:"),
             ("pfr", "PFR:"),
+            ("pfr_won", "Raise Won Preflop:"),
         ]
         for i, (key, text) in enumerate(hero_fields):
             row = i // 2
@@ -379,7 +359,7 @@ class HeroAnalysisTab(QWidget):
         tend_group = QGroupBox("Street Tendencies")
         tend_layout = QVBoxLayout(tend_group)
         tend_cols = ["Street", "Fold to Bet", "Bet When Checked To", "Won When Bet",
-                     "Net When Bet", "Opp Folded to Bet"]
+                     "Net When Bet", "All Folded to Bet"]
         self._tend_table = QTableWidget(0, len(tend_cols))
         self._tend_table.setHorizontalHeaderLabels(tend_cols)
         self._tend_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -408,7 +388,8 @@ class HeroAnalysisTab(QWidget):
         "Preflop: Hero's first decision with no raise yet (folded or limped to): % that were raises.",
         "Hands where Hero bet or raised on the street: % that Hero won.",
         "Hands where Hero bet or raised on the street: Hero's total net result.",
-        "Hero's bets and raises on the street: % where every opponent folded (no call or re-raise).",
+        "Hands where Hero bet or raised on the street: % where everyone else folded there,\n"
+        "so Hero won and the hand ended (preflop: the raise took the pot, no flop).",
     ]
 
     def update_tendencies(self, rows: list):
@@ -429,7 +410,7 @@ class HeroAnalysisTab(QWidget):
                     ratio('checked_bets', 'checked_opps'),
                     ratio('bet_wins', 'bet_hands'),
                     f"${net:+,.2f}" if row.get('bet_hands') else "—",
-                    ratio('opp_folds', 'hero_bets')]
+                    ratio('bet_won_here', 'bet_hands')]
             for c, v in enumerate(vals):
                 item = QTableWidgetItem(v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -450,6 +431,12 @@ class HeroAnalysisTab(QWidget):
             if key in ('vpip', 'pfr'):
                 n, total = summary.get(f'{key}_hands', 0), summary.get('total_hands', 0)
                 label.setText(f"{100.0 * n / total:.1f}%  ({n:,}/{total:,})" if total else "--")
+            elif key == 'pfr_won':
+                # Of the hands Hero raised preflop: everyone else folded, no flop
+                n, total = summary.get('pfr_won_hands', 0), summary.get('pfr_hands', 0)
+                label.setText(f"{100.0 * n / total:.1f}%  ({n:,}/{total:,} raised hands)" if total else "--")
+                label.setToolTip("Hands where Hero raised preflop and every opponent folded preflop:\n"
+                                 "Hero won the pot with no flop. Share of the hands Hero raised preflop.")
             elif key == 'win_rate':
                 label.setText(f"{val:.1f}%")
             elif key in ('total_profit', 'avg_profit_per_hand', 'biggest_win', 'biggest_loss',
@@ -1472,6 +1459,9 @@ class HeroActionsTab(QWidget):
     _FG = {'bet': '#1a5276', 'raise': '#b34700', 'call': '#1e6b1e', 'check': '#444444', 'fold': '#b71c1c'}
     _BAR = {'bet': '#2e86c1', 'raise': '#e67e22', 'call': '#3c9a3c', 'check': '#8c8c8c', 'fold': '#c0392b'}
     _FIRST_ACTION_COL = 3
+    _WON_HERE_COL = _FIRST_ACTION_COL + 5          # after Bet..Fold
+    _OPP_FOLDED_COL = _WON_HERE_COL + 1
+    _FIRST_ENDED_COL = _OPP_FOLDED_COL + 1
     # Why hands in the set never reached a street (for Hero)
     _ENDED = [('opp_folded', 'Won Earlier'), ('hero_folded', 'Folded Earlier'), ('no_action', 'No Action')]
     _ENDED_BAR = {'opp_folded': '#a9dfbf', 'hero_folded': '#f5b7b1', 'no_action': '#d5d8dc'}
@@ -1497,6 +1487,7 @@ class HeroActionsTab(QWidget):
         self._old_workers: List[QueryWorker] = []
         self._last_freq: list = []
         self._last_reach: list = []
+        self._last_tend: list = []
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(2, 10, 2, 6)
@@ -1504,7 +1495,9 @@ class HeroActionsTab(QWidget):
         group = QGroupBox("Hero's Action Mix by Street")
         g_layout = QVBoxLayout(group)
         note = QLabel("Bet…Fold = share of Hero's decisions on that street (blind posts not counted), "
-                      "count in brackets. Hands = hands Hero acted on that street; Won / Folded Earlier "
+                      "count in brackets. Hands = hands Hero acted on that street; Won Here = of those, hands Hero "
+                      "won with this as Hero's last street (everyone folded or Hero won the showdown); "
+                      "Opp Folded = of Hero's bets/raises there, everyone folded; Won / Folded Earlier "
                       "and No Action = hands that had already ended for Hero — these add up to all hands "
                       "in the set, and the bars show the same split. Pick a line to see what Hero does "
                       "next (or right-click a cell → Follow). Click a cell or bar to open those hands.")
@@ -1512,17 +1505,24 @@ class HeroActionsTab(QWidget):
         note.setStyleSheet("color: #666; font-weight: normal;")
         g_layout.addWidget(note)
 
-        # ── Action line selectors ──
-        line_row = QHBoxLayout()
-        line_row.setSpacing(6)
+        # ── Action line selectors ── (wrap onto a second line when the window is narrow)
+        line_row = FlowLayout(h_spacing=6, v_spacing=4)
+
+        def keep_together(*widgets):
+            """Keep a label with its control when the row wraps."""
+            box = QWidget()
+            lay = QHBoxLayout(box)
+            lay.setContentsMargins(0, 0, 0, 0)
+            lay.setSpacing(6)
+            for wdg in widgets:
+                lay.addWidget(wdg)
+            return box
+
         lbl = QLabel("Line:")
         lbl.setStyleSheet("font-weight: bold;")
         line_row.addWidget(lbl)
         self._line_combos: Dict[str, QComboBox] = {}
         for i, (street, street_label) in enumerate(self._STREETS):
-            if i:
-                line_row.addWidget(QLabel("→"))
-            line_row.addWidget(QLabel(f"{street_label}:"))
             combo = QComboBox()
             combo.addItem("Any", "")
             for key, label in self._ACTIONS:
@@ -1539,11 +1539,10 @@ class HeroActionsTab(QWidget):
             combo.setFixedWidth(120)
             combo.currentIndexChanged.connect(self._on_line_changed)
             self._line_combos[street] = combo
-            line_row.addWidget(combo)
+            line_row.addWidget(keep_together(*([QLabel("→")] if i else []), QLabel(f"{street_label}:"), combo))
         reset_btn = QPushButton("Reset")
         reset_btn.clicked.connect(self._reset_line)
         line_row.addWidget(reset_btn)
-        line_row.addSpacing(12)
         # Leave 'ended earlier' groups out of the hand-share percentages
         settings = QSettings("PokerAnalyzer", "HoldemDatabase")
         self._excl_chks: Dict[str, QCheckBox] = {}
@@ -1559,16 +1558,14 @@ class HeroActionsTab(QWidget):
             chk.setChecked(settings.value(f"hero_actions/{setting}", False, type=bool))
             chk.toggled.connect(lambda checked, s=setting: self._on_excl_toggled(s, checked))
             self._excl_chks[key] = chk
-            line_row.addWidget(chk)
-        line_row.addSpacing(12)
+        line_row.addWidget(keep_together(*self._excl_chks.values()))
         self._line_summary = QLabel("")
         self._line_summary.setStyleSheet("color: #333;")
         line_row.addWidget(self._line_summary)
-        line_row.addStretch()
         g_layout.addLayout(line_row)
 
         cols = (["Street", "Hands", "Decisions"] + [label for _, label in self._ACTIONS]
-                + [label for _, label in self._ENDED])
+                + ["Won Here", "Opp Folded"] + [label for _, label in self._ENDED])
         self._table = QTableWidget(0, len(cols))
         self._table.setHorizontalHeaderLabels(cols)
         self._table.verticalHeader().setVisible(False)
@@ -1578,6 +1575,13 @@ class HeroActionsTab(QWidget):
         self._table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._table.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
         self._table.cellClicked.connect(self._on_cell_clicked)
+        self._table.horizontalHeaderItem(self._WON_HERE_COL).setToolTip(
+            "Hands Hero won where this was the last street Hero acted on: everyone else folded\n"
+            "(e.g. a preflop raise that took the pot) or Hero won the showdown (e.g. checked or\n"
+            "bet the river and won). Share of the hands Hero acted on the street.")
+        self._table.horizontalHeaderItem(self._OPP_FOLDED_COL).setToolTip(
+            "Of the hands where Hero bet or raised on the street: % where every opponent folded,\n"
+            "so Hero won and the hand ended there (preflop: the raise took the pot).")
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._table.customContextMenuRequested.connect(self._show_cell_menu)
         g_layout.addWidget(self._table)
@@ -1633,6 +1637,7 @@ class HeroActionsTab(QWidget):
             hq = HeroAnalysisQuery(conn)
             return {'freq': hq.get_action_frequencies_by_street(filters=filters),
                     'reach': hq.get_street_reach(filters=filters),
+                    'tend': hq.get_street_tendencies(filters=filters),
                     'stats': PokerStatsQuery(conn).get_overall_stats(filters=filters)}
 
         self._line_gen += 1
@@ -1659,6 +1664,7 @@ class HeroActionsTab(QWidget):
             text += ("  <span style='color:#888;'>(the Hand Browser's Action filter "
                      "isn't applied here)</span>")
         self._line_summary.setText(text)
+        self._last_tend = res.get('tend') or []
         self._show(res.get('freq') or [], res.get('reach') or [])
 
     def _on_excl_toggled(self, setting: str, checked: bool):
@@ -1674,7 +1680,11 @@ class HeroActionsTab(QWidget):
         item = self._table.item(row, col)
         if col >= self._FIRST_ACTION_COL and (item is None or item.text() == "—"):
             return None
-        first_ended = self._FIRST_ACTION_COL + len(self._ACTIONS)
+        if col == self._WON_HERE_COL:
+            return self._STREETS[row][0], 'won_here'
+        if col == self._OPP_FOLDED_COL:
+            return self._STREETS[row][0], 'won_after_bet'
+        first_ended = self._FIRST_ENDED_COL
         if col >= first_ended:
             if row == 0:
                 return None                 # preflop has no 'ended earlier' line step
@@ -1731,9 +1741,10 @@ class HeroActionsTab(QWidget):
 
     def _show(self, freq_rows: list, reach_rows: Optional[list] = None):
         self._last_freq, self._last_reach = freq_rows or [], reach_rows or []
+        tend = {r['street']: r for r in self._last_tend}
         excluded = {k for k, chk in self._excl_chks.items() if chk.isChecked()}
         for i, (key, _) in enumerate(self._ENDED):
-            self._table.setColumnHidden(self._FIRST_ACTION_COL + len(self._ACTIONS) + i, key in excluded)
+            self._table.setColumnHidden(self._FIRST_ENDED_COL + i, key in excluded)
         self._bars.set_hidden(excluded)
         excl_names = " or ".join(dict(self._ENDED)[k].lower() for k, _ in self._ENDED if k in excluded)
         freq = {}      # {street: {action: (count, pct)}}
@@ -1788,7 +1799,37 @@ class HeroActionsTab(QWidget):
                 # Bars are shares of all hands in the set: acted share split by the decision mix
                 acted_share = 100.0 * n_hands / set_total if set_total else 100.0
                 pcts[key] = pct * acted_share / 100.0 if total else 0.0
-            for c, (key, label) in enumerate(self._ENDED, start=self._FIRST_ACTION_COL + len(self._ACTIONS)):
+            # Won Here: Hero won, and this was Hero's last street - share of the hands Hero acted on
+            n = int(rc.get('won_here') or 0)
+            n_fold = int(rc.get('won_here_fold') or 0)
+            item = QTableWidgetItem(f"{100.0 * n / n_hands:.1f}%  ({n:,})" if n and n_hands else "—")
+            if n and n_hands:
+                item.setBackground(QColor('#dff3e4'))
+                item.setForeground(QColor('#1e6b1e'))
+                item.setFont(bold)
+            else:
+                item.setForeground(QColor('#bbbbbb'))
+            item.setToolTip(f"Hands Hero won where the {street} was Hero's last street: {n:,}\n"
+                            f"  everyone else folded: {n_fold:,}\n"
+                            f"  won at showdown (or all-in run-out): {n - n_fold:,}\n"
+                            f"Share of the hands Hero acted on this street ({n_hands:,}).")
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self._table.setItem(r, self._WON_HERE_COL, item)
+            # Opp Folded: of the hands Hero bet/raised on this street, everyone else folded
+            td = tend.get(street) or {}
+            n, d = int(td.get('bet_won_here') or 0), int(td.get('bet_hands') or 0)
+            item = QTableWidgetItem(f"{100.0 * n / d:.1f}%  ({n:,}/{d:,})" if d else "—")
+            if d:
+                item.setBackground(QColor('#dff3e4'))
+                item.setForeground(QColor('#1e6b1e'))
+                item.setFont(bold)
+            else:
+                item.setForeground(QColor('#bbbbbb'))
+            item.setToolTip(f"Hero bet or raised on the {street} in {d:,} hands; every opponent "
+                            f"folded in {n:,}\n(Hero won and the hand ended there).")
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self._table.setItem(r, self._OPP_FOLDED_COL, item)
+            for c, (key, label) in enumerate(self._ENDED, start=self._FIRST_ENDED_COL):
                 n = int(rc.get(key) or 0)
                 item = QTableWidgetItem(f"{100.0 * n / set_total:.1f}%  ({n:,})" if n and set_total else "—")
                 item.setForeground(QColor('#555555') if n else QColor('#bbbbbb'))
@@ -2658,7 +2699,7 @@ class PokerAnalyzerGUI(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Poker Hand Analyzer")
-        self.resize(1200, 850)
+        self._restore_window_geometry()
 
         self._connection_string = ""
         self._db: Optional[PokerDatabase] = None
@@ -2692,6 +2733,25 @@ class PokerAnalyzerGUI(QMainWindow):
 
     def _get_connection_string(self) -> str:
         return self._connection_string
+
+    def _restore_window_geometry(self):
+        """Last session's size/position, or a size that fits the screen's work area
+        (a fixed 1200x850 is taller than a 1536x816 scaled laptop/4K desktop)."""
+        geo = QSettings("PokerAnalyzer", "HoldemDatabase").value("window/geometry")
+        if geo is not None and self.restoreGeometry(geo):
+            return
+        screen = QApplication.primaryScreen()
+        avail = screen.availableGeometry() if screen else None
+        if avail is None:
+            self.resize(1200, 800)
+            return
+        w, h = min(1400, int(avail.width() * 0.9)), min(900, int(avail.height() * 0.9))
+        self.resize(w, h)
+        self.move(avail.x() + (avail.width() - w) // 2, avail.y() + (avail.height() - h) // 2)
+
+    def closeEvent(self, event):
+        QSettings("PokerAnalyzer", "HoldemDatabase").setValue("window/geometry", self.saveGeometry())
+        super().closeEvent(event)
 
     def _build_ui(self):
         central = QWidget()
@@ -2962,38 +3022,19 @@ class PokerAnalyzerGUI(QMainWindow):
         self._load_worker.error.connect(self._on_load_error)
         self._load_worker.start()
 
-    def _on_data_loaded(self, data: dict):
+    def _close_progress(self):
         if self._progress:
             self._progress.close_dialog()
             self._progress = None
 
+    def _on_data_loaded(self, data: dict):
         import logging
         log = logging.getLogger(__name__)
 
         steps = [
-            ('overview',   lambda: self._overview_tab.update_data(data['overview_stats'], data['street_stats'])),
-            ('top_opps',   lambda: self._opponents_tab.update_top_opponents(data['top_opponents'])),
-            ('win_loss',   lambda: self._overview_tab.update_win_loss(data['position_breakdown'],
-                                                                      data['last_action_stats'])),
-            ('hero',       lambda: self._hero_tab.update_data(data['hero_summary'])),
-            ('tendencies', lambda: self._hero_tab.update_tendencies(data['street_tendencies'])),
-            ('hands',      lambda: self._hero_summary_tab.update_starting_hands(data['starting_hands'])),
-            ('chart',      lambda: self._hero_tab.update_profit_chart(data['profit_over_time'])),
-            ('position',   lambda: self._hero_summary_tab.update_position_data(data['position_breakdown'])),
-            ('sessions',   lambda: self._hero_summary_tab.update_session_data(data['sessions'])),
-            ('opponents',  lambda: self._opponents_tab.update_opponent_data(data['opponent_stats'])),
-            ('hero_acts',  lambda: self._hero_actions_tab.update_data(data['action_frequencies'])),
             ('opp_names',  lambda: self._browser_tab._filter_frame.set_opponent_names(data['opponent_names'])),
+            # applying the browser filters loads every summary tab, the hand list and the river tab
             ('browser',    lambda: self._browser_tab._filter_frame.apply_filters()),
-            ('river',      lambda: self._river_tab.update_summary(data['river_summary'])),
-            ('river_init', lambda: self._river_tab.load_initial()),
-            ('patterns',   lambda: self._patterns_tab.update_data(data['action_patterns'],
-                                                                   data['action_frequencies'],
-                                                                   data.get('bet_when_checked'),
-                                                                   data.get('cbet_stats'),
-                                                                   data.get('barrel_stats'),
-                                                                   data.get('call_continuation'),
-                                                                   data.get('opp_fold_to_bet'))),
         ]
         for name, fn in steps:
             try:
@@ -3001,6 +3042,9 @@ class PokerAnalyzerGUI(QMainWindow):
             except Exception as e:
                 log.error(f"_on_data_loaded [{name}] failed: {e}", exc_info=True)
                 QMessageBox.warning(self, "Load Warning", f"Error loading '{name}' data:\n{e}")
+        # Keep the progress dialog up until the filtered load has filled the tabs
+        if not (self._filter_worker and self._filter_worker.isRunning()):
+            self._close_progress()
 
     def _on_overview_filter_requested(self, key: str, value: str):
         """Overview row clicked: apply that filter (keeping the others); stay on the Overview."""
@@ -3018,6 +3062,18 @@ class PokerAnalyzerGUI(QMainWindow):
         then open its first hand in the Scenario Builder."""
         self._browser_tab.open_first_hand_after_load()
         ff = self._browser_tab._filter_frame
+        if action in ('won_here', 'won_after_bet'):
+            # Hero won on this street: keep the line up to it, then the 'won' step
+            # ('won_after_bet': everyone folded to Hero's bet or raise there)
+            streets = [s for s, _ in HeroActionsTab._STREETS]
+            upto = streets[:streets.index(street) + 1]
+            new_line = dict({s: a for s, a in (line or {}).items() if s in upto}, won=street)
+            if action == 'won_after_bet':
+                new_line['won_bet'] = True
+            ff.reset_action_filter()
+            ff.set_hero_line(new_line)
+            ff.apply_filters()
+            return
         if action.startswith('ended'):
             # 'Hand ended before this street' is a line step, not a Hero action
             ff.reset_action_filter()
@@ -3078,13 +3134,14 @@ class PokerAnalyzerGUI(QMainWindow):
         self._filter_worker = QueryWorker(run_all_filtered)
         self._filter_worker.resultReady.connect(
             lambda data, g=gen: self._on_filtered_data_loaded(data) if g == self._filter_gen else None)
-        self._filter_worker.error.connect(lambda _: None)
+        self._filter_worker.error.connect(lambda _: self._close_progress())
         self._filter_worker.start()
 
         self._river_tab.set_filters(_filters)
 
     def _on_filtered_data_loaded(self, data: dict):
         """Apply filtered query results to all summary tabs."""
+        self._close_progress()
         import logging
         log = logging.getLogger(__name__)
         steps = [
@@ -3116,9 +3173,7 @@ class PokerAnalyzerGUI(QMainWindow):
                 log.error(f"_on_filtered_data_loaded [{name}] failed: {e}", exc_info=True)
 
     def _on_load_error(self, message: str):
-        if self._progress:
-            self._progress.close_dialog()
-            self._progress = None
+        self._close_progress()
         QMessageBox.critical(self, "Error", message)
 
 

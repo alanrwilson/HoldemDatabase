@@ -111,6 +111,41 @@ class PokerDatabase:
     _ENDED_LINE_VALUES = ('ended', 'ended_won', 'ended_folded', 'ended_noaction')
     _BOARD_COUNT_EXPR = "COALESCE(array_length(string_to_array(NULLIF(h.board_cards, ''), ','), 1), 0)"
 
+    # Every other player in the hand folded at some point (Hero won without a showdown).
+    # Seated players with no actions at all (sitting out) aren't in the hand.
+    _OPP_ALL_FOLDED_EXPR = (
+        "NOT EXISTS (SELECT 1 FROM hand_players o WHERE o.hand_id = h.hand_id "
+        "AND o.player_name <> hp.player_name "
+        "AND EXISTS (SELECT 1 FROM hand_actions x WHERE x.hand_id = o.hand_id AND x.player_name = o.player_name) "
+        "AND NOT EXISTS (SELECT 1 FROM hand_actions f "
+        "WHERE f.hand_id = o.hand_id AND f.player_name = o.player_name AND f.action_type = 'fold'))")
+
+    # Street on which Hero won with everyone else folding (Hero's last decision), else NULL
+    _HERO_WON_STREET_EXPR = (
+        f"(CASE WHEN {_OPP_ALL_FOLDED_EXPR} AND NOT EXISTS (SELECT 1 FROM hand_actions wf "
+        "WHERE wf.hand_id = h.hand_id AND wf.player_name = hp.player_name AND wf.action_type = 'fold') "
+        "THEN (SELECT wl.street FROM hand_actions wl WHERE wl.hand_id = h.hand_id "
+        "AND wl.player_name = hp.player_name "
+        "AND wl.action_type IN ('fold', 'check', 'call', 'bet', 'raise') "
+        "ORDER BY wl.action_sequence DESC LIMIT 1) END)")
+
+    @staticmethod
+    def _won_here_condition(street: str):
+        """SQL (and params) for: Hero won the hand (net > 0, didn't fold) and `street` was the
+        last street Hero acted on - everyone else folded, or Hero won the showdown."""
+        streets = PokerDatabase._STREETS
+        later = list(streets[streets.index(street) + 1:]) or ['']
+        hero_act = ("EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                    "AND la.player_name = hp.player_name AND la.street = %s "
+                    "AND la.action_type IN ('fold', 'check', 'call', 'bet', 'raise'))")
+        hero_later = ("EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                      "AND la.player_name = hp.player_name AND la.street = ANY(%s) "
+                      "AND la.action_type IN ('fold', 'check', 'call', 'bet', 'raise'))")
+        hero_fold = ("EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                     "AND la.player_name = hp.player_name AND la.action_type = 'fold')")
+        return (f"({hero_act} AND NOT {hero_later} AND NOT {hero_fold} "
+                f"AND COALESCE(hp.net_result, 0) > 0)", [street, later])
+
     @staticmethod
     def _ended_before_condition(street: str, kind: str):
         """SQL (and params) for: Hero didn't act on `street` because the hand had ended for them.
@@ -338,6 +373,19 @@ class PokerDatabase:
         elif last_action:
             conditions.append(f"{PokerDatabase._LAST_ACTION_EXPR.strip()} = %s")
             params.append(last_action)
+        won_street = (filters.get('hero_line') or {}).get('won')
+        if won_street in PokerDatabase._STREETS:
+            cond, cond_params = PokerDatabase._won_here_condition(won_street)
+            conditions.append(cond)
+            params.extend(cond_params)
+            if filters['hero_line'].get('won_bet'):
+                # ...by everyone folding to Hero's bet or raise on that street
+                conditions.append(PokerDatabase._OPP_ALL_FOLDED_EXPR)
+                conditions.append(
+                    "EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                    "AND la.player_name = hp.player_name AND la.street = %s "
+                    "AND la.action_type IN ('bet', 'raise'))")
+                params.append(won_street)
         for line_street, line_action in (filters.get('hero_line') or {}).items():
             if line_street not in PokerDatabase._STREETS:
                 continue
@@ -496,7 +544,11 @@ class HeroAnalysisQuery(PokerDatabase):
             COUNT(*) FILTER (WHERE EXISTS (
                 SELECT 1 FROM hand_actions pa WHERE pa.hand_id = h.hand_id
                 AND pa.player_name = hp.player_name AND pa.street = 'preflop'
-                AND pa.action_type IN ('bet', 'raise'))) as pfr_hands
+                AND pa.action_type IN ('bet', 'raise'))) as pfr_hands,
+            COUNT(*) FILTER (WHERE {self._HERO_WON_STREET_EXPR} = 'preflop' AND EXISTS (
+                SELECT 1 FROM hand_actions pa WHERE pa.hand_id = h.hand_id
+                AND pa.player_name = hp.player_name AND pa.street = 'preflop'
+                AND pa.action_type IN ('bet', 'raise'))) as pfr_won_hands
         FROM hands h
         JOIN hand_players hp ON h.hand_id = hp.hand_id
         WHERE {where_clause}
@@ -521,6 +573,7 @@ class HeroAnalysisQuery(PokerDatabase):
             'profit_before_rake': float(row.get('total_profit') or 0) + float(row.get('rake_paid') or 0),
             'vpip_hands': int(row.get('vpip_hands') or 0),
             'pfr_hands': int(row.get('pfr_hands') or 0),
+            'pfr_won_hands': int(row.get('pfr_won_hands') or 0),
         }
 
     def get_starting_hands_performance(self, limit: int = 20, filters: Optional[Dict] = None) -> List[Dict]:
@@ -846,19 +899,20 @@ class HeroAnalysisQuery(PokerDatabase):
         checked_opps / checked_bets - Hero's first decision with no bet yet and someone checked
                                 before (preflop: no raise yet), and how many were a bet/raise
         bet_hands / bet_wins / bet_net - hands where Hero bet or raised, won (net > 0), net result
-        hero_bets / opp_folds - Hero bets/raises, and how many every opponent folded to
+        bet_won_here - of bet_hands, everyone else folded on that street (Hero won, hand ended)
         """
         where_conditions, params = self._build_filter_conditions(filters)
         where_clause = ' AND '.join(where_conditions)
         query = f"""
         WITH fh AS (
-            SELECT h.hand_id, COALESCE(hp.net_result, 0) AS net_result
+            SELECT h.hand_id, COALESCE(hp.net_result, 0) AS net_result,
+                   {self._HERO_WON_STREET_EXPR} AS won_street
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
             WHERE {where_clause}
         ),
         hero AS (
-            SELECT ha.hand_id, ha.street, ha.action_sequence, ha.action_type, fh.net_result,
+            SELECT ha.hand_id, ha.street, ha.action_sequence, ha.action_type, fh.net_result, fh.won_street,
                    ROW_NUMBER() OVER (PARTITION BY ha.hand_id, ha.street
                                       ORDER BY ha.action_sequence) = 1 AS is_first
             FROM hand_actions ha
@@ -873,19 +927,11 @@ class HeroAnalysisQuery(PokerDatabase):
                         AND o.player_name <> 'Hero' AND o.action_type IN ('bet', 'raise')) AS facing,
                 EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
                         AND o.street = hero.street AND o.action_sequence < hero.action_sequence
-                        AND o.player_name <> 'Hero' AND o.action_type = 'check') AS prior_check,
-                CASE WHEN hero.action_type IN ('bet', 'raise') THEN
-                    NOT EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
-                                AND o.street = hero.street AND o.action_sequence > hero.action_sequence
-                                AND o.player_name <> 'Hero' AND o.action_type IN ('call', 'raise'))
-                    AND EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
-                                AND o.street = hero.street AND o.action_sequence > hero.action_sequence
-                                AND o.player_name <> 'Hero' AND o.action_type = 'fold')
-                END AS all_folded
+                        AND o.player_name <> 'Hero' AND o.action_type = 'check') AS prior_check
             FROM hero
         ),
         bet_hands AS (
-            SELECT DISTINCT hand_id, street, net_result
+            SELECT DISTINCT hand_id, street, net_result, won_street
             FROM hero WHERE action_type IN ('bet', 'raise')
         ),
         per_street AS (
@@ -896,9 +942,7 @@ class HeroAnalysisQuery(PokerDatabase):
                                  AND (street = 'preflop' OR prior_check)) AS checked_opps,
                 COUNT(*) FILTER (WHERE is_first AND NOT facing
                                  AND (street = 'preflop' OR prior_check)
-                                 AND action_type IN ('bet', 'raise')) AS checked_bets,
-                COUNT(*) FILTER (WHERE action_type IN ('bet', 'raise')) AS hero_bets,
-                COUNT(*) FILTER (WHERE all_folded) AS opp_folds
+                                 AND action_type IN ('bet', 'raise')) AS checked_bets
             FROM ctx
             GROUP BY street
         ),
@@ -906,12 +950,14 @@ class HeroAnalysisQuery(PokerDatabase):
             SELECT street,
                 COUNT(*) AS bet_hands,
                 COUNT(*) FILTER (WHERE net_result > 0) AS bet_wins,
+                COUNT(*) FILTER (WHERE won_street = street) AS bet_won_here,
                 ROUND(SUM(net_result), 2) AS bet_net
             FROM bet_hands
             GROUP BY street
         )
         SELECT ps.*, COALESCE(br.bet_hands, 0) AS bet_hands,
-               COALESCE(br.bet_wins, 0) AS bet_wins, COALESCE(br.bet_net, 0) AS bet_net
+               COALESCE(br.bet_wins, 0) AS bet_wins, COALESCE(br.bet_net, 0) AS bet_net,
+               COALESCE(br.bet_won_here, 0) AS bet_won_here
         FROM per_street ps
         LEFT JOIN bet_results br ON br.street = ps.street
         WHERE ps.street IN ('preflop', 'flop', 'turn', 'river')
@@ -977,19 +1023,27 @@ class HeroAnalysisQuery(PokerDatabase):
         opp_folded (everyone else folded before the street was dealt, Hero won),
         no_action (street dealt but Hero didn't act: all-in earlier, or a walk preflop).
         acted + hero_folded + opp_folded + no_action = total.
+        won_here (part of acted): Hero won the hand and this was the last street Hero acted on;
+        won_here_fold of those, everyone else folded (the rest Hero won at showdown).
         """
         where_conditions, params = self._build_filter_conditions(filters)
         where_clause = ' AND '.join(where_conditions)
         query = f"""
         WITH fh AS (
             SELECT h.hand_id, hp.player_name,
-                   COALESCE(array_length(string_to_array(NULLIF(h.board_cards, ''), ','), 1), 0) AS nboard
+                   COALESCE(array_length(string_to_array(NULLIF(h.board_cards, ''), ','), 1), 0) AS nboard,
+                   -- only needed for hands Hero won (CASE skips the subquery otherwise)
+                   CASE WHEN COALESCE(hp.net_result, 0) > 0
+                        THEN {self._OPP_ALL_FOLDED_EXPR} ELSE FALSE END AS opp_all_folded,
+                   COALESCE(hp.net_result, 0) > 0 AS hero_won
             FROM hands h
             JOIN hand_players hp ON h.hand_id = hp.hand_id
             WHERE {where_clause}
         ),
         per AS (
-            SELECT fh.hand_id, fh.nboard,
+            SELECT fh.hand_id, fh.nboard, fh.opp_all_folded, fh.hero_won,
+                   MAX(CASE a.street WHEN 'preflop' THEN 1 WHEN 'flop' THEN 2
+                                     WHEN 'turn' THEN 3 WHEN 'river' THEN 4 END) AS last_idx,
                    BOOL_OR(a.street = 'preflop') AS a1, BOOL_OR(a.street = 'flop') AS a2,
                    BOOL_OR(a.street = 'turn') AS a3,    BOOL_OR(a.street = 'river') AS a4,
                    MIN(CASE WHEN a.action_type = 'fold' THEN
@@ -998,10 +1052,10 @@ class HeroAnalysisQuery(PokerDatabase):
             FROM fh
             LEFT JOIN hand_actions a ON a.hand_id = fh.hand_id AND a.player_name = fh.player_name
                                     AND a.action_type NOT IN ('post_sb', 'post_bb', 'post_ante')
-            GROUP BY fh.hand_id, fh.nboard
+            GROUP BY fh.hand_id, fh.nboard, fh.opp_all_folded, fh.hero_won
         ),
         flags AS (
-            SELECT s.street, s.idx, p.nboard, p.fold_idx, s.need,
+            SELECT s.street, s.idx, p.nboard, p.fold_idx, s.need, p.last_idx, p.opp_all_folded, p.hero_won,
                    COALESCE(CASE s.idx WHEN 1 THEN p.a1 WHEN 2 THEN p.a2
                                        WHEN 3 THEN p.a3 ELSE p.a4 END, FALSE) AS acted
             FROM per p
@@ -1011,6 +1065,10 @@ class HeroAnalysisQuery(PokerDatabase):
         SELECT street,
                COUNT(*) AS total,
                COUNT(*) FILTER (WHERE acted) AS acted,
+               COUNT(*) FILTER (WHERE acted AND last_idx = idx AND fold_idx IS NULL
+                                AND hero_won) AS won_here,
+               COUNT(*) FILTER (WHERE acted AND last_idx = idx AND fold_idx IS NULL
+                                AND hero_won AND opp_all_folded) AS won_here_fold,
                COUNT(*) FILTER (WHERE NOT acted AND fold_idx < idx) AS hero_folded,
                COUNT(*) FILTER (WHERE NOT acted AND (fold_idx IS NULL OR fold_idx >= idx)
                                 AND nboard < need) AS opp_folded,
