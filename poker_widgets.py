@@ -2385,6 +2385,35 @@ class MiniRangeGrid(QWidget):
         painter.end()
 
 
+class StreetMiniGrid(MiniRangeGrid):
+    """Larger MiniRangeGrid labelled with a street; shows that street's range, with hands
+    the player bets in green and checks in yellow."""
+    CELL = 10   # 10px per cell → 130px grid
+    _ACT_COLOR = {'bet': QColor(90, 200, 90), 'check': QColor(235, 200, 60)}
+
+    def __init__(self, label: str, parent=None):
+        super().__init__(label, parent)
+        self._actions: Dict[Tuple[int, int], str] = {}
+
+    def set_actions(self, actions: Dict[Tuple[int, int], str]):
+        self._actions = dict(actions)
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self._actions or self._folded:
+            return
+        painter = QPainter(self)
+        cs = (self.width() - 4) / 13.0
+        for (i, j), act in self._actions.items():
+            if self._weights[i][j] <= 0 or act not in self._ACT_COLOR:
+                continue
+            painter.setPen(QPen(QColor(15, 15, 15), 0.5))
+            painter.setBrush(self._ACT_COLOR[act])
+            painter.drawRect(QRectF(j * cs + 2, i * cs + 16, cs - 0.5, cs - 0.5))
+        painter.end()
+
+
 class _BarLabel(QWidget):
     """Thin horizontal bar whose fill is proportional to a percentage value."""
 
@@ -2952,6 +2981,7 @@ class EditableRangePanel(QWidget):
     rangeWeightsSet = Signal(list)               # full 13×13 weight grid (bulk set)
     streetLockChanged = Signal(str, bool)
     useRangeChanged = Signal(bool)
+    streetRangeClicked = Signal(str)             # a per-street mini grid was clicked
 
     def __init__(self, parent=None, mode='opponent'):
         super().__init__(parent)
@@ -2980,7 +3010,7 @@ class EditableRangePanel(QWidget):
 
         # ── Header row — QGridLayout so columns stay the same width in both modes ──
         header_widget = QWidget()
-        header_widget.setFixedHeight(28)   # same height hero vs villain (combo drives height)
+        header_widget.setFixedHeight(22)   # same height hero vs villain (combo drives height)
         self._header_grid = QGridLayout(header_widget)
         header_grid = self._header_grid
         header_grid.setContentsMargins(0, 0, 0, 0)
@@ -3071,7 +3101,9 @@ class EditableRangePanel(QWidget):
             self._lock_buttons[street] = btn
             rc_lay.addWidget(btn)
 
-        layout.addWidget(header_widget)
+        # Player / Equity / pot odds / EV line: the parent places it (the scenario puts it in
+        # the shared bar above the range pane)
+        self.header_controls = header_widget
 
         # Main content: [grid / range% slider] | freq slider | hand dist
         content = QHBoxLayout()
@@ -3177,6 +3209,21 @@ class EditableRangePanel(QWidget):
         self._hand_dist = HandDistWidget()
         self._hand_dist.setFixedWidth(210)
         content.addWidget(self._hand_dist)
+
+        # Per-street range thumbnails (2x2); clicking one opens the range selector there
+        streets_box = QWidget()
+        sg = QGridLayout(streets_box)
+        sg.setContentsMargins(8, 0, 0, 0)
+        sg.setSpacing(6)
+        self._street_minis: Dict[str, 'StreetMiniGrid'] = {}
+        names = {'preflop': 'Preflop', 'flop': 'Flop', 'turn': 'Turn', 'river': 'River'}
+        for i, street in enumerate(self.STREET_NAMES):
+            mini = StreetMiniGrid(names[street])
+            mini.setToolTip(f"{names[street]} range — click to edit")
+            mini.clicked.connect(lambda s=street: self.streetRangeClicked.emit(s))
+            self._street_minis[street] = mini
+            sg.addWidget(mini, i // 2, i % 2, Qt.AlignmentFlag.AlignTop)
+        content.addWidget(streets_box, 0, Qt.AlignmentFlag.AlignTop)
 
         content.addStretch()
 
@@ -3375,6 +3422,21 @@ class EditableRangePanel(QWidget):
             idx = self._combo.findText(name)
             if idx >= 0:
                 self._combo.setCurrentIndex(idx)
+
+    def set_street_ranges(self, grids: Dict[str, List[List[float]]], saved: Set[str],
+                          current: str, actions: Optional[Dict[str, Dict[str, str]]] = None):
+        """Fill the per-street thumbnails: 13x13 weights per street, which streets have a
+        saved (locked) range (marked ✓), the street the hand is on (highlighted), and the
+        bet / check chosen per hand ({street: {hand: action}})."""
+        names = {'preflop': 'Preflop', 'flop': 'Flop', 'turn': 'Turn', 'river': 'River'}
+        for street, mini in self._street_minis.items():
+            mini.set_weights(grids.get(street) or [[0.0] * 13 for _ in range(13)])
+            mini.set_actions({HAND_GRID_INDEX[h]: a for h, a in ((actions or {}).get(street) or {}).items()
+                              if h in HAND_GRID_INDEX})
+            mini.set_player_name(names[street] + (" ✓" if street in saved else ""))
+            mini.setToolTip(f"{names[street]} range"
+                            f"{' (saved)' if street in saved else ' (automatic)'} — click to edit")
+            mini.set_selected(street == current)
 
     def set_street_lock_state(self, street: str, locked: bool):
         """Programmatically set a lock button's state without emitting signal."""
@@ -4329,7 +4391,8 @@ class PokerTableWidget(QWidget):
         if seat > 0:
             self._card_hit_areas[(seat, 0)] = QRectF(card_x0, cards_y, cw, ch)
             self._card_hit_areas[(seat, 1)] = QRectF(card_x1, cards_y, cw, ch)
-            self._player_box_hit_areas[seat] = QRectF(box_x, box_y + box_h - stack_h, box_w, stack_h)
+            # Name + stack bars (everything below the cards)
+            self._player_box_hit_areas[seat] = QRectF(box_x, box_y + ch + 1, box_w, box_h - ch - 1)
 
         hero_name = self._find_hero_name()
 
@@ -4448,13 +4511,13 @@ class PokerTableWidget(QWidget):
             self._draw_dealer_button(painter, cx_btn, cy_btn)
 
     def _draw_dealer_button(self, painter: QPainter, x, y):
-        radius = 8
+        radius = 11
         painter.setPen(QPen(QColor(0, 0, 0), 1))
         painter.setBrush(QColor(255, 255, 220))
         painter.drawEllipse(QPointF(x, y), radius, radius)
 
         painter.setPen(QColor(0, 0, 0))
-        font = QFont("Segoe UI", 10, QFont.Weight.Bold)
+        font = QFont("Segoe UI", 13, QFont.Weight.Bold)
         painter.setFont(font)
         from PySide6.QtGui import QFontMetrics
         fm = QFontMetrics(font)
