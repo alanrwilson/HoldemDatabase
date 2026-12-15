@@ -8,6 +8,7 @@ in the middle, and live range panels with equity calculation at the bottom.
 
 import json
 
+import solver_bridge
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QAbstractButton,
     QComboBox, QSpinBox, QDoubleSpinBox, QMessageBox, QSplitter, QDialog,
@@ -15,14 +16,14 @@ from PySide6.QtWidgets import (
     QHeaderView, QScrollArea, QSizePolicy, QSlider, QStyleFactory, QFileDialog,
     QCheckBox, QStyledItemDelegate, QApplication, QStyle, QFrame, QGridLayout
 )
-from PySide6.QtCore import Qt, Signal, QRectF, QPointF, QTimer, QThread, QEvent
+from PySide6.QtCore import Qt, Signal, QRectF, QPointF, QTimer, QThread, QEvent, QSettings
 from PySide6.QtGui import QPainter, QPen, QFont, QColor, QMouseEvent, QBrush, QTextDocument
 
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from poker_ranges import (
     HAND_GRID, HAND_GRID_INDEX, RANKS, SUITS, ALL_CANONICAL, PREFLOP_HAND_RANK,
-    TheoreticalRanges, RangeNarrower, HybridRangeEngine, cards_to_canonical
+    TheoreticalRanges, RangeNarrower, HybridRangeEngine, cards_to_canonical, preflop_facing
 )
 from poker_widgets import PokerTableWidget, EditableRangePanel, MiniRangeGrid, _RangeSlider
 
@@ -420,39 +421,52 @@ class CardSelectorPopup(QFrame):
 
 class _StreetRangeGrid(QWidget):
     """13x13 hand grid in a light style. Hands in the range are filled in proportion to their
-    weight — green when Hero/the player bets them, yellow when they check, light blue when no
-    action is set; greyed text = valid but not in the range; shaded = not available (it wasn't
-    in the previous street's range). Click applies the paint mode, drag paints."""
+    weight in the colour of their action (bet / raise / call / check), lavender when no action
+    is set; greyed text = available but not in the range; shaded = not available (it wasn't in
+    the previous street's range). Selected hands (from the slider / Top % / Select buttons) are
+    outlined in blue. Click applies the paint mode, drag paints."""
 
     changed = Signal()
 
-    BET = QColor(168, 222, 150)
-    CHECK = QColor(255, 230, 150)
-    IN_RANGE = QColor(200, 220, 240)
+    ACTION_COLORS = {
+        'bet': QColor(168, 222, 150),
+        'raise': QColor(250, 190, 120),
+        'call': QColor(150, 195, 240),
+        'check': QColor(255, 230, 150),
+    }
+    IN_RANGE = QColor(222, 212, 242)
     BLOCKED = QColor(232, 232, 232)
     BORDER = QColor(205, 205, 205)
+    SELECT = QColor(40, 90, 200)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._w = [[0.0] * 13 for _ in range(13)]
         self._act: List[List[Optional[str]]] = [[None] * 13 for _ in range(13)]
         self._valid = [[True] * 13 for _ in range(13)]
-        self._mode = 'bet'                      # bet | check | range | remove
+        self._no_bet = [[False] * 13 for _ in range(13)]   # can't be bet / raised (checked before)
+        self._mode = 'bet'                      # bet | raise | call | check | range | remove
+        self._sel: Set[Tuple[int, int]] = set()  # selected cells (outlined)
         self._drag: Optional[Tuple[float, Optional[str]]] = None
         self._dragged: set = set()
-        self.setMinimumSize(13 * 34, 13 * 30)
+        self.setMinimumSize(13 * 32, 13 * 26)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def set_mode(self, mode: str):
         self._mode = mode
 
+    def set_selection(self, cells: Set[Tuple[int, int]]):
+        self._sel = set(cells)
+        self.update()
+
     def state(self):
         return [row[:] for row in self._w], [row[:] for row in self._act]
 
-    def set_state(self, weights, actions, valid):
+    def set_state(self, weights, actions, valid, no_bet=None):
         self._w = [row[:] for row in weights]
         self._act = [row[:] for row in actions]
         self._valid = [row[:] for row in valid]
+        self._no_bet = [row[:] for row in no_bet] if no_bet else [[False] * 13 for _ in range(13)]
         self.update()
 
     def _cell_at(self, pos) -> Optional[Tuple[int, int]]:
@@ -496,6 +510,8 @@ class _StreetRangeGrid(QWidget):
         r, c = cell
         self._dragged.add(cell)
         weight, act = self._drag
+        if act in ('bet', 'raise') and self._no_bet[r][c]:
+            return                               # checked / called last street: can't bet now
         if weight > 0 and self._w[r][c] > 0:
             weight = self._w[r][c]               # keep a partial weight when only the action changes
         if (self._w[r][c], self._act[r][c]) != (weight, act):
@@ -520,19 +536,35 @@ class _StreetRangeGrid(QWidget):
                     continue
                 painter.fillRect(rect, QColor(255, 255, 255))
                 if w > 0:
-                    color = self.BET if act == 'bet' else self.CHECK if act == 'check' else self.IN_RANGE
+                    color = self.ACTION_COLORS.get(act, self.IN_RANGE)
                     painter.fillRect(QRectF(rect.x(), rect.y(), cw * min(w, 1.0), ch), color)
+                if (r, c) in self._sel:
+                    painter.fillRect(rect, QColor(40, 90, 200, 40))
+                if self._no_bet[r][c]:
+                    # small corner mark: checked / called last street, so no bet / raise here
+                    k = min(cw, ch) * 0.28
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    painter.setBrush(QColor(200, 150, 40))
+                    painter.drawPolygon([QPointF(rect.right() - k, rect.top()),
+                                         QPointF(rect.right(), rect.top()),
+                                         QPointF(rect.right(), rect.top() + k)])
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.setPen(QPen(self.BORDER, 1))
                 painter.drawRect(rect)
-                painter.setPen(QColor(20, 20, 20) if w > 0 else QColor(170, 170, 170))
+                painter.setPen(QColor(20, 20, 20) if w > 0 or (r, c) in self._sel else QColor(170, 170, 170))
                 painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, HAND_GRID[r][c])
+        # Selection outline on top so neighbouring cells don't cover it
+        painter.setPen(QPen(self.SELECT, 2))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for r, c in self._sel:
+            painter.drawRect(QRectF(c * cw + 1, r * ch + 1, cw - 2, ch - 2))
         painter.end()
 
 
 class _BoardStrip(QWidget):
     """The community cards for a street: dealt cards face up, undealt slots dashed."""
 
-    CW, CH, GAP = 36, 50, 5
+    CW, CH, GAP = 28, 38, 4
     SUIT_SYM = {'h': '♥', 'd': '♦', 'c': '♣', 's': '♠'}
 
     def __init__(self, parent=None):
@@ -564,10 +596,10 @@ class _BoardStrip(QWidget):
                 painter.setBrush(QColor(255, 255, 255))
                 painter.drawRoundedRect(rect, 4, 4)
                 painter.setPen(QColor(200, 30, 30) if red else QColor(25, 25, 25))
-                painter.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
+                painter.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
                 painter.drawText(QRectF(rect.x(), rect.y() + 1, rect.width(), rect.height() * 0.48),
                                  Qt.AlignmentFlag.AlignCenter, rank)
-                painter.setFont(QFont("Segoe UI", 15))
+                painter.setFont(QFont("Segoe UI", 12))
                 painter.drawText(QRectF(rect.x(), rect.y() + rect.height() * 0.42, rect.width(),
                                         rect.height() * 0.55),
                                  Qt.AlignmentFlag.AlignCenter, self.SUIT_SYM.get(suit, suit))
@@ -584,7 +616,7 @@ class _ActionPie(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._parts: List[Tuple[float, QColor]] = []
-        self.setFixedSize(90, 90)
+        self.setFixedSize(62, 62)
 
     def set_parts(self, parts: List[Tuple[float, QColor]]):
         self._parts = parts
@@ -622,15 +654,19 @@ class StreetRangeDialog(QDialog):
     """
 
     STREETS = [('preflop', 'Preflop'), ('flop', 'Flop'), ('turn', 'Turn'), ('river', 'River')]
-    MODES = [('bet', 'Bet'), ('check', 'Check'), ('range', 'In range'), ('remove', 'Remove')]
+    MODES = [('bet', 'Bet'), ('raise', 'Raise'), ('call', 'Call'), ('check', 'Check'),
+             ('range', 'In range'), ('remove', 'Remove')]
+    ACTION_LABELS = [('bet', 'Bet'), ('raise', 'Raise'), ('call', 'Call'), ('check', 'Check')]
 
     def __init__(self, parent, player_name: str, start_street: str,
                  initial: Dict[str, Dict[str, float]], locked_streets: Set[str],
                  actions: Optional[Dict[str, Dict[str, str]]] = None,
-                 board: Optional[Dict[str, List[str]]] = None):
+                 board: Optional[Dict[str, List[str]]] = None,
+                 on_save: Optional[Callable[[Dict[str, Optional[Dict[str, float]]],
+                                             Dict[str, Dict[str, str]]], None]] = None):
         super().__init__(parent)
+        self._on_save = on_save         # called with (ranges, actions) on every Save / OK
         self.setWindowTitle(f"Range — {player_name}")
-        self.resize(880, 700)
         actions = actions or {}
         self._board = board or {}       # street -> community cards on that street
         # street -> 13x13 weights / actions; 'saved' = streets with their own range
@@ -644,14 +680,12 @@ class StreetRangeDialog(QDialog):
         self._street = start_street if start_street in self._ranges else 'preflop'
 
         root = QHBoxLayout(self)
-        root.setContentsMargins(10, 10, 10, 10)
-        root.setSpacing(12)
+        root.setContentsMargins(8, 6, 8, 8)
+        root.setSpacing(8)
 
         side = QVBoxLayout()
-        side.setSpacing(6)
-        title = QLabel(f"Range — {player_name}")
-        title.setStyleSheet("font-size: 15px; font-weight: bold;")
-        side.addWidget(title)
+        side.setContentsMargins(0, 0, 0, 0)
+        side.setSpacing(3)
 
         side.addWidget(self._section("Street"))
         self._street_btns: Dict[str, QPushButton] = {}
@@ -661,7 +695,7 @@ class StreetRangeDialog(QDialog):
             btn = QPushButton(label)
             btn.setCheckable(True)
             btn.setStyleSheet(
-                "QPushButton { padding: 4px 2px; font-size: 11px; border: 1px solid #ccc; "
+                "QPushButton { padding: 2px 2px; font-size: 11px; border: 1px solid #ccc; "
                 "border-radius: 3px; background: #fafafa; }"
                 "QPushButton:checked { background: #3a7abf; color: white; border-color: #2a5a9f; "
                 "font-weight: bold; }")
@@ -674,56 +708,92 @@ class StreetRangeDialog(QDialog):
         self._board_strip = _BoardStrip()
         side.addWidget(self._board_strip)
 
-        # Action split (pie + bet / check percentages), Snowie-style
-        side.addWidget(self._section("Action"))
+        # Action split (pie + bet / raise / call / check percentages), Snowie-style
+        side.addWidget(self._section("Action split"))
         pie_row = QHBoxLayout()
+        pie_row.setSpacing(6)
         self._pie = _ActionPie()
-        pie_row.addWidget(self._pie)
+        pie_row.addWidget(self._pie, 0, Qt.AlignmentFlag.AlignTop)
+        pie_text = QVBoxLayout()
+        pie_text.setSpacing(1)
         self._split = QLabel("")
         self._split.setStyleSheet("font-size: 11px;")
-        pie_row.addWidget(self._split, 1)
+        pie_text.addWidget(self._split)
+        self._stats = QLabel("")
+        self._stats.setStyleSheet("font-size: 11px;")
+        pie_text.addWidget(self._stats)
+        self._state = QLabel("")
+        self._state.setStyleSheet("font-size: 10px; color: #777;")
+        self._state.setWordWrap(True)
+        pie_text.addWidget(self._state)
+        pie_row.addLayout(pie_text, 1)
         side.addLayout(pie_row)
 
-        side.addWidget(self._section("Paint"))
+        assign_lbl = self._section("Assign action")
+        assign_lbl.setToolTip("Select hands with the Range % slider, Top % or the Select buttons, then\n"
+                              "click an action to assign it. Or click / drag hands to paint them.\n"
+                              "Only hands with an action go on to the next street; shaded hands\n"
+                              "didn't have one on the previous street.")
+        side.addWidget(assign_lbl)
         self._mode_btns: Dict[str, QPushButton] = {}
-        colors = {'bet': '#a8de96', 'check': '#ffe696', 'range': '#c8dcf0', 'remove': '#ffffff'}
+        colors = {m: c.name() for m, c in _StreetRangeGrid.ACTION_COLORS.items()}
+        colors.update({'range': _StreetRangeGrid.IN_RANGE.name(), 'remove': '#ffffff'})
         mode_grid = QGridLayout()
         mode_grid.setSpacing(4)
         for i, (mode, label) in enumerate(self.MODES):
             btn = QPushButton(label)
             btn.setCheckable(True)
             btn.setStyleSheet(
-                f"QPushButton {{ padding: 5px; border: 1px solid #bbb; border-radius: 3px; "
+                f"QPushButton {{ padding: 3px 2px; border: 1px solid #bbb; border-radius: 3px; "
                 f"background: {colors[mode]}; color: #222; }}"
                 "QPushButton:checked { border: 2px solid #2a5a9f; font-weight: bold; }")
+            btn.setToolTip(("Remove the selected hands from the range" if mode == 'remove' else
+                            "Put the selected hands in the range with no action" if mode == 'range' else
+                            f"{label} with the selected hands")
+                           + "\n(also what clicking / dragging on the grid does)")
             btn.clicked.connect(lambda _=False, m=mode: self._set_mode(m))
             self._mode_btns[mode] = btn
-            mode_grid.addWidget(btn, i // 2, i % 2)
+            mode_grid.addWidget(btn, i // 3, i % 3)
         side.addLayout(mode_grid)
-        hint = QLabel("Click or drag hands to paint them. Shaded hands weren't in the "
-                      "previous street's range.")
-        hint.setWordWrap(True)
-        hint.setStyleSheet("font-size: 10px; color: #777;")
-        side.addWidget(hint)
-
-        self._stats = QLabel("")
-        self._stats.setStyleSheet("font-size: 12px; padding-top: 4px;")
-        side.addWidget(self._stats)
-        self._state = QLabel("")
-        self._state.setStyleSheet("font-size: 10px; color: #777;")
-        self._state.setWordWrap(True)
-        side.addWidget(self._state)
-
+        check_rest = QPushButton("Check all not bet")
+        check_rest.setStyleSheet(
+            f"QPushButton {{ padding: 3px 2px; border: 1px solid #bbb; border-radius: 3px; "
+            f"background: {colors['check']}; color: #222; }}"
+            "QPushButton:hover { border: 1px solid #2a5a9f; }")
+        check_rest.setToolTip("Mark every available hand that has no action yet as Check\n"
+                              "(hands marked Bet / Raise / Call keep their action)")
+        check_rest.clicked.connect(self._check_rest)
+        side.addWidget(check_rest)
+        self._bet_only_cb = QCheckBox("Only bet/raise hands bet/raised last street")
+        self._bet_only_cb.setStyleSheet("font-size: 10px;")
+        self._bet_only_cb.setToolTip("On the flop, turn and river only hands that were bet or raised on the\n"
+                                     "previous street can be bet or raised; hands that checked or called\n"
+                                     "(marked with an orange corner) can only check, call or be removed")
+        self._bet_only_cb.setChecked(QSettings("PokerAnalyzer", "HoldemDatabase")
+                                     .value("scenario/bet_only_after_bet", False, type=bool))
+        self._bet_only_cb.toggled.connect(self._on_bet_only)
+        side.addWidget(self._bet_only_cb)
+        sel_row = QHBoxLayout()
+        sel_row.setSpacing(4)
+        self._sel_label = QLabel("")
+        self._sel_label.setStyleSheet("font-size: 11px; color: #2858c8; font-weight: bold;")
+        sel_row.addWidget(self._sel_label, 1)
+        self._sel_clear = QPushButton("Clear selection")
+        self._sel_clear.setStyleSheet("QPushButton { font-size: 10px; padding: 2px 6px; }")
+        self._sel_clear.clicked.connect(lambda: self._set_selection(set()))
+        sel_row.addWidget(self._sel_clear)
+        side.addLayout(sel_row)
         side.addWidget(self._section("Select"))
         quick = QGridLayout()
         quick.setSpacing(4)
         for i, label in enumerate(("All", "Clear", "Pairs", "Suited", "Broadway", "Auto")):
             b = QPushButton(label)
             b.setStyleSheet(
-                "QPushButton { padding: 4px; border: 1px solid #bbb; border-radius: 3px; background: #f4f4f4; }"
+                "QPushButton { padding: 2px; border: 1px solid #bbb; border-radius: 3px; background: #f4f4f4; }"
                 "QPushButton:hover { background: #e6e6e6; }")
-            b.setToolTip("Back to the automatic (action-based) range for this street"
-                         if label == "Auto" else f"Select: {label} (available hands only)")
+            b.setToolTip("Back to the automatic (action-based) range for this street" if label == "Auto"
+                         else "Remove every hand from this street's range" if label == "Clear"
+                         else f"Select {label.lower()} (available hands) — then click an action")
             b.clicked.connect(lambda _=False, l=label: self._quick(l))
             quick.addWidget(b, i // 3, i % 3)
         side.addLayout(quick)
@@ -736,8 +806,9 @@ class StreetRangeDialog(QDialog):
         self._pct_label.setStyleSheet("font-size: 10px; min-width: 46px;")
         pct_row.addWidget(self._pct_label)
         self._pct_slider = _RangeSlider()
-        self._pct_slider.setToolTip("Drag the handles to select a band of hands by strength\n"
-                                    "(e.g. 0-15% = the strongest 15%, 10-25% = the next 15%)")
+        self._pct_slider.setToolTip("Drag the handles to select a band of the hands in this street's range\n"
+                                    "by strength (e.g. 0-15% = the strongest 15% of the range,\n"
+                                    "10-25% = the next 15%). With an empty range: of all available hands.")
         self._pct_slider.valueChanged.connect(self._on_pct_slider)
         pct_row.addWidget(self._pct_slider, 1)
         side.addLayout(pct_row)
@@ -749,25 +820,41 @@ class StreetRangeDialog(QDialog):
         self._pct_spin.setDecimals(1)
         self._pct_spin.setSingleStep(1.0)
         self._pct_spin.setSuffix(" %")
-        self._pct_spin.setToolTip("Select the strongest X% of hands (by combos)")
+        self._pct_spin.setToolTip("Select the strongest X% of the combos in this street's range\n"
+                                  "(of all available hands when the range is empty) — then click an action")
         self._pct_spin.setKeyboardTracking(False)      # apply on Enter / arrows, not every keystroke
         self._pct_spin.valueChanged.connect(self._on_pct_spin)
+        # Enter re-applies the same number too (e.g. 50% again on the next street)
+        self._pct_spin.editingFinished.connect(lambda: self._on_pct_spin(self._pct_spin.value()))
         top_row.addWidget(self._pct_spin)
-        top_row.addWidget(QLabel("of hands"))
+        top_row.addWidget(QLabel("of range"))
         top_row.addStretch()
         side.addLayout(top_row)
+        # Shortcuts: select the top X% of the range
+        pct_btns = QHBoxLayout()
+        pct_btns.setSpacing(3)
+        for pct in (100, 80, 70, 60, 50, 40, 30):
+            b = QPushButton(f"{pct}%")
+            b.setStyleSheet(
+                "QPushButton { padding: 3px 0px; font-size: 10px; border: 1px solid #bbb; "
+                "border-radius: 3px; background: #eef3fb; } QPushButton:hover { background: #dce7f7; }")
+            b.setToolTip(f"Select the strongest {pct}% of this street's range — then click an action")
+            b.clicked.connect(lambda _=False, v=pct: self._select_top(v))
+            pct_btns.addWidget(b)
+        side.addLayout(pct_btns)
         side.addStretch()
 
+        ok_row = QHBoxLayout()
+        ok_row.setSpacing(4)
         self._next_btn = QPushButton("")
         self._next_btn.setStyleSheet(
-            "QPushButton { background: #3a7abf; color: white; font-weight: bold; padding: 6px; "
+            "QPushButton { background: #3a7abf; color: white; font-weight: bold; padding: 4px 6px; "
             "border-radius: 3px; } QPushButton:hover { background: #4a8acf; }")
         self._next_btn.clicked.connect(self._save_and_next)
-        side.addWidget(self._next_btn)
-        ok_row = QHBoxLayout()
+        ok_row.addWidget(self._next_btn, 1)
         ok_btn = QPushButton("OK")
         ok_btn.setStyleSheet(
-            "QPushButton { background: #4caf3a; color: white; font-weight: bold; padding: 6px 16px; "
+            "QPushButton { background: #4caf3a; color: white; font-weight: bold; padding: 4px 10px; "
             "border-radius: 3px; } QPushButton:hover { background: #5cc04a; }")
         ok_btn.clicked.connect(self._accept)
         cancel_btn = QPushButton("Cancel")
@@ -785,14 +872,30 @@ class StreetRangeDialog(QDialog):
         self._grid.changed.connect(self._on_grid_changed)
         root.addWidget(self._grid, 1)
 
+        self._selection: Set[Tuple[int, int]] = set()
         self._set_mode('bet')
         self._show()
+        self._fit_to_screen()
+
+    def _fit_to_screen(self):
+        """Open at a size that fits the screen's work area (with room for the title bar), centred."""
+        screen = self.screen() or QApplication.primaryScreen()
+        avail = screen.availableGeometry() if screen else None
+        if avail is None:
+            self.resize(860, 640)
+            return
+        w = min(880, avail.width() - 40)
+        h = min(660, avail.height() - 60)
+        hint = self.minimumSizeHint()
+        self.resize(max(w, hint.width()), max(h, hint.height()))
+        self.move(avail.x() + (avail.width() - self.width()) // 2,
+                  avail.y() + max(0, (avail.height() - self.height() - 30) // 2))
 
     # ── helpers ──
     @staticmethod
     def _section(text: str) -> QLabel:
         lbl = QLabel(text.upper())
-        lbl.setStyleSheet("color: #666; font-size: 10px; font-weight: bold; padding-top: 6px;")
+        lbl.setStyleSheet("color: #666; font-size: 10px; font-weight: bold; padding-top: 3px;")
         return lbl
 
     @staticmethod
@@ -819,12 +922,22 @@ class StreetRangeDialog(QDialog):
         i = names.index(self._street)
         return names[i + 1] if i + 1 < len(names) else None
 
+    def _carried(self, street: str) -> List[List[float]]:
+        """Weights of the hands that go on from this street to the next: those with an action
+        (bet / raise / call / check) — being in the range isn't enough. A street with no
+        actions at all (e.g. an untouched automatic range) passes its whole range on."""
+        w = self._mask_to_valid(street)
+        a = self._acts[street]
+        if not any(a[r][c] and w[r][c] > 0 for r in range(13) for c in range(13)):
+            return [row[:] for row in w]
+        return [[w[r][c] if a[r][c] else 0.0 for c in range(13)] for r in range(13)]
+
     def _valid(self, street: str) -> List[List[bool]]:
-        """Hands that can be in this street's range: those in the previous street's range."""
+        """Hands that can be in this street's range: those carried on from the previous street."""
         prev = self._prev_street(street)
         if prev is None:
             return [[True] * 13 for _ in range(13)]
-        pw = self._mask_to_valid(prev)
+        pw = self._carried(prev)
         return [[pw[r][c] > 0 for c in range(13)] for r in range(13)]
 
     def _mask_to_valid(self, street: str) -> List[List[float]]:
@@ -838,9 +951,89 @@ class StreetRangeDialog(QDialog):
         return w
 
     def _set_mode(self, mode: str):
+        """Pick the action for grid clicks; with hands selected, also assign it to them."""
         for m, btn in self._mode_btns.items():
             btn.setChecked(m == mode)
         self._grid.set_mode(mode)
+        if getattr(self, '_selection', None):
+            self._assign_to_selection(mode)
+
+    def _reset_pct(self):
+        """Slider back to 0-100% and the Top % box to 0 (a new street has a new range)."""
+        self._pct_slider.setValues(0, 100)
+        self._pct_label.setText("0-100%")
+        self._pct_spin.blockSignals(True)
+        self._pct_spin.setValue(0.0)
+        self._pct_spin.blockSignals(False)
+
+    def _set_selection(self, cells: Set[Tuple[int, int]]):
+        valid = self._valid(self._street)
+        self._selection = {(r, c) for r, c in cells if valid[r][c]}
+        self._grid.set_selection(self._selection)
+        n = sum(self._n(r, c) for r, c in self._selection)
+        blocked = self._bet_blocked(self._street)
+        rng = sum(self._n(r, c) for r in range(13) for c in range(13)
+                  if self._ranges[self._street][r][c] > 0 and not blocked[r][c])
+        share = f"{n / rng * 100:.0f}%" if rng else f"{n / 1326 * 100:.1f}% of all"
+        self._sel_label.setText(f"{len(self._selection)} hands · {n} combos ({share})"
+                                if self._selection else "")
+        self._sel_clear.setVisible(bool(self._selection))
+
+    def _assign_to_selection(self, mode: str):
+        """Give every selected hand the action (adding it to the range), put it in the range
+        with no action ('range'), or take it out ('remove'); then clear the selection."""
+        self._store_grid()
+        w, a = self._ranges[self._street], self._acts[self._street]
+        blocked = self._bet_blocked(self._street) if mode in ('bet', 'raise') else None
+        for r, c in self._selection:
+            if blocked and blocked[r][c]:
+                continue                         # checked / called last street: can't bet now
+            if mode == 'remove':
+                w[r][c], a[r][c] = 0.0, None
+            else:
+                w[r][c] = w[r][c] if w[r][c] > 0 else 1.0
+                a[r][c] = None if mode == 'range' else mode
+        self._mark_edited(self._street)
+        self._set_selection(set())
+        self._show()
+
+    def _bet_blocked(self, street: str) -> List[List[bool]]:
+        """Hands that can't be bet / raised on this street: with the option on, those that
+        were checked or called (not bet / raised) on the previous street."""
+        prev = self._prev_street(street)
+        none = [[False] * 13 for _ in range(13)]
+        cb = getattr(self, "_bet_only_cb", None)
+        if prev is None or cb is None or not cb.isChecked():
+            return none
+        pa = self._acts[prev]
+        if not any(pa[r][c] for r in range(13) for c in range(13)):
+            return none                          # previous street has no actions set
+        return [[pa[r][c] not in ('bet', 'raise') for c in range(13)] for r in range(13)]
+
+    def _on_bet_only(self, on: bool):
+        QSettings("PokerAnalyzer", "HoldemDatabase").setValue("scenario/bet_only_after_bet", on)
+        self._store_grid()
+        self._set_selection(set())
+        self._reset_pct()
+        self._show()
+
+    def _check_rest(self):
+        """Every available hand with no action yet (in the range or not) becomes a Check."""
+        self._store_grid()
+        self._mask_to_valid(self._street)
+        valid = self._valid(self._street)
+        w, a = self._ranges[self._street], self._acts[self._street]
+        changed = False
+        for r in range(13):
+            for c in range(13):
+                if valid[r][c] and not a[r][c]:
+                    w[r][c] = w[r][c] if w[r][c] > 0 else 1.0
+                    a[r][c] = 'check'
+                    changed = True
+        if changed:
+            self._mark_edited(self._street)
+        self._set_selection(set())
+        self._show()
 
     def _show(self):
         for st, btn in self._street_btns.items():
@@ -851,28 +1044,31 @@ class StreetRangeDialog(QDialog):
                                     {'preflop': 0, 'flop': 3, 'turn': 4, 'river': 5}[self._street])
         self._mask_to_valid(self._street)
         self._grid.set_state(self._ranges[self._street], self._acts[self._street],
-                             self._valid(self._street))
+                             self._valid(self._street), self._bet_blocked(self._street))
         nxt = self._next_street()
         self._next_btn.setText(f"Save \u2192 {dict(self.STREETS)[nxt]}" if nxt else "Save")
         self._update_stats()
 
     def _update_stats(self):
         w, a = self._ranges[self._street], self._acts[self._street]
-        tot = bet = chk = 0.0
+        tot = 0.0
+        by_act = {k: 0.0 for k, _ in self.ACTION_LABELS}
         for r in range(13):
             for c in range(13):
                 n = w[r][c] * self._n(r, c)
                 tot += n
-                if a[r][c] == 'bet':
-                    bet += n
-                elif a[r][c] == 'check':
-                    chk += n
-        none = tot - bet - chk
-        self._pie.set_parts([(bet, _StreetRangeGrid.BET), (chk, _StreetRangeGrid.CHECK),
-                             (none, _StreetRangeGrid.IN_RANGE)])
+                if a[r][c] in by_act:
+                    by_act[a[r][c]] += n
+        # Anything in the range not marked as an action counts as a check
+        by_act['check'] += tot - sum(by_act.values())
+        colors = _StreetRangeGrid.ACTION_COLORS
+        self._pie.set_parts([(by_act[k], colors[k]) for k, _ in self.ACTION_LABELS])
         pct = (lambda v: f"{100 * v / tot:.1f}%") if tot else (lambda v: "—")
-        self._split.setText(f"<b>Bet</b> {pct(bet)}<br><b>Check</b> {pct(chk)}"
-                            + (f"<br><span style='color:#777'>No action {pct(none)}</span>" if none > 0.5 else ""))
+        lines = [f"<b>{label}</b> {pct(by_act[k])} &nbsp;<span style='color:#555'>{by_act[k]:.0f} combos</span>"
+                 for k, label in self.ACTION_LABELS if by_act[k] > 0.5]
+        if not lines:
+            lines.append("<span style='color:#777'>Empty range</span>")
+        self._split.setText("<br>".join(lines))
         self._stats.setText(f"<b>{tot / 1326 * 100:.1f}%</b> of hands &nbsp;·&nbsp; {tot:.0f} combos")
         self._state.setText("Saved range for this street" if self._street in self._saved
                             else "Automatic range (from the actions) — edit to set your own")
@@ -889,6 +1085,8 @@ class StreetRangeDialog(QDialog):
     def _switch(self, street: str):
         self._store_grid()
         self._street = street
+        self._set_selection(set())
+        self._reset_pct()
         self._show()
 
     def _on_grid_changed(self):
@@ -905,8 +1103,16 @@ class StreetRangeDialog(QDialog):
             self._edited.add(self._street)
             self._show()
             return
-        g = [[0.0] * 13 for _ in range(13)]
+        if label == 'Clear':
+            self._ranges[self._street] = [[0.0] * 13 for _ in range(13)]
+            self._acts[self._street] = [[None] * 13 for _ in range(13)]
+            self._mark_edited(self._street)
+            self._set_selection(set())
+            self._show()
+            return
+        # All / Pairs / Suited / Broadway: select those hands (then click an action)
         broadway = set('AKQJT')
+        cells = set()
         for r in range(13):
             for c in range(13):
                 hand = HAND_GRID[r][c]
@@ -914,13 +1120,8 @@ class StreetRangeDialog(QDialog):
                         or (label == 'Suited' and c > r)
                         or (label == 'Broadway' and hand[0] in broadway and hand[1] in broadway))
                 if pick and valid[r][c]:
-                    g[r][c] = 1.0
-        acts = self._acts[self._street]
-        self._acts[self._street] = [[acts[r][c] if g[r][c] > 0 else None for c in range(13)]
-                                    for r in range(13)]
-        self._ranges[self._street] = g
-        self._mark_edited(self._street)
-        self._show()
+                    cells.add((r, c))
+        self._set_selection(cells)
 
     # ── Range % ──
     def _on_pct_slider(self, lo: int, hi: int):
@@ -930,30 +1131,47 @@ class StreetRangeDialog(QDialog):
         self._pct_spin.blockSignals(False)
         self._select_band(lo, hi)
 
+    def _select_top(self, pct: float):
+        """Shortcut button: select the top pct% of the range (and show it on the box / slider)."""
+        self._pct_spin.blockSignals(True)
+        self._pct_spin.setValue(pct)
+        self._pct_spin.blockSignals(False)
+        self._on_pct_spin(pct)
+
     def _on_pct_spin(self, value: float):
         self._pct_slider.setValues(0, int(round(value)))
         self._pct_label.setText(f"0-{int(round(value))}%")
         self._select_band(0.0, value)
 
-    def _select_band(self, lo: float, hi: float):
-        """Select the hands whose place in the preflop strength order falls in [lo, hi]% of
-        all combos (only hands still available on this street). Hands already in the range
-        keep their bet / check."""
+    def _band_base(self) -> List[Tuple[int, int]]:
+        """Hands the Range % slider / Top % box work over, strongest first: those in this
+        street's range (or, with an empty range, every hand available on the street). With
+        "Only bet/raise hands bet/raised last street" on, hands that only checked / called on
+        the previous street are left out."""
+        self._store_grid()
+        w = self._ranges[self._street]
         valid = self._valid(self._street)
-        acts = self._acts[self._street]
-        g = [[0.0] * 13 for _ in range(13)]
+        blocked = self._bet_blocked(self._street)
+        valid = [[valid[r][c] and not blocked[r][c] for c in range(13)] for r in range(13)]
+        order = [HAND_GRID_INDEX[h] for h in PREFLOP_HAND_RANK]
+        in_range = [(r, c) for r, c in order if valid[r][c] and w[r][c] > 0]
+        return in_range or [(r, c) for r, c in order if valid[r][c]]
+
+    def _select_band(self, lo: float, hi: float):
+        """Select the hands whose place in the strength order falls in [lo, hi]% of the
+        combos in this street's range (see _band_base) — then click an action."""
+        base = self._band_base()
+        w = self._ranges[self._street]
+        weight = {(r, c): self._n(r, c) * (w[r][c] if w[r][c] > 0 else 1.0) for r, c in base}
+        total = sum(weight.values()) or 1.0
+        cells = set()
         cum = 0.0
-        for hand in PREFLOP_HAND_RANK:
-            r, c = HAND_GRID_INDEX[hand]
-            start = cum / 1326 * 100
-            cum += self._n(r, c)
-            if lo <= start < hi and valid[r][c]:
-                g[r][c] = 1.0
-        self._acts[self._street] = [[acts[r][c] if g[r][c] > 0 and self._ranges[self._street][r][c] > 0
-                                     else None for c in range(13)] for r in range(13)]
-        self._ranges[self._street] = g
-        self._mark_edited(self._street)
-        self._show()
+        for cell in base:
+            start = cum / total * 100
+            cum += weight[cell]
+            if lo <= start < hi:
+                cells.add(cell)
+        self._set_selection(cells)
 
     def _save_and_next(self):
         """Save this street and carry its range to the next street."""
@@ -963,20 +1181,36 @@ class StreetRangeDialog(QDialog):
         if nxt is None:
             self._accept()
             return
-        if nxt not in self._saved:
-            self._ranges[nxt] = [row[:] for row in self._ranges[self._street]]
-            self._acts[nxt] = [[None] * 13 for _ in range(13)]
-            self._mark_edited(nxt)
+        # The next street = the hands with an action here; hands it already had keep their
+        # action there, newly carried hands come in with none, the rest drop out
+        carried = self._carried(self._street)
+        old_w, old_a = self._ranges[nxt], self._acts[nxt]
+        self._ranges[nxt] = [[(old_w[r][c] if old_w[r][c] > 0 else carried[r][c]) if carried[r][c] > 0
+                              else 0.0 for c in range(13)] for r in range(13)]
+        self._acts[nxt] = [[old_a[r][c] if carried[r][c] > 0 and old_w[r][c] > 0 else None
+                            for c in range(13)] for r in range(13)]
+        self._mark_edited(nxt)
+        self._commit()
         self._street = nxt
+        self._set_selection(set())
+        self._reset_pct()
         self._show()
 
-    def _accept(self):
+    def _commit(self):
+        """Hand the edited streets to the scenario now (so its views update) — Cancel then
+        only drops changes made after the last Save."""
         self._store_grid()
         # A change on an earlier street can make hands on later streets unavailable
         for st in self._names():
             before = [row[:] for row in self._ranges[st]]
             if self._mask_to_valid(st) != before and st in self._saved:
                 self._edited.add(st)
+        if self._edited and self._on_save:
+            self._on_save(self.result_ranges(), self.result_actions())
+            self._edited = set()
+
+    def _accept(self):
+        self._commit()
         self.accept()
 
     def result_ranges(self) -> Dict[str, Optional[Dict[str, float]]]:
@@ -1611,6 +1845,13 @@ class ScenarioTab(QWidget):
         solver_btn.setStyleSheet(dark_btn_style)
         solver_btn.clicked.connect(self._open_solver_tree)
         row3.addWidget(solver_btn)
+
+        send_solver_btn = QPushButton("Send to Solver")
+        send_solver_btn.setStyleSheet(dark_btn_style)
+        send_solver_btn.setToolTip("Open this street in pokersolver (../poker-solver) with both players' "
+                                   "estimated ranges, the pot and the effective stack")
+        send_solver_btn.clicked.connect(self._send_to_solver)
+        row3.addWidget(send_solver_btn)
         scenario_btn_layout.addLayout(row3)
 
         self._scenario_btn_widget = scenario_btn_widget
@@ -2116,22 +2357,22 @@ class ScenarioTab(QWidget):
         board = {'preflop': [], 'flop': flop, 'turn': turn if len(flop) == 3 else flop,
                  'river': river if len(turn) == 4 else turn}
         dlg = StreetRangeDialog(self, name, street or self._get_current_street(), initial, set(locked),
-                                self._range_actions.get(name, {}), board)
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-        changes = dlg.result_ranges()
-        if not changes:
-            return
-        for st, acts in dlg.result_actions().items():
-            if changes.get(st) is None:
-                self._range_actions.get(name, {}).pop(st, None)
-            else:
-                self._range_actions.setdefault(name, {})[st] = acts
+                                self._range_actions.get(name, {}), board,
+                                on_save=lambda ranges, acts: self._apply_street_ranges(name, ranges, acts))
+        dlg.exec()
+
+    def _apply_street_ranges(self, name: str, changes: Dict[str, Optional[Dict[str, float]]],
+                             actions: Dict[str, Dict[str, str]]):
+        """Store ranges / actions saved in the street range selector and refresh the views:
+        a range dict locks that street, None puts it back to automatic."""
+        info = self._hero_info if name == 'Hero' else self._opponent_info.get(name, {})
         for st, rng in changes.items():
             if rng is None:
                 self._locked_ranges.get(name, {}).pop(st, None)
+                self._range_actions.get(name, {}).pop(st, None)
             else:
                 self._locked_ranges.setdefault(name, {})[st] = dict(rng)
+                self._range_actions.setdefault(name, {})[st] = dict(actions.get(st, {}))
         if name in self._locked_ranges and not self._locked_ranges[name]:
             del self._locked_ranges[name]
         # Known hole cards would otherwise hide the range: show the range that was just set
@@ -2943,6 +3184,108 @@ class ScenarioTab(QWidget):
             parent=self,
         )
         dlg.exec()
+
+    def _send_to_solver(self):
+        """Open the current street in the pokersolver GUI, heads-up against the selected opponent.
+
+        The spot also carries the pot, stack and ranges at the start of each earlier street, so the solver
+        can re-solve from the flop or turn with the figures from this hand."""
+        board = list(self._all_board_card_strs)
+        street = self._get_current_street()
+        if street == 'preflop':
+            street = 'flop'
+        players = {}
+        for seat, d in self._player_data.items():
+            name = d.get('name', f'Player {seat}')
+            cards = ','.join(c for c in self._card_assignments.get(f'player_{seat}', []) if c)
+            players[name] = {'seat': seat, 'stack': float(d.get('stack', 0) or 0), 'cards': cards}
+
+        def spot_at(st):
+            ranges, loose = self._ranges_at_street_start(st, players)
+            spot = solver_bridge.build_spot(
+                actions=self._actions, players=players,
+                button_seat=int(self._button_combo.currentText() or '1'), board=board, street=st,
+                ranges=ranges, big_blind=self._bb_spin.value(), hero='Hero',
+                villain=self._opponent_panel.current_opponent(), hand_id=self._current_hand_id)
+            sent = {spot['players'][k]['name'] for k in ('oop', 'ip')}
+            return spot, [n for n in loose if n in sent]
+
+        try:
+            spot, loose = spot_at(street)
+            earlier = {}
+            for st in solver_bridge.STREETS[1:solver_bridge.STREETS.index(street)]:
+                try:
+                    earlier[st] = spot_at(st)[0]
+                except solver_bridge.SpotError:
+                    pass  # e.g. more players were in on that street; the solver then keeps the current spot
+            solver_bridge.attach_earlier_streets(spot, earlier)
+            if loose:
+                spot['source'] += (f" · {', '.join(loose)}: range estimate skipped actions that would "
+                                   "have emptied it; check it before solving")
+            solver_bridge.launch(spot)
+        except (solver_bridge.SpotError, FileNotFoundError, OSError) as exc:
+            QMessageBox.warning(self, "Send to Solver", str(exc))
+
+    def _ranges_at_street_start(self, street: str, players: Dict) -> Tuple[Dict[str, Dict[str, float]], List[str]]:
+        """Each player's range at the start of `street`, replaying every action before it wherever the
+        replay is positioned now. Also returns the players whose estimate had to skip actions."""
+        prev = solver_bridge.STREETS[solver_bridge.STREETS.index(street) - 1]
+        rank = {s: i for i, s in enumerate(solver_bridge.STREETS)}
+        before = [i for i, a in enumerate(self._actions)
+                  if rank.get((a.get('street') or 'preflop').lower(), len(rank)) < rank[street]]
+        saved_index = self._action_index
+        self._action_index = before[-1] if before else -1
+        ranges, loose = {}, []
+        try:
+            for name in players:
+                if (name == 'Hero' and self._hero_info) or name in self._opponent_info:
+                    ranges[name] = self._compute_range_at_street(name, prev)
+                    if not any(w > 0 for w in ranges[name].values()):
+                        ranges[name] = self._tolerant_range(name, before)
+                        loose.append(name)
+        finally:
+            self._action_index = saved_index
+        return ranges, loose
+
+    def _tolerant_range(self, player_name: str, action_indexes: List[int]) -> Dict[str, float]:
+        """Range from replaying the given actions, skipping any narrowing step that would empty it.
+
+        The preflop reference ranges treat every raise as a 3-bet and every call as open-minus-3-bet, so a
+        player who raises and then calls a 3-bet ends with nothing. The solver needs some range, so here a
+        step that leaves no hands is ignored instead.
+        """
+        if player_name == 'Hero':
+            info, engine = self._hero_info, self._hero_engine
+        else:
+            info = self._opponent_info.get(player_name, {})
+            engine = self._opponent_engines.get(player_name, HybridRangeEngine(None))
+        position = info.get('position', 'UTG')
+        narrower = RangeNarrower(engine.get_initial_range(position, 'open', 'none'),
+                                 self._get_hero_dead_cards())
+        board_n = {'flop': 3, 'turn': 4, 'river': 5}
+        street_now, board_so_far = 'preflop', []
+        for i in action_indexes:
+            action = self._actions[i]
+            street = (action.get('street') or 'preflop').lower()
+            if street != street_now and street in board_n:
+                street_now = street
+                board_so_far = self._all_board_card_strs[:board_n[street]]
+                narrower.add_dead_cards(board_so_far)
+            if action.get('player_name') != player_name:
+                continue
+            kind = action.get('action_type', '')
+            if kind in ('post_sb', 'post_bb', 'fold'):
+                continue
+            before = narrower.range
+            if street_now == 'preflop':
+                narrower.apply_preflop_action(kind, position, preflop_facing(self._actions, i))
+            else:
+                narrower.apply_postflop_action(kind, street_now, board_so_far,
+                                               pot_size=max(self._get_betting_state()['total_pot'], 1.0),
+                                               bet_amount=float(action.get('amount', 0) or 0))
+            if not any(w > 0 for w in narrower.range.values()):
+                narrower.set_range(before)
+        return narrower.range
 
     def _next_street(self):
         idx = self._street_combo.currentIndex()
@@ -4098,7 +4441,7 @@ class ScenarioTab(QWidget):
                 continue
 
             if current_street == 'preflop' or not current_street:
-                narrower.apply_preflop_action(action_type, position)
+                narrower.apply_preflop_action(action_type, position, preflop_facing(self._actions, i))
             else:
                 pot_est = self._get_betting_state()['total_pot']
                 narrower.apply_postflop_action(
@@ -4220,7 +4563,7 @@ class ScenarioTab(QWidget):
                 continue
 
             if current_street == 'preflop' or not current_street:
-                narrower.apply_preflop_action(action_type, position)
+                narrower.apply_preflop_action(action_type, position, preflop_facing(self._actions, i))
             else:
                 pot_est = self._get_betting_state()['total_pot']
                 narrower.apply_postflop_action(

@@ -128,6 +128,14 @@ SELECT hand_id, game_timestamp, pot_size FROM hands ORDER BY game_timestamp DESC
 - FilterFrame emits `filtersApplied(dict)` signal for decoupled filter handling
 - ProgressDialog shown during initial data load and filtered queries
 
+### Sending hands to pokersolver
+- `solver_bridge.py` (no Qt) turns a hand into a heads-up postflop spot for the solver in `../poker-solver`
+  (override with the `POKER_SOLVER_DIR` environment variable) and opens its GUI with `run_gui.pyw --spot <file>`.
+- ScenarioTab's **Send to Solver** button uses it: the solve starts at the start of the street the replay is on
+  (the flop when still preflop), with pot and effective stack in big blinds and each player's estimated range
+  from `_compute_range_at_street` after every action before that street. Multiway pots use Hero against the
+  opponent selected in the range panel.
+
 ### Module Dependencies
 - `poker_importer.py` depends on psycopg2 and PyQt6
 - `poker_analyzer.py` imports both `poker_database` and `poker_widgets`

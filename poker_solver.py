@@ -1691,7 +1691,7 @@ class SolverTreeDialog(QDialog):
         Uses RangeNarrower to progressively narrow the range through actual
         actions in the hand; user-assigned range_weights override at any point.
         """
-        from poker_ranges import TheoreticalRanges, RangeNarrower
+        from poker_ranges import TheoreticalRanges, RangeNarrower, preflop_facing
 
         # Seed: use provided range, or fall back to theoretical opening range
         base: Dict[str, float] = dict(self._current_ranges.get(node.player, {}))
@@ -1716,7 +1716,10 @@ class SolverTreeDialog(QDialog):
             act = pnode.parent_action if pnode is not None else None
         chain.reverse()
 
-        for a in chain:
+        chain_info = [{'action_type': c.action_type,
+                       'street': c.parent_node.street if c.parent_node is not None else 'preflop'}
+                      for c in chain]
+        for ci, a in enumerate(chain):
             if a.parent_node is None or a.parent_node.player != node.player:
                 continue
             pnode = a.parent_node
@@ -1729,7 +1732,7 @@ class SolverTreeDialog(QDialog):
                 pos = self._player_positions.get(pnode.player, 'BTN')
                 pos = _pos_map.get(pos, pos)
                 if pnode.street == 'preflop' and node.street == 'preflop':
-                    narrower.apply_preflop_action(a.action_type, pos)
+                    narrower.apply_preflop_action(a.action_type, pos, preflop_facing(chain_info, ci))
                 elif pnode.street != 'preflop':
                     narrower.apply_postflop_action(
                         a.action_type, pnode.street,

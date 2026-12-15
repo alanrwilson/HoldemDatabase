@@ -233,12 +233,21 @@ class PokerDatabase:
         if end_date:
             conditions.append("h.game_timestamp <= %s")
             params.append(end_date)
+        # Min / Max $ are sizes of the win or loss: with Outcome = Lost, min 5 / max 20 means
+        # lost $5-$20; with Won, won $5-$20; with Any, won or lost $5-$20.
         if filters.get('min_result') is not None:
-            conditions.append("COALESCE(hp.net_result, 0) >= %s")
-            params.append(filters['min_result'])
+            conditions.append("ABS(COALESCE(hp.net_result, 0)) >= %s")
+            params.append(abs(filters['min_result']))
         if filters.get('max_result') is not None:
-            conditions.append("COALESCE(hp.net_result, 0) <= %s")
-            params.append(filters['max_result'])
+            conditions.append("ABS(COALESCE(hp.net_result, 0)) <= %s")
+            params.append(abs(filters['max_result']))
+        # ...and the same in big blinds
+        if filters.get('min_result_bb') is not None:
+            conditions.append("ABS(COALESCE(hp.net_result, 0)) >= %s * h.big_blind")
+            params.append(abs(filters['min_result_bb']))
+        if filters.get('max_result_bb') is not None:
+            conditions.append("ABS(COALESCE(hp.net_result, 0)) <= %s * h.big_blind")
+            params.append(abs(filters['max_result_bb']))
         if filters.get('showdown'):
             # Showdown = hand ended with a call (any street) OR river was reached
             # and the last action was a check (all remaining players checked down).
@@ -273,6 +282,13 @@ class PokerDatabase:
                 "AND hp3.hole_cards IS NOT NULL AND hp3.hole_cards != '')")
         if filters.get('final_hand_populated'):
             conditions.append("hp.final_hand IS NOT NULL AND hp.final_hand != ''")
+        if filters.get('ended_preflop'):
+            conditions.append("COALESCE(h.board_cards, '') = ''")      # no flop dealt
+        if filters.get('hero_folded_preflop'):
+            conditions.append(
+                "EXISTS (SELECT 1 FROM hand_actions ha "
+                "WHERE ha.hand_id = h.hand_id AND ha.player_name = 'Hero' "
+                "AND ha.street = 'preflop' AND ha.action_type = 'fold')")
         if filters.get('hero_saw_flop'):
             conditions.append(
                 "NOT EXISTS (SELECT 1 FROM hand_actions ha "
@@ -316,6 +332,19 @@ class PokerDatabase:
                     f"{s1} != {s2} AND ({r1} = 'A' OR {r2} = 'A') AND {r1} != {r2}")
             elif cat == 'Broadway':
                 conditions.append(f"{r1} = {broadway} AND {r2} = {broadway} AND {r1} != {r2}")
+        hands = filters.get('hero_hands')
+        if hands:
+            # Hero's hole cards ("Ah,Kd") as a starting hand ("AKo"), higher rank first
+            r1 = "SUBSTRING(hp.hole_cards, 1, 1)"
+            s1 = "SUBSTRING(hp.hole_cards, 2, 1)"
+            r2 = "SUBSTRING(hp.hole_cards, 4, 1)"
+            s2 = "SUBSTRING(hp.hole_cards, 5, 1)"
+            hi_first = f"STRPOS('23456789TJQKA', {r1}) >= STRPOS('23456789TJQKA', {r2})"
+            conditions.append(
+                f"(CASE WHEN {hi_first} THEN {r1} || {r2} ELSE {r2} || {r1} END"
+                f" || CASE WHEN {r1} = {r2} THEN '' WHEN {s1} = {s2} THEN 's' ELSE 'o' END)"
+                " = ANY(%s)")
+            params.append(list(hands))
         pos = filters.get('hero_position', '')
         if pos and pos != 'Any':
             conditions.append(f"({PokerDatabase._POSITION_EXPR.strip()}) = %s")
@@ -394,6 +423,15 @@ class PokerDatabase:
                     "EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
                     "AND la.player_name = hp.player_name AND la.street = %s AND la.action_type = %s)")
                 params.extend([line_street, line_action])
+            elif line_action == 'fold_to_raise':
+                # Hero bet or raised, was raised (the only way Hero acts again), then folded
+                conditions.append(
+                    "EXISTS (SELECT 1 FROM hand_actions la WHERE la.hand_id = h.hand_id "
+                    "AND la.player_name = hp.player_name AND la.street = %s AND la.action_type = 'fold' "
+                    "AND EXISTS (SELECT 1 FROM hand_actions lb WHERE lb.hand_id = la.hand_id "
+                    "AND lb.player_name = la.player_name AND lb.street = la.street "
+                    "AND lb.action_sequence < la.action_sequence AND lb.action_type IN ('bet', 'raise')))")
+                params.append(line_street)
             elif line_action in PokerDatabase._ENDED_LINE_VALUES and line_street != 'preflop':
                 cond, cond_params = PokerDatabase._ended_before_condition(line_street, line_action)
                 conditions.append(cond)
@@ -900,6 +938,8 @@ class HeroAnalysisQuery(PokerDatabase):
                                 before (preflop: no raise yet), and how many were a bet/raise
         bet_hands / bet_wins / bet_net - hands where Hero bet or raised, won (net > 0), net result
         bet_won_here - of bet_hands, everyone else folded on that street (Hero won, hand ended)
+        raise_opps / raise_folds - Hero decisions after Hero had bet or raised on the street
+                                (so Hero was raised), and how many were folds
         """
         where_conditions, params = self._build_filter_conditions(filters)
         where_clause = ' AND '.join(where_conditions)
@@ -927,7 +967,10 @@ class HeroAnalysisQuery(PokerDatabase):
                         AND o.player_name <> 'Hero' AND o.action_type IN ('bet', 'raise')) AS facing,
                 EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
                         AND o.street = hero.street AND o.action_sequence < hero.action_sequence
-                        AND o.player_name <> 'Hero' AND o.action_type = 'check') AS prior_check
+                        AND o.player_name <> 'Hero' AND o.action_type = 'check') AS prior_check,
+                EXISTS (SELECT 1 FROM hand_actions o WHERE o.hand_id = hero.hand_id
+                        AND o.street = hero.street AND o.action_sequence < hero.action_sequence
+                        AND o.player_name = 'Hero' AND o.action_type IN ('bet', 'raise')) AS was_raised
             FROM hero
         ),
         bet_hands AS (
@@ -942,7 +985,9 @@ class HeroAnalysisQuery(PokerDatabase):
                                  AND (street = 'preflop' OR prior_check)) AS checked_opps,
                 COUNT(*) FILTER (WHERE is_first AND NOT facing
                                  AND (street = 'preflop' OR prior_check)
-                                 AND action_type IN ('bet', 'raise')) AS checked_bets
+                                 AND action_type IN ('bet', 'raise')) AS checked_bets,
+                COUNT(*) FILTER (WHERE was_raised) AS raise_opps,
+                COUNT(*) FILTER (WHERE was_raised AND action_type = 'fold') AS raise_folds
             FROM ctx
             GROUP BY street
         ),

@@ -411,6 +411,41 @@ TheoreticalRanges._CALL_RANGES = {
     for pos in TheoreticalRanges.POSITIONS
 }
 
+# Ranges against re-raises, the same for every position. They are intersected with what the player
+# already has (an open range when an opener faces a 3-bet), so they only need the shape.
+TheoreticalRanges._4BET_RANGE = {
+    'AA': 1, 'KK': 1, 'QQ': 0.5, 'AKs': 1, 'AKo': 0.75, 'A5s': 0.5, 'A4s': 0.25,
+}
+TheoreticalRanges._CALL_3BET_RANGE = {
+    'AA': 0.25, 'KK': 0.5, 'QQ': 0.75, 'JJ': 1, 'TT': 1, '99': 1, '88': 1, '77': 0.75,
+    '66': 0.5, '55': 0.5, '44': 0.25,
+    'AKs': 0.5, 'AQs': 1, 'AJs': 1, 'ATs': 1, 'A9s': 0.5, 'A5s': 0.5, 'A4s': 0.5,
+    'KQs': 1, 'KJs': 1, 'KTs': 0.75, 'QJs': 1, 'QTs': 0.75, 'JTs': 1, 'T9s': 1,
+    '98s': 1, '87s': 1, '76s': 1, '65s': 0.75, '54s': 0.5,
+    'AKo': 0.25, 'AQo': 0.75, 'AJo': 0.25, 'KQo': 0.5,
+}
+TheoreticalRanges._CALL_4BET_RANGE = {
+    'AA': 0.25, 'KK': 0.5, 'QQ': 1, 'JJ': 0.75, 'TT': 0.25, 'AKs': 1, 'AKo': 0.75, 'AQs': 0.5,
+}
+
+PREFLOP_FACING = ('none', 'open', '3bet', '4bet')
+
+
+def preflop_facing(actions, index: int) -> str:
+    """What the action at `index` responds to preflop: 'none', 'open', '3bet' or '4bet' (4-bet or more).
+
+    Counts the raises before it; blinds and limps are not raises. Works with action dicts or objects
+    that have action_type and street.
+    """
+    raises = 0
+    for a in actions[:index]:
+        get = a.get if isinstance(a, dict) else (lambda k, d=None, a=a: getattr(a, k, d))
+        if (get('street') or 'preflop').lower() != 'preflop':
+            break
+        if (get('action_type') or '').lower() in ('raise', '3bet', 'bet'):
+            raises += 1
+    return PREFLOP_FACING[min(raises, 3)]
+
 
 # ---------------------------------------------------------------------------
 # Board-texture helpers
@@ -735,13 +770,34 @@ class RangeNarrower:
             self._range.clear()
             return
 
-        if action_lower in ('raise', '3bet'):
-            ref = TheoreticalRanges.get_preflop_range(position, '3bet', facing)
-            self._intersect(ref)
+        # facing = what the player is responding to: 'none' (unopened or limped), 'open', '3bet', '4bet'.
+        # Use preflop_facing() to work it out from the action list.
+        # The starting range already carries the open-table weights, so opening and flatting an open
+        # only drop hands (weight 1 for members) instead of applying those weights a second time.
+        ref = None
+        if action_lower in ('raise', '3bet', 'bet'):
+            if facing == 'none':
+                ref = dict.fromkeys(TheoreticalRanges.get_preflop_range(position, 'open'), 1.0)
+            elif facing == 'open':
+                ref = TheoreticalRanges.get_preflop_range(position, '3bet')
+            else:
+                ref = TheoreticalRanges._4BET_RANGE
         elif action_lower == 'call':
-            ref = TheoreticalRanges.get_preflop_range(position, 'call', facing)
-            self._intersect(ref)
+            if facing == 'open':
+                ref = dict.fromkeys(TheoreticalRanges.get_preflop_range(position, 'call'), 1.0)
+            elif facing == '3bet':
+                ref = TheoreticalRanges._CALL_3BET_RANGE
+            elif facing == '4bet':
+                ref = TheoreticalRanges._CALL_4BET_RANGE
+            # a limp (facing 'none') doesn't narrow
         # 'check' from BB doesn't narrow
+        if ref is not None:
+            before = dict(self._range)
+            self._intersect(ref)
+            if not any(w > 0 for w in self._range.values()):
+                # The reference tables can disagree with what the player actually did (e.g. a hand
+                # history the ranges don't cover); keep the last non-empty range rather than none.
+                self._range = before
 
     def apply_postflop_action(self, action_type: str, street: str,
                               board_cards: List[str],

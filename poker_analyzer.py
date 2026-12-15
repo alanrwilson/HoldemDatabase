@@ -834,7 +834,7 @@ class HandBrowserTab(QWidget):
         self._detail_worker: Optional[QueryWorker] = None
         self._retiring_workers: List[QueryWorker] = []
         self._page = 0
-        self._page_size = 20
+        self._page_size = 50
         self._total_hands = 0
         self._current_filters: dict = {}
         self._sort_key = 'date'
@@ -1461,13 +1461,15 @@ class HeroActionsTab(QWidget):
     _FIRST_ACTION_COL = 3
     _WON_HERE_COL = _FIRST_ACTION_COL + 5          # after Bet..Fold
     _OPP_FOLDED_COL = _WON_HERE_COL + 1
-    _FIRST_ENDED_COL = _OPP_FOLDED_COL + 1
+    _FOLD_TO_RAISE_COL = _OPP_FOLDED_COL + 1
+    _FIRST_ENDED_COL = _FOLD_TO_RAISE_COL + 1
     # Why hands in the set never reached a street (for Hero)
     _ENDED = [('opp_folded', 'Won Earlier'), ('hero_folded', 'Folded Earlier'), ('no_action', 'No Action')]
     _ENDED_BAR = {'opp_folded': '#a9dfbf', 'hero_folded': '#f5b7b1', 'no_action': '#d5d8dc'}
     # 'ended earlier' column key -> line value
     _ENDED_LINE = {'opp_folded': 'ended_won', 'hero_folded': 'ended_folded', 'no_action': 'ended_noaction'}
     _LINE_LABELS = {'bet': 'Bet', 'raise': 'Raise', 'call': 'Call', 'check': 'Check', 'fold': 'Fold',
+                    'fold_to_raise': 'Fold to Raise',
                     'ended': 'Ended', 'ended_won': 'Ended – Won', 'ended_folded': 'Ended – Folded',
                     'ended_noaction': 'Ended – No action'}
     _ENDED_TIPS = {
@@ -1497,7 +1499,8 @@ class HeroActionsTab(QWidget):
         note = QLabel("Bet…Fold = share of Hero's decisions on that street (blind posts not counted), "
                       "count in brackets. Hands = hands Hero acted on that street; Won Here = of those, hands Hero "
                       "won with this as Hero's last street (everyone folded or Hero won the showdown); "
-                      "Opp Folded = of Hero's bets/raises there, everyone folded; Won / Folded Earlier "
+                      "Opp Folded = of Hero's bets/raises there, everyone folded; Fold to Raise = of the "
+                      "times Hero bet/raised there and was raised, Hero folded; Won / Folded Earlier "
                       "and No Action = hands that had already ended for Hero — these add up to all hands "
                       "in the set, and the bars show the same split. Pick a line to see what Hero does "
                       "next (or right-click a cell → Follow). Click a cell or bar to open those hands.")
@@ -1529,6 +1532,7 @@ class HeroActionsTab(QWidget):
                 if key == 'bet' and street == 'preflop':
                     continue            # preflop opens are recorded as raises
                 combo.addItem(label, key)
+            combo.addItem(self._LINE_LABELS['fold_to_raise'], 'fold_to_raise')
             if street != 'preflop':
                 combo.insertSeparator(combo.count())
                 for value in ('ended_won', 'ended_folded', 'ended_noaction', 'ended'):
@@ -1565,7 +1569,7 @@ class HeroActionsTab(QWidget):
         g_layout.addLayout(line_row)
 
         cols = (["Street", "Hands", "Decisions"] + [label for _, label in self._ACTIONS]
-                + ["Won Here", "Opp Folded"] + [label for _, label in self._ENDED])
+                + ["Won Here", "Opp Folded", "Fold to Raise"] + [label for _, label in self._ENDED])
         self._table = QTableWidget(0, len(cols))
         self._table.setHorizontalHeaderLabels(cols)
         self._table.verticalHeader().setVisible(False)
@@ -1582,6 +1586,9 @@ class HeroActionsTab(QWidget):
         self._table.horizontalHeaderItem(self._OPP_FOLDED_COL).setToolTip(
             "Of the hands where Hero bet or raised on the street: % where every opponent folded,\n"
             "so Hero won and the hand ended there (preflop: the raise took the pot).")
+        self._table.horizontalHeaderItem(self._FOLD_TO_RAISE_COL).setToolTip(
+            "Of the times Hero bet or raised on the street and was then raised:\n"
+            "% Hero folded (preflop: e.g. Hero opened and folded to a 3-bet).")
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._table.customContextMenuRequested.connect(self._show_cell_menu)
         g_layout.addWidget(self._table)
@@ -1684,6 +1691,8 @@ class HeroActionsTab(QWidget):
             return self._STREETS[row][0], 'won_here'
         if col == self._OPP_FOLDED_COL:
             return self._STREETS[row][0], 'won_after_bet'
+        if col == self._FOLD_TO_RAISE_COL:
+            return self._STREETS[row][0], 'fold_to_raise'
         first_ended = self._FIRST_ENDED_COL
         if col >= first_ended:
             if row == 0:
@@ -1829,6 +1838,19 @@ class HeroActionsTab(QWidget):
                             f"folded in {n:,}\n(Hero won and the hand ended there).")
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self._table.setItem(r, self._OPP_FOLDED_COL, item)
+            # Fold to Raise: of the times Hero bet/raised here and was raised, Hero folded
+            n, d = int(td.get('raise_folds') or 0), int(td.get('raise_opps') or 0)
+            item = QTableWidgetItem(f"{100.0 * n / d:.1f}%  ({n:,}/{d:,})" if d else "—")
+            if d:
+                item.setBackground(QColor(self._BG['fold']))
+                item.setForeground(QColor(self._FG['fold']))
+                item.setFont(bold)
+            else:
+                item.setForeground(QColor('#bbbbbb'))
+            item.setToolTip(f"Hero bet or raised on the {street} and was raised {d:,} times; "
+                            f"Hero folded {n:,} of them.")
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self._table.setItem(r, self._FOLD_TO_RAISE_COL, item)
             for c, (key, label) in enumerate(self._ENDED, start=self._FIRST_ENDED_COL):
                 n = int(rc.get(key) or 0)
                 item = QTableWidgetItem(f"{100.0 * n / set_total:.1f}%  ({n:,})" if n and set_total else "—")
@@ -2493,6 +2515,17 @@ class ImportTab(QWidget):
             settings = QSettings("PokerAnalyzer", "HoldemDatabase")
             settings.setValue("import_dir", self._path_edit.text().strip())
 
+    def _last_folder(self) -> str:
+        """Folder the Browse dialogs open in: the last one picked from (any import mode)."""
+        settings = QSettings("PokerAnalyzer", "HoldemDatabase")
+        folder = settings.value("import_last_folder", "") or settings.value("import_dir", "")
+        return folder if folder and os.path.isdir(folder) else ""
+
+    def _remember_folder(self, path: str):
+        folder = path if os.path.isdir(path) else os.path.dirname(path)
+        if folder:
+            QSettings("PokerAnalyzer", "HoldemDatabase").setValue("import_last_folder", folder)
+
     # --- Source selection ---
 
     def _on_selection_type_change(self, button_id: int):
@@ -2508,21 +2541,27 @@ class ImportTab(QWidget):
 
     def _browse_path(self):
         btn_id = self._radio_group.checkedId()
-        start = self._path_edit.text().strip()
+        typed = self._path_edit.text().strip() if btn_id != 2 else ""
+        start = typed if typed and os.path.exists(typed) else self._last_folder()
         if btn_id == 0:
             path = QFileDialog.getExistingDirectory(self, "Select Directory", start)
             if path:
                 self._path_edit.setText(path)
+                self._remember_folder(path)
+                self._save_settings()
         elif btn_id == 1:
             path, _ = QFileDialog.getOpenFileName(
                 self, "Select Poker Hand History File", start,
                 "Text files (*.txt);;All files (*.*)")
             if path:
                 self._path_edit.setText(path)
+                self._remember_folder(path)
         else:
             files, _ = QFileDialog.getOpenFileNames(
                 self, "Select Multiple Poker Hand History Files", start,
                 "Text files (*.txt);;All files (*.*)")
+            if files:
+                self._remember_folder(files[0])
             for f in files:
                 if f not in self._selected_files:
                     self._selected_files.append(f)
@@ -2578,6 +2617,10 @@ class ImportTab(QWidget):
             return
 
         self._save_settings()
+        if self._radio_group.checkedId() == 2:
+            self._remember_folder(self._selected_files[0])
+        else:
+            self._remember_folder(self._path_edit.text().strip())
         self._import_btn.setEnabled(False)
         self._progress_bar.setVisible(True)
         self._progress_label.setText("Starting import...")
@@ -2698,7 +2741,7 @@ class _NavBar(QWidget):
 class PokerAnalyzerGUI(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Poker Hand Analyzer")
+        self.setWindowTitle("My Database")
         self._restore_window_geometry()
 
         self._connection_string = ""
@@ -3074,7 +3117,7 @@ class PokerAnalyzerGUI(QMainWindow):
             ff.set_hero_line(new_line)
             ff.apply_filters()
             return
-        if action.startswith('ended'):
+        if action.startswith('ended') or action == 'fold_to_raise':
             # 'Hand ended before this street' is a line step, not a Hero action
             ff.reset_action_filter()
             ff.set_hero_line(dict(line or {}, **{street: action}))

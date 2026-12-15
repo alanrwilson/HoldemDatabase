@@ -480,7 +480,8 @@ class PokerStarsParser:
         m = re.match(
             r"(?:PokerStars|Betfair) (?:Zoom )?Hand #(\d+):\s+Hold'em No Limit"
             r" \(\$([0-9.]+)/\$([0-9.]+)(?: USD)?\)"
-            r"\s*-\s*(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) UTC",
+            # hours 0-9 are written with one digit ("2026/11/11 0:04:24 UTC")
+            r"\s*-\s*(\d{4}/\d{1,2}/\d{1,2} \d{1,2}:\d{2}:\d{2}) UTC",
             line.strip()
         )
         if not m:

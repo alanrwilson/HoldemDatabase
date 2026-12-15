@@ -17,7 +17,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QStandardItemModel, QStandardItem, QColor, QPainter, QPen, QFont, QBrush,
-    QLinearGradient, QRadialGradient, QPainterPath
+    QLinearGradient, QRadialGradient, QPainterPath, QValidator
 )
 from typing import Dict, Optional, List, Callable, Set, Tuple
 from datetime import datetime
@@ -28,7 +28,7 @@ from poker_ranges import (
     HAND_GRID, HAND_COMBOS, RANKS, RANK_ORDER, SUITS, HAND_GRID_INDEX,
     cards_to_canonical, get_available_combos, classify_holding,
     TheoreticalRanges, RangeNarrower, HybridRangeEngine, calc_range_distribution,
-    range_to_str, str_to_weights,
+    range_to_str, str_to_weights, preflop_facing,
 )
 
 
@@ -1047,7 +1047,7 @@ class HandDetailDialog(QDialog):
                 continue
 
             if current_street == 'preflop' or not current_street:
-                narrower.apply_preflop_action(action_type, position)
+                narrower.apply_preflop_action(action_type, position, preflop_facing(self._actions, i))
             else:
                 hand_info = self.hand_data.get('hand_info', {})
                 pot_est = float(hand_info.get('pot_size', 0) or 0) * 0.5
@@ -1130,7 +1130,7 @@ class HandDetailDialog(QDialog):
                 continue
 
             if current_street == 'preflop' or not current_street:
-                narrower.apply_preflop_action(action_type, position)
+                narrower.apply_preflop_action(action_type, position, preflop_facing(self._actions, i))
             else:
                 hand_info = self.hand_data.get('hand_info', {})
                 pot_est = float(hand_info.get('pot_size', 0) or 0) * 0.5
@@ -1356,6 +1356,195 @@ class FlowLayout(QLayout):
         return y + line_h - rect.y() + m.bottom()
 
 
+class _HandPickGrid(QWidget):
+    """13x13 starting-hand grid: click toggles a hand, drag paints the same way."""
+
+    changed = Signal()
+    ON = QColor(92, 154, 74)
+    ON_EDGE = QColor(62, 120, 50)
+    OFF = QColor(236, 236, 236)
+    OFF_EDGE = QColor(205, 205, 205)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._sel: Set[str] = set()
+        self._paint_on: Optional[bool] = None
+        self.setMinimumSize(13 * 38, 13 * 28)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def selection(self) -> Set[str]:
+        return set(self._sel)
+
+    def set_selection(self, hands):
+        self._sel = set(hands)
+        self.update()
+        self.changed.emit()
+
+    def _hand_at(self, pos) -> Optional[str]:
+        cw, ch = self.width() / 13.0, self.height() / 13.0
+        c, r = int(pos.x() // cw), int(pos.y() // ch)
+        return HAND_GRID[r][c] if 0 <= r < 13 and 0 <= c < 13 else None
+
+    def mousePressEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        hand = self._hand_at(event.position())
+        if hand:
+            self._paint_on = hand not in self._sel
+            self._paint(hand)
+
+    def mouseMoveEvent(self, event):
+        if self._paint_on is not None:
+            hand = self._hand_at(event.position())
+            if hand:
+                self._paint(hand)
+
+    def mouseReleaseEvent(self, event):
+        self._paint_on = None
+
+    def _paint(self, hand: str):
+        if (hand in self._sel) != self._paint_on:
+            if self._paint_on:
+                self._sel.add(hand)
+            else:
+                self._sel.discard(hand)
+            self.update()
+            self.changed.emit()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        cw, ch = self.width() / 13.0, self.height() / 13.0
+        painter.setFont(QFont("Segoe UI", max(8, int(min(cw, ch) * 0.34)), QFont.Weight.Bold))
+        for r in range(13):
+            for c in range(13):
+                hand = HAND_GRID[r][c]
+                on = hand in self._sel
+                rect = QRectF(c * cw + 1, r * ch + 1, cw - 2, ch - 2)
+                painter.setPen(QPen(self.ON_EDGE if on else self.OFF_EDGE, 1))
+                painter.setBrush(self.ON if on else self.OFF)
+                painter.drawRoundedRect(rect, 3, 3)
+                painter.setPen(QColor(255, 255, 255) if on else QColor(120, 120, 120))
+                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, hand)
+        painter.end()
+
+
+class HandPickerDialog(QDialog):
+    """Pick Hero's starting hands for the filter (none or all picked = no card filter)."""
+
+    def __init__(self, selected=None, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Pick Cards")
+        root = QVBoxLayout(self)
+        root.setContentsMargins(12, 10, 12, 10)
+        body = QHBoxLayout()
+        body.setSpacing(16)
+
+        left = QVBoxLayout()
+        title = QLabel("PICK THE CARDS TO FILTER")
+        title.setStyleSheet("font-size: 12px; font-weight: bold; color: #333;")
+        left.addWidget(title)
+        self._grid = _HandPickGrid()
+        self._grid.set_selection(selected or [])
+        self._grid.changed.connect(self._update_count)
+        left.addWidget(self._grid, 1)
+        body.addLayout(left, 1)
+
+        right = QVBoxLayout()
+        right.setSpacing(6)
+        multi = QLabel("MULTIPLE SELECTIONS")
+        multi.setStyleSheet("font-size: 12px; font-weight: bold; color: #333;")
+        right.addWidget(multi)
+        btn_style = ("QPushButton { background: #222; color: white; font-weight: bold; padding: 7px 18px; "
+                     "border-radius: 3px; } QPushButton:hover { background: #3a3a3a; }")
+        groups = [("ALL", None), ("NONE", None), (None, None),
+                  ("SUITED", lambda r, c: c > r), ("OFFSUIT", lambda r, c: c < r),
+                  ("PAIRS", lambda r, c: r == c)]
+        for label, test in groups:
+            if label is None:
+                right.addSpacing(18)
+                continue
+            b = QPushButton(label)
+            b.setStyleSheet(btn_style)
+            if label == "ALL":
+                b.clicked.connect(lambda: self._grid.set_selection(
+                    {HAND_GRID[r][c] for r in range(13) for c in range(13)}))
+            elif label == "NONE":
+                b.clicked.connect(lambda: self._grid.set_selection(set()))
+            else:
+                b.setToolTip(f"Add all {label.lower()} hands (click again to remove them)")
+                b.clicked.connect(lambda _=False, t=test: self._toggle_group(t))
+            right.addWidget(b)
+        right.addStretch()
+        self._count = QLabel("")
+        self._count.setStyleSheet("font-size: 11px; color: #555;")
+        self._count.setWordWrap(True)
+        right.addWidget(self._count)
+        body.addLayout(right)
+        root.addLayout(body, 1)
+
+        bottom = QHBoxLayout()
+        bottom.addStretch()
+        clear = QPushButton("Clear card filter")
+        clear.setFlat(True)
+        clear.setStyleSheet("QPushButton { color: #2a5ab0; text-decoration: underline; border: none; }")
+        clear.setToolTip("No card filter (any starting hand)")
+        clear.clicked.connect(self._clear_and_accept)
+        bottom.addWidget(clear)
+        bottom.addSpacing(12)
+        dark = ("QPushButton { background: #333; color: white; font-weight: bold; padding: 7px 26px; "
+                "border-radius: 3px; } QPushButton:hover { background: #4a4a4a; }")
+        cancel = QPushButton("Cancel")
+        cancel.setStyleSheet(dark)
+        cancel.clicked.connect(self.reject)
+        ok = QPushButton("OK")
+        ok.setStyleSheet(dark)
+        ok.setDefault(True)
+        ok.clicked.connect(self.accept)
+        bottom.addWidget(cancel)
+        bottom.addWidget(ok)
+        root.addLayout(bottom)
+        self._update_count()
+        self.resize(760, 520)
+
+    def _clear_and_accept(self):
+        self._grid.set_selection(set())
+        self.accept()
+
+    def _toggle_group(self, test):
+        hands = {HAND_GRID[r][c] for r in range(13) for c in range(13) if test(r, c)}
+        sel = self._grid.selection()
+        self._grid.set_selection(sel - hands if hands <= sel else sel | hands)
+
+    def _update_count(self):
+        sel = self._grid.selection()
+        combos = sum(6 if h[0] == h[1] else 4 if h.endswith('s') else 12 for h in sel)
+        self._count.setText(f"{len(sel)} hands\n{combos} combos ({combos / 1326 * 100:.1f}%)"
+                            if sel else "No cards picked\n(any hand)")
+
+    def selected_hands(self) -> List[str]:
+        """Picked hands in grid order; empty when nothing or everything is picked."""
+        sel = self._grid.selection()
+        if len(sel) == 169:
+            return []
+        return [HAND_GRID[r][c] for r in range(13) for c in range(13) if HAND_GRID[r][c] in sel]
+
+
+class _BlankableSpinBox(QDoubleSpinBox):
+    """Spin box whose minimum means 'not set' (shown blank via the special value text):
+    deleting the number leaves it blank instead of putting the old value back."""
+
+    def validate(self, text, pos):
+        if not text.strip():
+            return QValidator.State.Acceptable, text, pos
+        return super().validate(text, pos)
+
+    def valueFromText(self, text):
+        if not text.strip():
+            return self.minimum()
+        return super().valueFromText(text)
+
+
 class FilterFrame(QGroupBox):
     """Reusable filter frame for date and criteria filtering."""
 
@@ -1420,13 +1609,16 @@ class FilterFrame(QGroupBox):
         self.end_date_edit.setDate(QDate.currentDate())
         self.end_date_edit.setFixedWidth(110)
 
-        range_row = QHBoxLayout()
-        range_row.setSpacing(4)
-        range_row.addWidget(self.start_date_edit)
-        range_row.addWidget(QLabel("to"))
-        range_row.addWidget(self.end_date_edit)
-        range_row.addStretch()
-        dates.addLayout(range_row)
+        # From / to on separate lines to keep the section narrow
+        range_grid = QGridLayout()
+        range_grid.setHorizontalSpacing(4)
+        range_grid.setVerticalSpacing(3)
+        range_grid.addWidget(QLabel("From"), 0, 0)
+        range_grid.addWidget(self.start_date_edit, 0, 1)
+        range_grid.addWidget(QLabel("to"), 1, 0)
+        range_grid.addWidget(self.end_date_edit, 1, 1)
+        range_grid.setColumnStretch(2, 1)
+        dates.addLayout(range_grid)
 
         quick_row = QHBoxLayout()
         quick_row.setSpacing(3)
@@ -1577,8 +1769,21 @@ class FilterFrame(QGroupBox):
         for i in range(self._hand_cat_combo.count()):
             if self._hand_cat_combo.itemText(i).startswith('──'):
                 self._hand_cat_combo.model().item(i).setFlags(_sep_flags)
-        self._hand_cat_combo.setFixedWidth(155)
-        hand.addRow("Cards:", self._hand_cat_combo)
+        # Narrow so the Pick button fits beside it; the drop-down list stays wide enough to read
+        self._hand_cat_combo.setFixedWidth(97)
+        self._hand_cat_combo.view().setMinimumWidth(170)
+        self._hand_cat_combo.currentTextChanged.connect(self._hand_cat_combo.setToolTip)
+        self._picked_hands: List[str] = []
+        self._pick_btn = QPushButton("Pick\u2026")
+        self._pick_btn.setFixedWidth(54)
+        self._pick_btn.clicked.connect(self._open_hand_picker)
+        self._update_pick_btn()
+        cards_row = QHBoxLayout()
+        cards_row.setSpacing(4)
+        cards_row.addWidget(self._hand_cat_combo)
+        cards_row.addWidget(self._pick_btn)
+        cards_row.addStretch()
+        hand.addRow("Cards:", cards_row)
 
         self._players_combo = QComboBox()
         self._players_combo.addItems(["Any", "2 (HU)", "6-max", "6+"])
@@ -1601,35 +1806,64 @@ class FilterFrame(QGroupBox):
         self._result_combo.setFixedWidth(90)
         result.addRow("Outcome:", self._result_combo)
 
-        self.min_result_spin = QDoubleSpinBox()
-        self.min_result_spin.setRange(-99999.99, 99999.99)
-        self.min_result_spin.setDecimals(2)
-        self.min_result_spin.setSpecialValueText(" ")
-        self.min_result_spin.setValue(self.min_result_spin.minimum())
-        self.min_result_spin.setFixedWidth(90)
-        result.addRow("Min $:", self.min_result_spin)
+        def amount_spin():
+            sp = _BlankableSpinBox()
+            sp.setRange(-99999.99, 99999.99)
+            sp.setDecimals(2)
+            sp.setSpecialValueText(" ")
+            sp.setValue(sp.minimum())
+            sp.setFixedWidth(80)
+            return sp
+        self.min_result_spin = amount_spin()
+        self.max_result_spin = amount_spin()
 
-        self.max_result_spin = QDoubleSpinBox()
-        self.max_result_spin.setRange(-99999.99, 99999.99)
-        self.max_result_spin.setDecimals(2)
-        self.max_result_spin.setSpecialValueText(" ")
-        self.max_result_spin.setValue(self.max_result_spin.minimum())
-        self.max_result_spin.setFixedWidth(90)
-        result.addRow("Max $:", self.max_result_spin)
+        # Min / Max in dollars or big blinds
+        self._result_unit_combo = QComboBox()
+        self._result_unit_combo.addItem("$", "usd")
+        self._result_unit_combo.addItem("BB", "bb")
+        self._result_unit_combo.setToolTip("Min / Max in dollars or big blinds (each hand's own big blind)")
+        # Sized to its text so 'BB' always fits whatever the display scaling
+        self._result_unit_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self._result_unit_combo.setMinimumContentsLength(3)   # a little spare room for 'BB'
+
+        min_row = QHBoxLayout()
+        min_row.setSpacing(4)
+        min_row.addWidget(self.min_result_spin)
+        min_row.addWidget(self._result_unit_combo)
+        min_row.addStretch()
+        result.addRow("Min:", min_row)
+        result.addRow("Max:", self.max_result_spin)
+        amount_tip = ("Size of the win or loss — no minus sign needed:\n"
+                      "Lost + Min 5 / Max 20 = hands lost 5-20\n"
+                      "Won + Min 5 / Max 20 = hands won 5-20\n"
+                      "Any + Min 5 / Max 20 = hands won or lost 5-20\n"
+                      "in $ or big blinds (the $ / BB selector)")
+        for sp in (self.min_result_spin, self.max_result_spin):
+            sp.setToolTip(amount_tip)
 
         # ── Show only ────────────────────────────────────────────────────────
         show = self._add_section(row, "Show Only")
-        self._showdown_cb = QCheckBox("Showdown")
-        self._saw_flop_cb = QCheckBox("Saw Flop")
-        self._opp_cards_cb = QCheckBox("Opp Cards Known")
-        self._final_hand_cb = QCheckBox("Has Final Hand")
-        # 2 × 2 so the pane stays three rows high
+        # Short labels; the full meaning is in each tooltip
+        def short_cb(text, tip):
+            cb = QCheckBox(text)
+            cb.setToolTip(tip)
+            return cb
+        self._showdown_cb = short_cb("Showdown", "Showdown: hands that went to showdown")
+        self._saw_flop_cb = short_cb("Saw Flop", "Saw Flop: hands where Hero saw the flop")
+        self._folded_pf_cb = short_cb("Fold PF", "Folded Preflop: hands where Hero folded preflop")
+        # Saw Flop and Folded Preflop can't both be true
+        self._saw_flop_cb.toggled.connect(lambda on: on and self._folded_pf_cb.setChecked(False))
+        self._folded_pf_cb.toggled.connect(lambda on: on and self._saw_flop_cb.setChecked(False))
+        self._opp_cards_cb = short_cb("Opp Cards", "Opp Cards Known: an opponent's hole cards are known")
+        self._final_hand_cb = short_cb("Final Hand", "Has Final Hand: Hero's final hand is recorded")
+        self._ended_pf_cb = short_cb("End PF", "Ended Preflop: the hand ended preflop (no flop was dealt)")
+        # Two rows so the pane stays three rows high
         cb_grid = QGridLayout()
         cb_grid.setHorizontalSpacing(8)
-        cb_grid.setVerticalSpacing(3)
-        for i, cb in enumerate((self._showdown_cb, self._saw_flop_cb,
-                                self._opp_cards_cb, self._final_hand_cb)):
-            cb_grid.addWidget(cb, i // 2, i % 2)
+        cb_grid.setVerticalSpacing(4)
+        for i, cb in enumerate((self._showdown_cb, self._saw_flop_cb, self._folded_pf_cb,
+                                self._opp_cards_cb, self._final_hand_cb, self._ended_pf_cb)):
+            cb_grid.addWidget(cb, i // 3, i % 3)
         show.addLayout(cb_grid)
 
         # Hands excluded via the Hand Browser's right-click menu
@@ -1639,10 +1873,12 @@ class FilterFrame(QGroupBox):
         self._excluded_combo.setToolTip(
             "Hands you've excluded (right-click hands in the Hand Browser).\n"
             "Hidden = left out of all results; Only excluded = review or restore them.")
-        self._excluded_combo.setFixedWidth(120)
+        self._excluded_combo.setFixedWidth(110)
         excl_row = QHBoxLayout()
         excl_row.setSpacing(4)
-        excl_row.addWidget(QLabel("Excluded hands:"))
+        excl_lbl = QLabel("Excluded:")
+        excl_lbl.setToolTip(self._excluded_combo.toolTip())
+        excl_row.addWidget(excl_lbl)
         excl_row.addWidget(self._excluded_combo)
         excl_row.addStretch()
         show.addLayout(excl_row)
@@ -1733,6 +1969,21 @@ class FilterFrame(QGroupBox):
         if filters is not None:
             self.filtersApplied.emit(filters)
 
+    def _open_hand_picker(self):
+        dlg = HandPickerDialog(self._picked_hands, self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            self._picked_hands = dlg.selected_hands()
+            self._update_pick_btn()
+
+    def _update_pick_btn(self):
+        n = len(self._picked_hands)
+        self._pick_btn.setText(f"{n} hand{'s' if n != 1 else ''}" if n else "Pick\u2026")
+        self._pick_btn.setStyleSheet("QPushButton { background: #5c9a4a; color: white; font-weight: bold; }"
+                                     if n else "")
+        self._pick_btn.setToolTip(("Hero's cards: " + ", ".join(self._picked_hands[:40])
+                                   + (" \u2026" if n > 40 else "") + "\nClick to change")
+                                  if n else "Pick Hero's starting hands from a grid")
+
     def clear_filters(self):
         """Reset all filter fields to defaults."""
         self.start_date_edit.setDate(QDate.currentDate().addDays(-1))
@@ -1743,7 +1994,11 @@ class FilterFrame(QGroupBox):
         self._opp_cards_cb.setChecked(False)
         self._final_hand_cb.setChecked(False)
         self._saw_flop_cb.setChecked(False)
+        self._folded_pf_cb.setChecked(False)
+        self._ended_pf_cb.setChecked(False)
         self._hand_cat_combo.setCurrentIndex(0)
+        self._picked_hands = []
+        self._update_pick_btn()
         self._position_combo.setCurrentIndex(0)
         self._ip_combo.setCurrentIndex(0)
         self._result_combo.setCurrentIndex(0)
@@ -1774,11 +2029,12 @@ class FilterFrame(QGroupBox):
         filters['start_date'] = datetime(start_q.year(), start_q.month(), start_q.day())
         filters['end_date'] = datetime(end_q.year(), end_q.month(), end_q.day(), 23, 59, 59)
 
+        bb = self._result_unit_combo.currentData() == 'bb'
         if self.min_result_spin.value() != self.min_result_spin.minimum():
-            filters['min_result'] = self.min_result_spin.value()
+            filters['min_result_bb' if bb else 'min_result'] = self.min_result_spin.value()
 
         if self.max_result_spin.value() != self.max_result_spin.minimum():
-            filters['max_result'] = self.max_result_spin.value()
+            filters['max_result_bb' if bb else 'max_result'] = self.max_result_spin.value()
 
         if self._showdown_cb.isChecked():
             filters['showdown'] = True
@@ -1792,9 +2048,18 @@ class FilterFrame(QGroupBox):
         if self._saw_flop_cb.isChecked():
             filters['hero_saw_flop'] = True
 
+        if self._folded_pf_cb.isChecked():
+            filters['hero_folded_preflop'] = True
+
+        if self._ended_pf_cb.isChecked():
+            filters['ended_preflop'] = True
+
         cat = self._hand_cat_combo.currentText()
         if cat and cat != 'Any':
             filters['hand_category'] = cat
+
+        if self._picked_hands:
+            filters['hero_hands'] = list(self._picked_hands)
 
         pos = self._position_combo.currentText()
         if pos and pos != 'Any':
@@ -1864,7 +2129,7 @@ class FilterFrame(QGroupBox):
         """Set the action line ({street: action}, Hero took each); {} clears it. Doesn't apply."""
         self._hero_line = {s: line[s] for s in self._LINE_STREETS if line.get(s)}
         names = {'ended': 'Ended', 'ended_won': 'Ended (Won)', 'ended_folded': 'Ended (Folded)',
-                 'ended_noaction': 'Ended (No action)'}
+                 'ended_noaction': 'Ended (No action)', 'fold_to_raise': 'Fold to Raise'}
         text = " → ".join(f"{s.title()} {names.get(a, a.title())}" for s, a in self._hero_line.items())
         if line.get('won') in self._LINE_STREETS:
             # Hero won on that street (everyone else folded) - the last step of the line
@@ -2387,9 +2652,10 @@ class MiniRangeGrid(QWidget):
 
 class StreetMiniGrid(MiniRangeGrid):
     """Larger MiniRangeGrid labelled with a street; shows that street's range, with hands
-    the player bets in green and checks in yellow."""
+    the player bets in green, raises in orange, calls in blue and checks in yellow."""
     CELL = 10   # 10px per cell → 130px grid
-    _ACT_COLOR = {'bet': QColor(90, 200, 90), 'check': QColor(235, 200, 60)}
+    _ACT_COLOR = {'bet': QColor(90, 200, 90), 'raise': QColor(235, 140, 40),
+                  'call': QColor(70, 140, 230), 'check': QColor(235, 200, 60)}
 
     def __init__(self, label: str, parent=None):
         super().__init__(label, parent)
@@ -3430,9 +3696,16 @@ class EditableRangePanel(QWidget):
         bet / check chosen per hand ({street: {hand: action}})."""
         names = {'preflop': 'Preflop', 'flop': 'Flop', 'turn': 'Turn', 'river': 'River'}
         for street, mini in self._street_minis.items():
-            mini.set_weights(grids.get(street) or [[0.0] * 13 for _ in range(13)])
-            mini.set_actions({HAND_GRID_INDEX[h]: a for h, a in ((actions or {}).get(street) or {}).items()
-                              if h in HAND_GRID_INDEX})
+            weights = [row[:] for row in (grids.get(street) or [[0.0] * 13 for _ in range(13)])]
+            acts = {HAND_GRID_INDEX[h]: a for h, a in ((actions or {}).get(street) or {}).items()
+                    if h in HAND_GRID_INDEX and a}
+            if acts:
+                # Only hands with an action (what goes on to the next street) — hands that are
+                # just in the range aren't shown
+                weights = [[weights[r][c] if (r, c) in acts else 0.0 for c in range(13)]
+                           for r in range(13)]
+            mini.set_weights(weights)
+            mini.set_actions(acts)
             mini.set_player_name(names[street] + (" ✓" if street in saved else ""))
             mini.setToolTip(f"{names[street]} range"
                             f"{' (saved)' if street in saved else ' (automatic)'} — click to edit")
